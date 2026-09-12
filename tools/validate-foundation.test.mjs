@@ -74,3 +74,15 @@ test('schema delivery rejects a delivered table that was never created', () => {
 test('CSV refuses malformed or empty mappings', () => {
   assert.throws(() => parseRequirements('id,title,design_file,implementation_phase,verification\n1,,README.md,1,DOCS'), /nonempty/);
 });
+
+test('partial phase permits warranties only, not the rest of phase 4', () => {
+  const tables = [{name:'warranties',phase:'4'},{name:'documents',phase:'4'}];
+  assert.deepEqual(validateSchemaDelivery(new Set(['warranties']),tables),[]);
+  assert.ok(validateSchemaDelivery(new Set(),tables).some(e => /never created: warranties/.test(e)));
+  assert.ok(validateSchemaDelivery(new Set(['warranties','documents']),tables).some(e => /future table: documents/.test(e)));
+});
+
+test('a delivered slice cannot be reassigned to a future phase', () => {
+  assert.ok(validateSchemaDelivery(new Set(['warranties']),[{name:'warranties',phase:'5'}])
+    .some(e => /future table: warranties/.test(e)));
+});

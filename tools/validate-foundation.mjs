@@ -34,6 +34,9 @@ export function parseRequirements(csv) {
 /** Phases whose schema and code are delivered and verified in this repository. */
 export const deliveredPhases = [0, 1, 2, 3];
 const deliveredSchemaPhases = new Set(['2', '3']);
+// Reviewed vertical slices may ship without claiming their entire phase.
+// Explicit names AND phases keep this from permitting future tables wholesale.
+const deliveredSlices = new Map([['warranties', '4']]);
 
 /**
  * Keeps the published schema and the design classification in step, in both
@@ -44,7 +47,8 @@ const deliveredSchemaPhases = new Set(['2', '3']);
 export function validateSchemaDelivery(createdTables, tables) {
   const errors = [];
   const delivered = new Set(
-    tables.filter((table) => deliveredSchemaPhases.has(table.phase)).map((table) => table.name),
+    tables.filter((table) => deliveredSchemaPhases.has(table.phase)
+      || deliveredSlices.get(table.name) === table.phase).map((table) => table.name),
   );
   for (const name of createdTables) {
     if (!delivered.has(name)) errors.push(`Migration creates an unclassified or future table: ${name}`);
@@ -58,7 +62,7 @@ export function validateSchemaDelivery(createdTables, tables) {
 export function validateContracts(foundation, health, requirements) {
   const errors = [];
   const check = (condition, message) => { if (!condition) errors.push(message); };
-  check(foundation.status === 'phase_3_implemented', 'Unexpected delivery status');
+  check(foundation.status === 'phase_4a_manual_warranties_implemented', 'Unexpected delivery status');
   check(JSON.stringify(foundation.scope) === JSON.stringify(deliveredPhases),
     'Scope must remain the delivered phases 0 through 3');
   check(foundation.contract_version === 'foundation-1', 'Unexpected foundation version');

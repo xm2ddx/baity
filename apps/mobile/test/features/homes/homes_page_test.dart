@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fakes.dart';
+import '../../support/warranty_fake.dart';
 import '../../support/pump.dart';
 
 void main() {
@@ -22,6 +23,7 @@ void main() {
         HomesPage(
           repository: repository,
           assetRepository: assetRepository,
+          warrantyRepository: FakeWarrantyRepository(),
           onSignOut: () async {},
         ),
         textScale: textScale,

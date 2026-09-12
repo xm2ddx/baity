@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../warranties/domain/warranty_repository.dart';
+import '../../warranties/presentation/warranty_page.dart';
+import '../../../l10n/warranty_text.dart';
+
 import '../../../app/widgets/app_states.dart';
 import '../../../l10n/app_text.dart';
 import '../../homes/domain/home.dart';
@@ -13,6 +17,7 @@ import 'asset_labels.dart';
 class AssetDetailPage extends StatefulWidget {
   const AssetDetailPage({
     required this.repository,
+    required this.warrantyRepository,
     required this.home,
     required this.asset,
     required this.rooms,
@@ -22,6 +27,7 @@ class AssetDetailPage extends StatefulWidget {
   });
 
   final AssetRepository repository;
+  final WarrantyRepository warrantyRepository;
   final Home home;
   final Asset asset;
   final AssetCategory? category;
@@ -149,6 +155,24 @@ class _AssetDetailPageState extends State<AssetDetailPage> {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Card(
+              child: ListTile(
+                key: const Key('asset-warranties'),
+                leading: const Icon(Icons.verified_user_outlined),
+                title: const Text(WarrantyText.title),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => WarrantyPage(
+                      repository: widget.warrantyRepository,
+                      home: widget.home,
+                      assetId: asset.id,
+                      assetName: asset.name,
+                    ),
+                  ),
+                ),
+              ),
+            ),
             if (_controller.error != null) ...[
               AppMessage(text: _controller.error!),
               const SizedBox(height: 16),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../warranties/domain/warranty_repository.dart';
+
 import '../../../app/widgets/app_states.dart';
 import '../../../l10n/app_text.dart';
 import '../../assets/domain/asset_repository.dart';
@@ -15,12 +17,14 @@ class HomesPage extends StatefulWidget {
   const HomesPage({
     required this.repository,
     required this.assetRepository,
+    required this.warrantyRepository,
     required this.onSignOut,
     super.key,
   });
 
   final HomeRepository repository;
   final AssetRepository assetRepository;
+  final WarrantyRepository warrantyRepository;
   final Future<void> Function() onSignOut;
 
   @override
@@ -77,6 +81,7 @@ class _HomesPageState extends State<HomesPage> {
         builder: (_) => HomeDetailPage(
           repository: widget.repository,
           assetRepository: widget.assetRepository,
+          warrantyRepository: widget.warrantyRepository,
           home: home,
         ),
       ),

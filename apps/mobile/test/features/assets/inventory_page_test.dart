@@ -2,10 +2,12 @@ import 'package:bayti/features/assets/domain/asset.dart';
 import 'package:bayti/features/assets/presentation/inventory_page.dart';
 import 'package:bayti/features/homes/domain/home.dart';
 import 'package:bayti/l10n/app_text.dart';
+import 'package:bayti/l10n/warranty_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fakes.dart';
+import '../../support/warranty_fake.dart';
 import '../../support/pump.dart';
 
 const _ownedHome = Home(
@@ -42,7 +44,11 @@ void main() {
     double textScale = 1,
   }) => pumpScreen(
     tester,
-    InventoryPage(repository: repository, home: home),
+    InventoryPage(
+      repository: repository,
+      home: home,
+      warrantyRepository: FakeWarrantyRepository(),
+    ),
     textScale: textScale,
   );
 
@@ -127,4 +133,18 @@ void main() {
     await pumpInventory(tester, _ownedHome, textScale: 2);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'asset detail opens its warranty screen through the injected port',
+    (tester) async {
+      repository.assetRows.add(_asset('asset-1', 'مكيف الصالة'));
+      await pumpInventory(tester, _ownedHome);
+      await tester.tap(find.text('مكيف الصالة'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('asset-warranties')));
+      await tester.pumpAndSettle();
+      expect(find.text(WarrantyText.emptyHint), findsOneWidget);
+      expect(find.byKey(const Key('warranty-add')), findsOneWidget);
+    },
+  );
 }

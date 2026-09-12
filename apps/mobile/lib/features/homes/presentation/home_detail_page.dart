@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../warranties/domain/warranty_repository.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../../app/widgets/app_states.dart';
@@ -17,12 +20,14 @@ class HomeDetailPage extends StatefulWidget {
   const HomeDetailPage({
     required this.repository,
     required this.assetRepository,
+    required this.warrantyRepository,
     required this.home,
     super.key,
   });
 
   final HomeRepository repository;
   final AssetRepository assetRepository;
+  final WarrantyRepository warrantyRepository;
   final Home home;
 
   @override
@@ -170,6 +175,7 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
                   MaterialPageRoute(
                     builder: (_) => InventoryPage(
                       repository: widget.assetRepository,
+                      warrantyRepository: widget.warrantyRepository,
                       home: widget.home,
                     ),
                   ),

@@ -67,6 +67,8 @@ category seed planned: air_conditioner, water_heater, refrigerator, freezer, was
 
 provenance_id في fact يشير إلى evidence_sources عند وجود دليل؛ أعمدة provenance الاختيارية في assets/identifiers تضاف بمرحلة 4 بعد جدول evidence_sources، ولا تنشئ مرحلة 3 FK إلى جدول غير موجود. candidate يحتفظ بمصدر الاستخراج والتأكيد بصورة منفصلة. user manual entry يسجل actor ووقت التغيير، ولا يلزمه مستند. حذف المصدر يزيل رابط provenance أو يجعل الحالة unverified عبر command؛ لا يبقى source_verified بلا دليل. المستندات المشتركة داخليًا أو الفنية تتطلب scope إضافيًا، لا مجرد معرفة UUID.
 
+**تنفيذ 4a:** جدول warranties وحده منفذ من هذه المجموعة، مع revision وcreated_by/updated_by وverified_by/verified_at. حالتا التحقق المتاحتان الآن unverified/user_verified فقط، وprovenance_id مؤجل حتى evidence_sources. حد 50 ضمانًا لكل جهاز، 200 حرف لنطاق التغطية، 120 للجهة، 2000 للملاحظات، 240 للتواصل. حذف الأصل مقيد لحفظ التاريخ، وحذف المنزل يزيل بيانات ضماناته. بقية هذه المجموعة تصميم غير منفذ؛ [تقرير 4a](docs/PHASE_4A_REVIEW.md).
+
 ## الصيانة والصحة والمصروفات والتنبيهات
 
 | الجدول / مرحلة | الحقول | قيود وفهارس |

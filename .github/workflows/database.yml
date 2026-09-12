@@ -20,4 +20,4 @@ jobs:
       - name: Migrations apply from empty and authorization holds
         # Real PostgreSQL in-process. Positive and negative RLS cases both run;
         # a denial that stops denying fails the build.
-        run: node --test tools/database.test.mjs tools/rooms-assets.test.mjs
+        run: npm run test:db

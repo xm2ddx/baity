@@ -1,6 +1,6 @@
 {
   "contract_version": "foundation-1",
-  "status": "phase_3_implemented",
+  "status": "phase_4a_manual_warranties_implemented",
   "scope": [0, 1, 2, 3],
   "features": ["auth", "homes", "rooms", "assets", "documents", "warranties", "maintenance", "health_score", "inspections", "rental_mode", "emergency", "alerts", "expenses", "reports", "sharing", "settings"],
   "ownership": {"authority": "homes.owner_id", "member_roles": ["ADMIN", "MEMBER", "VIEWER"], "derived_role": "OWNER"},

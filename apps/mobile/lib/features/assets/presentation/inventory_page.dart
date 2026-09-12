@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../warranties/domain/warranty_repository.dart';
+
 import '../../../app/widgets/app_states.dart';
 import '../../../l10n/app_text.dart';
 import '../../homes/domain/home.dart';
@@ -15,11 +17,13 @@ import 'rooms_page.dart';
 class InventoryPage extends StatefulWidget {
   const InventoryPage({
     required this.repository,
+    required this.warrantyRepository,
     required this.home,
     super.key,
   });
 
   final AssetRepository repository;
+  final WarrantyRepository warrantyRepository;
   final Home home;
 
   @override
@@ -76,6 +80,7 @@ class _InventoryPageState extends State<InventoryPage> {
       MaterialPageRoute(
         builder: (_) => AssetDetailPage(
           repository: widget.repository,
+          warrantyRepository: widget.warrantyRepository,
           home: widget.home,
           asset: asset,
           category: _categoryFor(asset.categoryCode),

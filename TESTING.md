@@ -73,4 +73,8 @@ load baseline مقترح: 1,000 assets/home، 100 rooms، 100 photos/report، 10
 
 ## Evidence and stop rule
 
+### المنفذ في 4a
+
+`npm test` يشغل العقود واختبارات القاعدة الثلاثة، ومنها [warranties.test.mjs](tools/warranties.test.mjs). النتيجة 67/67. التطبيق 90/90 ويشمل موصل RPC عبر HTTP loopback وحالات التواريخ والـretry وform والخصوصية؛ [تقرير 4a](docs/PHASE_4A_REVIEW.md) يفصل ما نجح وما بقي NOT_RUN. لا تحل هذه النتائج محل اختبارات Storage والملفات في الشريحة التالية.
+
 لكل test: ID/requirement/threat، commit، environment، tool versions، command، assertion/result، artifact reference sanitized، date/reviewer. Critical/High أو data loss أو broken authorization: توقف feature/phase، fix+regression+retest، لا release بقبول risk شفهي. audits الـ27 قبل الإنتاج مجمعة في RELEASE ولا يسقط منها بند لنجاح فاحص هذه المرحلة.

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../features/assets/domain/asset_repository.dart';
+import '../features/warranties/domain/warranty_repository.dart';
 import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/sign_in_page.dart';
 import '../features/homes/domain/home_repository.dart';
@@ -48,6 +49,7 @@ class _BaytiAppState extends State<BaytiApp> {
       auth: _auth,
       homeRepository: widget.dependencies.homeRepository,
       assetRepository: widget.dependencies.assetRepository,
+      warrantyRepository: widget.dependencies.warrantyRepository,
     ),
   );
 }
@@ -59,12 +61,14 @@ class SessionGate extends StatelessWidget {
     required this.auth,
     required this.homeRepository,
     required this.assetRepository,
+    required this.warrantyRepository,
     super.key,
   });
 
   final AuthController auth;
   final HomeRepository homeRepository;
   final AssetRepository assetRepository;
+  final WarrantyRepository warrantyRepository;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -75,6 +79,7 @@ class SessionGate extends StatelessWidget {
             key: ValueKey(auth.userId),
             repository: homeRepository,
             assetRepository: assetRepository,
+            warrantyRepository: warrantyRepository,
             onSignOut: auth.signOut,
           ),
   );

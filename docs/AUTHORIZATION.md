@@ -72,6 +72,12 @@ OWNER مشتق من homes.owner_id، وبقية الأدوار في home_members
 
 ## RLS patterns المطلوب إثباتها
 
+### المنفذ في 4a — الضمانات اليدوية
+
+`list_asset_warranties/save_warranty`: OWNER/ADMIN/MEMBER فقط؛ `delete_warranty`: OWNER/ADMIN مع revision ومفتاح تكرار. لا قراءة raw أو RPC للـVIEWER حتى مع scope للجهاز. كل كتابة مباشرة ممنوعة. الحفظ يرفض الحقول غير المعروفة وادعاء source_verified، ويأخذ هوية التأكيد ووقته من الخادم. التأكيد السابق لا ينتقل تلقائيًا إلى تعديل جديد. [اختبارات الضمان](../tools/warranties.test.mjs) تثبت allow/deny وreplay بعد سحب العضوية وحذف المنزل.
+
+لا مستندات أو توثيق خارجي في 4a؛ عقد الوثائق أعلاه يبقى متطلبًا للشريحة التالية.
+
 USING يحد الصف القديم؛ WITH CHECK يثبت المنزل والصلاحية في الصف الجديد. membership lookup helper في private schema يعيد boolean للـcaller فقط، fixed search_path، لا recursive RLS على home_members ولا configurable user_id. إنشاء المنزل ومرجع مالكه ذري تحت RPC ومقيد auth.uid(). Mutation home lock يمنع سباق revoke/delete مقابل الكتابة الحساسة.
 
 storage.objects لا يسمح client raw read/list/write؛ upload عبر capability واحدة لمفتاح خادمي quarantined لا overwrite. download عبر بوابة authorization. service_role server-only bypass يعني أن RLS لا يحمي خطأ worker؛ اختبارات IDOR تُجرى على endpoints أيضًا. [مرجع Supabase](https://supabase.com/docs/guides/storage/security/access-control).
