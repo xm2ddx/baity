@@ -1,0 +1,64 @@
+id,title,design_file,implementation_phase,verification
+1,Technology and architecture,ARCHITECTURE.md,2,TOOLCHAIN
+2,Home digital record,DATABASE.md,3,FUNCTIONAL
+3,Generic categories,DATABASE.md,3,E01
+4,Asset entry and OCR provenance,docs/API_CONTRACTS.md,8,E19
+5,No invented facts,ADR/0004-evidence-and-versioned-rules.md,8,E19
+6,Official manuals,DATABASE.md,4,E15
+7,Maintenance origins,MAINTENANCE_RULES.md,5,RULES
+8,Explainable health,HEALTH_SCORE.md,5,A10
+9,Priorities and notification engine,MAINTENANCE_RULES.md,6,E28
+10,Warranties,DATABASE.md,4,E02
+11,Private documents,SECURITY.md,4,A14
+12,OCR privacy,PRIVACY.md,8,T09
+13,Photo metadata,INSPECTIONS.md,7,PRIVACY
+14,Inspection evidence,INSPECTIONS.md,7,E09
+15,Rental mode,INSPECTIONS.md,7,E09
+16,Emergency offline,docs/OFFLINE.md,6,T22
+17,Safe diagnostics,SECURITY.md,9,T10
+18,Prompt injection,SECURITY.md,8,T09
+19,Recall adapters,RECALLS.md,10,E14
+20,Home sharing,docs/AUTHORIZATION.md,2,A04
+21,Technician scope,docs/AUTHORIZATION.md,later,A06
+22,Database tables,DATABASE.md,2,SCHEMA
+23,Private identifiers,docs/AUTHORIZATION.md,3,E17
+24,RLS and negatives,TESTING.md,2,A02
+25,Managed auth,SECURITY.md,2,A16
+26,Sensitive reauth,docs/AUTHORIZATION.md,2,A12
+27,Async exports,docs/API_CONTRACTS.md,7,E29
+28,Race safe deletion,DATABASE.md,4,E23
+29,Score authority,HEALTH_SCORE.md,5,A10
+30,Encrypted offline,docs/OFFLINE.md,6,T12
+31,Offline inspections,docs/OFFLINE.md,7,E25
+32,Decimal expenses,DATABASE.md,5,FUNCTIONAL
+33,Meaningful home history,docs/OBSERVABILITY.md,5,FUNCTIONAL
+34,Home sale record,PRIVACY.md,later,E06
+35,B2B extension boundary,ARCHITECTURE.md,later,ARCHITECTURE
+36,Admin and support,docs/AUTHORIZATION.md,11,A15
+37,Mobile security baseline,THREAT_MODEL.md,2,SECURITY
+38,Secure uploads,SECURITY.md,4,E20
+39,Private notifications,MAINTENANCE_RULES.md,6,T14
+40,PDPL inventory,PRIVACY.md,11,PRIVACY
+41,Audit trail,DATABASE.md,2,SECURITY
+42,Backups,BACKUP_RESTORE.md,11,T19
+43,Disaster recovery,DISASTER_RECOVERY.md,11,RECOVERY
+44,Data freshness,RECALLS.md,10,E14
+45,Monitoring,docs/OBSERVABILITY.md,11,MONITORING
+46,Redacted logging,docs/OBSERVABILITY.md,2,T14
+47,Kill switches,RUNBOOK.md,2,FAILURE
+48,Rule versions,ADR/0004-evidence-and-versioned-rules.md,5,RULES
+49,Migrations,DATABASE.md,2,SCHEMA
+50,CI gates,RELEASE.md,2,CI
+51,Test matrix,TESTING.md,2,TEST_MATRIX
+52,Edge behavior,docs/EDGE_CASES.md,3,E01
+53,Accessibility,docs/DISCOVERY.md,2,ACCESSIBILITY
+54,Minimal RTL UX,docs/DISCOVERY.md,2,ACCESSIBILITY
+55,MVP sequencing,docs/DISCOVERY.md,2,SCOPE
+56,Costs,docs/SERVICE_DEPENDENCIES.md,11,COST
+57,Service continuity,docs/SERVICE_DEPENDENCIES.md,11,FAILURE
+58,Documentation,README.md,1,DOCS
+59,Code quality,ARCHITECTURE.md,2,ARCHITECTURE
+60,Feature loop,TESTING.md,1,LOOP
+61,Definition of done,RELEASE.md,2,RELEASE
+62,Full production audit,RELEASE.md,11,RELEASE
+63,Phase 0 and 1 only,docs/PHASE_0_1_REVIEW.md,1,SCOPE

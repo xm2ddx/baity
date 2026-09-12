@@ -1,0 +1,26 @@
+name: Foundation design checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1; verified 2026-09-12
+        with:
+          persist-credentials: false
+      - name: Record checker runtime
+        run: node --version
+      - name: Syntax
+        run: |
+          node --check tools/validate-foundation.mjs
+          node --check tools/validate-foundation.test.mjs
+      - name: Verify design contracts and documentation
+        run: node tools/validate-foundation.mjs
+      - name: Verify rejection of unsafe contract mutations
+        run: node --test tools/validate-foundation.test.mjs
+      - name: Whitespace
+        run: git diff --check

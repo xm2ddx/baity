@@ -1,0 +1,10 @@
+{
+  "name": "bayti-verification",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tools/validate-foundation.test.mjs tools/database.test.mjs tools/rooms-assets.test.mjs",
+    "test:db": "node --test tools/database.test.mjs tools/rooms-assets.test.mjs"
+  },
+  "devDependencies": { "@electric-sql/pglite": "0.5.8" }
+}

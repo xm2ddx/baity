@@ -1,0 +1,39 @@
+name: Mobile app gate
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: apps/mobile
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1; verified 2026-09-12
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0; verified 2026-09-12
+        with:
+          flutter-version: 3.47.4
+          channel: stable
+          cache: true
+      - name: Record toolchain
+        run: flutter --version
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Static analysis
+        run: flutter analyze
+      - name: Unit and widget tests
+        run: flutter test --reporter expanded
+      - name: Release build compiles
+        # Placeholder endpoint on purpose: this step proves the release pipeline
+        # builds, and no real project credential belongs in CI output.
+        run: |
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL=https://placeholder.supabase.co \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY=ci-placeholder-not-a-secret

@@ -1,0 +1,26 @@
+{
+  "version": "HHS-1",
+  "status": "design_arithmetic_only",
+  "rounding": "half_up",
+  "minimum_applicable_weight": 60,
+  "components": [
+    {"code": "asset_condition", "weight": 25},
+    {"code": "maintenance", "weight": 25},
+    {"code": "warranty", "weight": 15},
+    {"code": "safety", "weight": 15},
+    {"code": "critical_alerts", "weight": 10},
+    {"code": "documentation", "weight": 10}
+  ],
+  "vectors": [
+    {"name":"empty","active_assets":0,"values":[null,null,null,null,null,null],"expected":null,"applicable_weight":0},
+    {"name":"all_good","active_assets":10,"values":[100,100,100,100,100,100],"expected":100,"applicable_weight":100},
+    {"name":"explained_87","active_assets":10,"values":[92,76,94,88,100,80],"expected":87,"applicable_weight":100},
+    {"name":"maintenance_lacking","active_assets":10,"values":[100,0,100,0,100,100],"expected":60,"applicable_weight":100},
+    {"name":"no_tasks_partial","active_assets":1,"values":[100,null,100,null,100,100],"expected":100,"applicable_weight":60},
+    {"name":"unknown_facts","active_assets":1,"values":[0,null,0,null,100,0],"expected":17,"applicable_weight":60},
+    {"name":"half_rounds_up","active_assets":2,"values":[90,80,90,80,100,85],"expected":87,"applicable_weight":100},
+    {"name":"all_zero","active_assets":1,"values":[0,0,0,0,0,0],"expected":0,"applicable_weight":100},
+    {"name":"below_coverage_threshold","active_assets":1,"values":[100,null,null,null,100,100],"expected":null,"applicable_weight":45},
+    {"name":"no_assets_even_if_components_provided","active_assets":0,"values":[100,100,100,100,100,100],"expected":null,"applicable_weight":100}
+  ]
+}

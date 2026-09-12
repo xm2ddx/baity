@@ -1,0 +1,24 @@
+# Secrets and local artifacts
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+key.properties
+service-account*.json
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+coverage/
+node_modules/
+.idea/
+.vscode/
+supabase/.temp/
+supabase/.branches/
+local-data/
+artifacts/private/
+*.log
+Thumbs.db
+.DS_Store

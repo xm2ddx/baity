@@ -1,0 +1,90 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'app/app_config.dart';
+import 'app/app_dependencies.dart';
+import 'app/app_theme.dart';
+import 'app/bayti_app.dart';
+import 'core/logging/app_log.dart';
+import 'features/auth/data/secure_pkce_storage.dart';
+import 'features/auth/data/secure_session_storage.dart';
+import 'l10n/app_text.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  FlutterError.onError = (details) {
+    AppLog.failure('flutter_error', details.exception);
+    FlutterError.presentError(details);
+  };
+  PlatformDispatcher.instance.onError = (error, _) {
+    AppLog.failure('uncaught_error', error);
+    return true;
+  };
+
+  final config = AppConfig.fromEnvironment();
+  if (!config.isComplete) {
+    AppLog.event('startup_configuration_missing');
+    runApp(const _ConfigurationErrorApp());
+    return;
+  }
+
+  // Android defaults to AES-GCM with RSA key wrapping in the keystore. On Apple
+  // platforms the session must not sync to iCloud or migrate to another device.
+  const storage = FlutterSecureStorage(
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.first_unlock_this_device,
+      synchronizable: false,
+    ),
+  );
+  await Supabase.initialize(
+    url: config.supabaseUrl,
+    publishableKey: config.supabasePublishableKey,
+    authOptions: FlutterAuthClientOptions(
+      localStorage: SecureSessionStorage(storage),
+      pkceAsyncStorage: SecurePkceStorage(storage),
+      // No auth deep link is published in this phase; the OTP code is entered in
+      // the app, so link handling stays off to keep that surface closed (§37).
+      detectSessionInUri: false,
+    ),
+  );
+  AppLog.event('startup_ready');
+  runApp(
+    BaytiApp(dependencies: AppDependencies.supabase(Supabase.instance.client)),
+  );
+}
+
+/// Shown when the build carries no backend configuration. Failing visibly beats
+/// starting with a placeholder endpoint.
+class _ConfigurationErrorApp extends StatelessWidget {
+  const _ConfigurationErrorApp();
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light(),
+    locale: const Locale('ar'),
+    supportedLocales: const [Locale('ar')],
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: const Scaffold(
+      body: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(28),
+            child: Text(
+              AppText.configurationMissing,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

@@ -1,0 +1,42 @@
+# Official sources and version evidence
+
+Checked: **2026-09-12 (Asia/Riyadh)**. المصادر أدناه رسمية أو صفحات الحزم التي تديرها الجهة الناشرة. نتائج البحث ليست lockfiles؛ لا تثبيت package أو SDK في PHASE 0/1. ملاحظات التصميم الخاصة ببيتي ليست ضمانات صادرة من المزود.
+
+## Versions and environment
+
+| Component | Evidence observed | Decision |
+| --- | --- | --- |
+| Flutter | **حُسم في PHASE 2 (2026-09-12):** release manifest الرسمي `releases_windows.json` أعاد `current_release.stable = 9584c6713b324636289d067944a46fd6b49df14b` وصفًا لـ 3.47.4 بتاريخ 2026-09-11؛ و[tags](https://github.com/flutter/flutter/tags) أظهر 3.47.4 كأحدث stable و3.48.0-*.pre كـ pre-release فقط | **3.47.4 مثبت ومشغل محليًا**: `flutter --version` أكد revision 9584c6713b — نفس hash الـ manifest. CI يثبّت نفس الرقم |
+| Dart | نفس manifest أعاد `dart_sdk_version = 3.13.3` لـ 3.47.4، و[Announcing Dart 3.13](https://dart.dev/blog/announcing-dart-3-13) أكد الإصدار | bundled Dart 3.13.3؛ `environment.sdk` في pubspec مقيد بـ `>=3.13.3 <4.0.0` ولا يُختار Dart مستقلًا |
+| supabase_flutter | [official publisher package](https://pub.dev/packages/supabase_flutter) عرض stable 2.17.2؛ وقراءة الحزمة محليًا أكدت أن `anonKey` **deprecated** لصالح `publishableKey`، وأن `LocalStorage`/`GotrueAsyncStorage` هما نقطتا الاستبدال الآمن | 2.17.2 مثبت وناجح في `pub get` + analyze + tests؛ استُخدم `publishableKey` وتجاهُل الـ deprecated؛ prerelease 3.x مستبعد |
+| Supabase/PostgreSQL/CLI | [Supabase CLI v2.117.0](https://github.com/supabase/cli/releases) (2026-09-07)؛ [JWT claims reference](https://supabase.com/docs/guides/auth/jwt-fields) أكد وجود `session_id` و`aal` — وهو أساس `private.current_actor()`؛ اختبارات القاعدة تشغّل PostgreSQL 18.3 (PGlite 0.5.8) | CLI/Docker غير مثبتين محليًا بعد. **فارق إصدار معلن:** الاختبارات على PG18.3 بينما `config.toml` يفترض major 17؛ يجب إثبات إصدار المشروع المستضاف وتسوية الاثنين قبل أول migration مستضافة |
+| Reauthentication | [verifyOtp](https://supabase.com/docs/reference/javascript/auth-verifyotp) لا يقبل `type: 'reauthentication'`؛ nonce الخاص بـ reauthenticate() يُستهلك عبر تحديث كلمة المرور فقط | لا كلمة مرور في هذا المنتج، فاعتُمد رمز بريد لمرة واحدة يتحقق منه verifier على الخادم — [ADR-0005](../ADR/0005-reauthentication-verifier.md) |
+| Edge runtime / workers | [limits](https://supabase.com/docs/guides/functions/limits) | runtime الفعلي وتوافق workers يفحصان قبل اختيار حزم؛ فصل CPU-heavy work |
+| GitHub checkout | [v7.0.1 release](https://github.com/actions/checkout/releases/tag/v7.0.1)، official API latest أعاد tag وpublished_at 2026-07-20T15:10:05Z؛ git ls-remote أكد 3d3c42e5aac5ba805825da76410c181273ba90b1 | pinned في workflow الوثائق فقط |
+| Local tools | Flutter 3.47.4 / Dart 3.13.3 (مثبت في `C:\develop\flutter-bayti`)، Node v24.19.0 + npm 11.17.0 (winget، OpenJS)، Git 2.55.0.windows.5؛ Supabase CLI وDocker وJDK وAndroid platform/build-tools **غير مثبتة** | analyze/format/test تعمل محليًا؛ اختبارات القاعدة تعمل عبر PGlite بلا Docker؛ `flutter build apk --release` محليًا **NOT_RUN** (لا JDK/SDK) ويُغطى في CI |
+| GitHub Actions (جديد) | `actions/setup-node` v7.0.0 = `820762786026740c76f36085b0efc47a31fe5020`، `subosito/flutter-action` v2.23.0 = `1a449444c387b1966244ae4d4f8c696479add0b2`، `denoland/setup-deno` v2.0.5 = `22d081ff2d3a40755e97629de92e3bcbfa7cf2ed` (GitHub tags API، 2026-09-12) | مثبتة بـ SHA في [app](../.github/workflows/app.yml) و[database](../.github/workflows/database.yml) و[edge](../.github/workflows/edge.yml) |
+
+في PHASE 0/1 أعادت محاولة قراءة manifest الإصدارات NoSuchKey، فلم يُثبَّت أي إصدار اعتمادًا على تخمين. في PHASE 2 نجحت القراءة من المسار الصحيح (`releases_windows.json`) وطابق `current_release.stable` ما أظهره `flutter --version` بعد التثبيت (revision `9584c6713b`)، فأصبح الـ pin مسندًا بدليلين مستقلين لا بصفحة footer.
+
+**درس بيئة مثبت بالتجربة:** المستودع كان في مسار يحتوي اسمًا عربيًا (`Documents\ChatGPT\بيتي`)، وكان `flutter analyze` ينهار هناك بـ `analysis server exited with code 255`، بينما نفس الشجرة بعد نسخها إلى مسار ASCII حلّلت في 12.2s. المستودع الآن في `C:\dev\baity`. لا تُعِد مسارًا غير ASCII لجذر مشروع Flutter على Windows.
+
+## Decisions backed by sources
+
+| المصدر | ما تحقق وكيف يؤثر |
+| --- | --- |
+| [Flutter architecture](https://docs.flutter.dev/app-architecture/guide) | فصل UI/data؛ نعزل domain لتعقيد بيتي |
+| [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) | grants وpolicies معًا، exposed schemas وviews تحتاج مراجعة؛ service role يتجاوزها |
+| [Storage access](https://supabase.com/docs/guides/storage/security/access-control) | policies على storage.objects؛ لا paths عامة كحماية |
+| [Private buckets](https://supabase.com/docs/guides/storage/buckets/fundamentals) | authenticated/private access؛ لا public invoice bucket |
+| [Storage downloads](https://supabase.com/docs/guides/storage/serving/downloads) | signed URLs حتى expiry ولا يبطلها تغيير Auth key؛ لذلك broker checks |
+| [Auth sessions](https://supabase.com/docs/guides/auth/sessions) | token قد يبقى بعد signout؛ session_id verification عند الحاجة |
+| [Backups](https://supabase.com/docs/guides/platform/backups) | Storage bytes منفصلة عن DB backup؛ restore plan يشملهما |
+| [Regions](https://supabase.com/docs/guides/platform/regions) | تحقق region قبل البيانات الحقيقية؛ لا ادعاء إقامة سعودية |
+| [MASVS](https://mas.owasp.org/MASVS/)، [MASTG](https://mas.owasp.org/MASTG/)، [MASWE](https://mas.owasp.org/MASWE/) | baseline validation/testing/weakness mapping، لا شهادة جاهزة |
+| [SDAIA knowledge center](https://dgp.sdaia.gov.sa/wps/portal/pdp/knowledgecenter/) | مصدر PDPL/اللائحة والنقل؛ مراجعة operator/privacy مطلوبة قبل الإنتاج |
+| [Apple privacy details](https://developer.apple.com/app-store/app-privacy-details/)، [Google Data Safety](https://support.google.com/googleplay/android-developer/answer/10787469) | disclosures تُبنى على الجمع الفعلي والأطراف الثالثة |
+| [GitHub secure use](https://docs.github.com/en/actions/reference/security/secure-use)، [checkout](https://github.com/actions/checkout) | pin SHA وتقليل token permissions وعدم تشغيل PR غير موثوق بامتيازات الإنتاج |
+
+## Package admission checklist
+
+عند الحاجة فقط: official package/publisher + latest stable evidence + license/maintenance/advisories + platform/min SDK compatibility + transitive graph + privacy/network behavior + lock/checksum + اختبارات release. OCR/encrypted DB/secure storage/PDF/camera/push/router/state libraries لم تعتمد أو تثبت الآن. لا تستخدم `latest` غير مقيد في CI، ولا تنسخ snippets قديمة على أنها version verification.
