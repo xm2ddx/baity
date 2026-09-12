@@ -82,7 +82,9 @@ test('document control plane permits its exact schema without claiming future fe
   assert.ok(validateSchemaDelivery(new Set(['warranties','documents','extraction_candidates']),tables).some(e => /future table: extraction_candidates/.test(e)));
 });
 
-test('a delivered slice cannot be reassigned to a future phase', () => {
-  assert.ok(validateSchemaDelivery(new Set(['warranties']),[{name:'warranties',phase:'5'}])
+test('a delivered table cannot be reassigned to an undelivered phase', () => {
+  // Phases 2 through 5 are delivered; moving a shipped table to 6 must fail
+  // rather than quietly excuse a table nobody reviewed for that phase.
+  assert.ok(validateSchemaDelivery(new Set(['warranties']),[{name:'warranties',phase:'6'}])
     .some(e => /future table: warranties/.test(e)));
 });

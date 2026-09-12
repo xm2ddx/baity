@@ -33,15 +33,12 @@ export function parseRequirements(csv) {
 
 /** Phases whose schema and code are delivered and verified in this repository. */
 export const deliveredPhases = [0, 1, 2, 3];
-const deliveredSchemaPhases = new Set(['2', '3']);
+const deliveredSchemaPhases = new Set(['2', '3', '4', '5']);
 // Reviewed vertical slices may ship without claiming their entire phase.
 // Explicit names AND phases keep this from permitting future tables wholesale.
-const deliveredSlices = new Map([
-  ...['warranties','documents','document_links','evidence_sources',
-    'upload_intents','outbox_jobs','consent_events'].map(name => [name,'4']),
-  ...['maintenance_plans','maintenance_tasks','maintenance_events',
-    'health_score_snapshots','health_score_components'].map(name => [name,'5']),
-]);
+// Phases 4 and 5 now have every classified table, so no slice is outstanding.
+// A slice would be listed here as name plus phase, never as a whole phase.
+const deliveredSlices = new Map();
 
 /**
  * Keeps the published schema and the design classification in step, in both
@@ -67,9 +64,11 @@ export function validateSchemaDelivery(createdTables, tables) {
 export function validateContracts(foundation, health, requirements) {
   const errors = [];
   const check = (condition, message) => { if (!condition) errors.push(message); };
-  check(foundation.status === 'phase_5b_health_score_implemented', 'Unexpected delivery status');
+  check(foundation.status === 'phase_5_schema_complete', 'Unexpected delivery status');
   check(JSON.stringify(foundation.scope) === JSON.stringify(deliveredPhases),
     'Scope must remain the delivered phases 0 through 3');
+  // Phases 4 and 5 ship their full schema, but phase 4 still lacks file capture
+  // in the app, so neither is claimed as a delivered phase yet.
   check(foundation.contract_version === 'foundation-1', 'Unexpected foundation version');
   const features = new Set(foundation.features);
   check(features.size === requiredFeatures.length && foundation.features.length === features.size

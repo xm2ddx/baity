@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/assets/data/supabase_asset_repository.dart';
+import '../features/expenses/data/supabase_expense_repository.dart';
 import '../features/health/data/supabase_health_repository.dart';
 import '../features/maintenance/data/supabase_maintenance_repository.dart';
 import 'home_scope.dart';
@@ -37,6 +38,7 @@ class AppDependencies {
       evidence: documents,
       maintenance: SupabaseMaintenanceRepository(client),
       health: SupabaseHealthRepository(client),
+      expenses: SupabaseExpenseRepository(client),
     );
   }
 }

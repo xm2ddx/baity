@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../documents/presentation/asset_documents_page.dart';
+import '../../expenses/presentation/expenses_page.dart';
 import '../../maintenance/presentation/asset_maintenance_page.dart';
+import '../../../l10n/expense_text.dart';
 import '../../../l10n/maintenance_text.dart';
 import '../../../l10n/document_text.dart';
 import '../../warranties/presentation/warranty_page.dart';
@@ -198,6 +200,24 @@ class _AssetDetailPageState extends State<AssetDetailPage> {
                 onTap: () => Navigator.of(context).push<void>(
                   MaterialPageRoute(
                     builder: (_) => AssetMaintenancePage(
+                      scope: widget.scope,
+                      assetId: asset.id,
+                      assetName: asset.name,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                key: const Key('asset-expenses'),
+                leading: const Icon(Icons.receipt_long_outlined),
+                title: const Text(ExpenseText.assetExpenses),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => ExpensesPage(
                       scope: widget.scope,
                       assetId: asset.id,
                       assetName: asset.name,

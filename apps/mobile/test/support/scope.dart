@@ -3,6 +3,7 @@ import 'package:bayti/features/homes/domain/home.dart';
 
 import 'document_fake.dart';
 import 'fakes.dart';
+import 'expense_fake.dart';
 import 'health_fake.dart';
 import 'maintenance_fake.dart';
 import 'warranty_fake.dart';
@@ -19,6 +20,7 @@ HomeScope testScope({
   FakeDocumentRepository? documents,
   FakeMaintenanceRepository? maintenance,
   FakeHealthRepository? health,
+  FakeExpenseRepository? expenses,
 }) {
   // One adapter serves the document port and the evidence port, exactly as the
   // Supabase adapter does in the app.
@@ -31,6 +33,7 @@ HomeScope testScope({
     evidence: documentPort,
     maintenance: maintenance ?? FakeMaintenanceRepository(),
     health: health ?? FakeHealthRepository(),
+    expenses: expenses ?? FakeExpenseRepository(),
   ).scope(
     home ?? Home(id: 'home-1', name: 'فيلا الرياض', role: role, revision: 1),
   );

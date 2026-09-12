@@ -85,6 +85,16 @@ OWNER مشتق من homes.owner_id، وبقية الأدوار في home_members
 
 `compute_home_health` و`get_home_health`: OWNER/ADMIN/MEMBER. لا يملك أي دور تطبيقي `INSERT/UPDATE/DELETE` على `health_score_snapshots` أو `health_score_components` — الكتابة من الدالة الخادمية وحدها، والمشاهد لا يقرأ اللقطة الخام ولا أسبابها. `set_asset_warranty_status` لنفس الأدوار الثلاثة، والادعاء من المستخدم بينما الختم الزمني من الخادم. [اختبارات الصحة](../tools/health-score.test.mjs) تثبت رفض الكتابة المباشرة وحجب المشاهد وعزل المنازل.
 
+### المنفذ في 5c — المصروفات
+
+| الاستدعاء | من يُسمح له |
+| --- | --- |
+| `list_expenses` / `expense_totals` | OWNER/ADMIN/MEMBER — والمشاهد محجوب في الدالة وفي RLS معًا |
+| `save_expense` (تسجيل وتصحيح) | OWNER/ADMIN/MEMBER مع revision ومفتاح تكرار |
+| `delete_expense` | OWNER/ADMIN فقط |
+
+ما تنفقه الأسرة ليس ضمن نطاق ضيف للقراءة، فالمشاهد لا يرى مبلغًا. والعضو يسجل ويصحح ولا يحذف: حذف المصروف حذف لتاريخ التكلفة. لا كتابة مباشرة على `expenses` لأي دور — `select` وحده ممنوح، والباقي عبر دوال `security definer`. المفاتيح المركبة `(home_id, asset_id)` و`(home_id, maintenance_event_id)` تجعل استشهاد مصروف بجهاز أو حدث من منزل آخر مستحيلًا بنيويًا. [اختبارات المصروفات](../tools/expenses.test.mjs) تثبت ذلك مع عبور المنازل والدقة العشرية والتاريخ المستقبلي وإعادة تشغيل مفتاح التكرار.
+
 ## RLS patterns المطلوب إثباتها
 
 ### المنفذ في 4a — الضمانات اليدوية

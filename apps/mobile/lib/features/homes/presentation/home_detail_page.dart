@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../documents/presentation/documents_page.dart';
+import '../../expenses/presentation/expenses_page.dart';
 import '../../health/presentation/health_page.dart';
+import '../../../l10n/expense_text.dart';
 import '../../maintenance/presentation/maintenance_tasks_page.dart';
 import '../../../l10n/health_text.dart';
 import '../../../l10n/maintenance_text.dart';
@@ -213,6 +215,20 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
                 onTap: () => Navigator.of(context).push<void>(
                   MaterialPageRoute(
                     builder: (_) => MaintenanceTasksPage(scope: widget.scope),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                key: const Key('home-expenses'),
+                leading: const Icon(Icons.receipt_long_outlined),
+                title: const Text(ExpenseText.title),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => ExpensesPage(scope: widget.scope),
                   ),
                 ),
               ),

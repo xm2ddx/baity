@@ -1,5 +1,6 @@
 import '../features/assets/domain/asset_repository.dart';
 import '../features/documents/domain/document_repository.dart';
+import '../features/expenses/domain/expense_repository.dart';
 import '../features/health/domain/health_repository.dart';
 import '../features/homes/domain/home.dart';
 import '../features/homes/domain/home_repository.dart';
@@ -21,6 +22,7 @@ class HomePorts {
     required this.evidence,
     required this.maintenance,
     required this.health,
+    required this.expenses,
   });
 
   final HomeRepository homes;
@@ -30,6 +32,7 @@ class HomePorts {
   final EvidenceRepository evidence;
   final MaintenanceRepository maintenance;
   final HealthRepository health;
+  final ExpenseRepository expenses;
 
   HomeScope scope(Home home) => HomeScope(home: home, ports: this);
 }
@@ -50,4 +53,5 @@ class HomeScope {
   EvidenceRepository get evidence => ports.evidence;
   MaintenanceRepository get maintenance => ports.maintenance;
   HealthRepository get health => ports.health;
+  ExpenseRepository get expenses => ports.expenses;
 }
