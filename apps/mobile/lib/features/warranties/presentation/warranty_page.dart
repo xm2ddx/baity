@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
 import '../../../l10n/app_text.dart';
 import '../../../l10n/warranty_text.dart';
-import '../../homes/domain/home.dart';
 import '../domain/warranty.dart';
-import '../domain/warranty_repository.dart';
 import 'warranty_controller.dart';
+import 'warranty_evidence_page.dart';
 
 String termLabel(WarrantyTerm term) => switch (term) {
   WarrantyTerm.fixed => WarrantyText.fixed,
@@ -17,14 +17,12 @@ String termLabel(WarrantyTerm term) => switch (term) {
 
 class WarrantyPage extends StatefulWidget {
   const WarrantyPage({
-    required this.repository,
-    required this.home,
+    required this.scope,
     required this.assetId,
     required this.assetName,
     super.key,
   });
-  final WarrantyRepository repository;
-  final Home home;
+  final HomeScope scope;
   final String assetId, assetName;
   @override
   State<WarrantyPage> createState() => _WarrantyPageState();
@@ -32,8 +30,8 @@ class WarrantyPage extends StatefulWidget {
 
 class _WarrantyPageState extends State<WarrantyPage> {
   late final _controller = WarrantyController(
-    repository: widget.repository,
-    home: widget.home,
+    repository: widget.scope.warranties,
+    home: widget.scope.home,
     assetId: widget.assetId,
   );
   @override
@@ -53,6 +51,18 @@ class _WarrantyPageState extends State<WarrantyPage> {
     barrierDismissible: false,
     builder: (_) => _WarrantyForm(controller: _controller, existing: warranty),
   );
+
+  /// Attaching evidence bumps the warranty revision on the server, so the list
+  /// reloads when the screen reports that something was attached.
+  Future<void> _openEvidence(Warranty warranty) async {
+    final attached = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) =>
+            WarrantyEvidencePage(scope: widget.scope, warranty: warranty),
+      ),
+    );
+    if (attached ?? false) await _controller.load();
+  }
 
   Future<void> _delete(Warranty warranty) async {
     final confirmed = await showDialog<bool>(
@@ -160,6 +170,14 @@ class _WarrantyPageState extends State<WarrantyPage> {
                                 ? null
                                 : () => _delete(warranty),
                             child: const Text(WarrantyText.remove),
+                          ),
+                        if (warranty.draft.term != WarrantyTerm.unsupported)
+                          TextButton(
+                            key: Key('warranty-evidence-${warranty.id}'),
+                            onPressed: _controller.busy
+                                ? null
+                                : () => _openEvidence(warranty),
+                            child: const Text(WarrantyText.evidence),
                           ),
                       ],
                     ),

@@ -92,4 +92,43 @@ class SupabaseWarrantyRepository implements WarrantyRepository {
           },
         );
       });
+
+  @override
+  Future<List<WarrantyEvidence>> evidence(String homeId, String warrantyId) =>
+      _guard(() async {
+        final rows = await client.rpc(
+          'list_warranty_evidence',
+          params: {'p_home': homeId, 'p_warranty': warrantyId},
+        ) as List;
+        return List.unmodifiable(
+          rows.cast<Map<String, dynamic>>().map(
+            (row) => WarrantyEvidence(
+              documentId: row['document_id'] as String,
+              title: row['title'] as String,
+              locator: row['locator'] as String?,
+            ),
+          ),
+        );
+      });
+
+  @override
+  Future<void> attachEvidence(
+    String homeId,
+    Warranty warranty,
+    String documentId,
+    String? locator,
+    String key,
+  ) => _guard(() async {
+    await client.rpc(
+      'attach_warranty_evidence',
+      params: {
+        'p_home': homeId,
+        'p_warranty': warranty.id,
+        'p_document': documentId,
+        'p_locator': locator,
+        'p_revision': warranty.revision,
+        'p_key': key,
+      },
+    );
+  });
 }

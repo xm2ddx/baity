@@ -43,7 +43,7 @@ test('schema delivery accepts exactly the delivered classification', () => {
   const delivered = [
     { name: 'homes', phase: '2' },
     { name: 'rooms', phase: '3' },
-    { name: 'documents', phase: '4' },
+    { name: 'extraction_candidates', phase: '8' },
   ];
   assert.deepEqual(validateSchemaDelivery(new Set(['homes', 'rooms']), delivered), []);
 });
@@ -56,11 +56,11 @@ test('schema delivery rejects a table the design never classified', () => {
 });
 
 test('schema delivery rejects publishing a future phase early', () => {
-  const errors = validateSchemaDelivery(new Set(['homes', 'documents']), [
+  const errors = validateSchemaDelivery(new Set(['homes', 'extraction_candidates']), [
     { name: 'homes', phase: '2' },
-    { name: 'documents', phase: '4' },
+    { name: 'extraction_candidates', phase: '8' },
   ]);
-  assert.ok(errors.some((error) => /unclassified or future table: documents/.test(error)));
+  assert.ok(errors.some((error) => /unclassified or future table: extraction_candidates/.test(error)));
 });
 
 test('schema delivery rejects a delivered table that was never created', () => {
@@ -75,11 +75,11 @@ test('CSV refuses malformed or empty mappings', () => {
   assert.throws(() => parseRequirements('id,title,design_file,implementation_phase,verification\n1,,README.md,1,DOCS'), /nonempty/);
 });
 
-test('partial phase permits warranties only, not the rest of phase 4', () => {
-  const tables = [{name:'warranties',phase:'4'},{name:'documents',phase:'4'}];
-  assert.deepEqual(validateSchemaDelivery(new Set(['warranties']),tables),[]);
+test('document control plane permits its exact schema without claiming future features', () => {
+  const tables = [{name:'warranties',phase:'4'},{name:'documents',phase:'4'},{name:'extraction_candidates',phase:'8'}];
+  assert.deepEqual(validateSchemaDelivery(new Set(['warranties','documents']),tables),[]);
   assert.ok(validateSchemaDelivery(new Set(),tables).some(e => /never created: warranties/.test(e)));
-  assert.ok(validateSchemaDelivery(new Set(['warranties','documents']),tables).some(e => /future table: documents/.test(e)));
+  assert.ok(validateSchemaDelivery(new Set(['warranties','documents','extraction_candidates']),tables).some(e => /future table: extraction_candidates/.test(e)));
 });
 
 test('a delivered slice cannot be reassigned to a future phase', () => {

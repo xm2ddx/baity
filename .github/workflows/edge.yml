@@ -14,12 +14,12 @@ jobs:
           persist-credentials: false
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5; verified 2026-09-12
         with:
-          deno-version: v2.x
+          deno-version: v2.9.6
       - name: Record toolchain
         run: deno --version
-      - name: Type check the reauth verifier
+      - name: Type check Edge entrypoints with locked dependencies
         # Type checking is not a behaviour test: the function stays NOT_RUN until
         # a project exists to deploy it against (see docs/PHASE_2_REVIEW.md).
-        run: deno check supabase/functions/home-reauth/index.ts
+        run: deno check --frozen --node-modules-dir=none supabase/functions/home-reauth/index.ts supabase/functions/documents-gateway/index.ts
       - name: Lint
         run: deno lint supabase/functions

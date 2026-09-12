@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fakes.dart';
-import '../../support/warranty_fake.dart';
+import '../../support/scope.dart';
 import '../../support/pump.dart';
 
 const _ownedHome = Home(
@@ -45,9 +45,7 @@ void main() {
   }) => pumpScreen(
     tester,
     InventoryPage(
-      repository: repository,
-      home: home,
-      warrantyRepository: FakeWarrantyRepository(),
+      scope: testScope(home: home, assets: repository),
     ),
     textScale: textScale,
   );

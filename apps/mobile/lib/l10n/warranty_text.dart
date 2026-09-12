@@ -26,4 +26,18 @@ abstract final class WarrantyText {
   static const remove = 'حذف الضمان';
   static const deleteHint =
       'سيُحذف هذا السجل. إذا انتهت التغطية، يمكنك الاحتفاظ به ضمن تاريخ الجهاز.';
+
+  // Evidence
+  static const evidence = 'دليل الضمان';
+  static const evidenceEmpty = 'لا يوجد دليل مرفق بهذا السجل.';
+  static const evidenceNotVerification =
+      'المستند المرفق يوثّق مصدر ما أدخلته، ولا يعني أن الشركة أكدت التغطية.';
+  static const evidenceInvalidation =
+      'تعديل بيانات الضمان بعد الإرفاق يلغي ارتباط الدليل تلقائيًا، لأن المصدر لم يعد يطابق ما هو مسجل.';
+  static const evidenceAttach = 'إرفاق مستند كدليل';
+  static const evidenceNoCandidates =
+      'لا توجد مستندات جاهزة للإرفاق. المستند قيد الفحص لا يُرفق قبل اكتمال فحصه.';
+  static const evidenceLocator = 'موضع المعلومة في المستند (اختياري)';
+  static const evidenceLocatorHint = 'مثال: صفحة 2، بند التغطية';
+  static const evidenceAttached = 'أُرفق الدليل. أعيد تحميل السجل من الخادم.';
 }

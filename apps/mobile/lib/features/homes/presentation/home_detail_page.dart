@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../warranties/domain/warranty_repository.dart';
+import '../../documents/presentation/documents_page.dart';
+import '../../health/presentation/health_page.dart';
+import '../../maintenance/presentation/maintenance_tasks_page.dart';
+import '../../../l10n/health_text.dart';
+import '../../../l10n/maintenance_text.dart';
+import '../../../l10n/document_text.dart';
 
 import 'package:flutter/services.dart';
 
+import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
 import '../../../l10n/app_text.dart';
-import '../../assets/domain/asset_repository.dart';
 import '../../assets/presentation/inventory_page.dart';
 import '../domain/home.dart';
 import '../domain/home_repository.dart';
@@ -17,18 +22,9 @@ import 'home_labels.dart';
 /// which invitations are open, and the two operations that need a fresh identity
 /// proof.
 class HomeDetailPage extends StatefulWidget {
-  const HomeDetailPage({
-    required this.repository,
-    required this.assetRepository,
-    required this.warrantyRepository,
-    required this.home,
-    super.key,
-  });
+  const HomeDetailPage({required this.scope, super.key});
 
-  final HomeRepository repository;
-  final AssetRepository assetRepository;
-  final WarrantyRepository warrantyRepository;
-  final Home home;
+  final HomeScope scope;
 
   @override
   State<HomeDetailPage> createState() => _HomeDetailPageState();
@@ -36,8 +32,8 @@ class HomeDetailPage extends StatefulWidget {
 
 class _HomeDetailPageState extends State<HomeDetailPage> {
   late final HomeDetailController _controller = HomeDetailController(
-    repository: widget.repository,
-    home: widget.home,
+    repository: widget.scope.homes,
+    home: widget.scope.home,
   );
 
   @override
@@ -141,7 +137,7 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.home.name)),
+    appBar: AppBar(title: Text(widget.scope.home.name)),
     body: ListenableBuilder(
       listenable: _controller,
       builder: (context, _) {
@@ -155,16 +151,31 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
             ],
             Card(
               child: ListTile(
-                title: Text(widget.home.name),
+                title: Text(widget.scope.home.name),
                 subtitle: Text(
                   [
-                    roleLabel(widget.home.role),
-                    tenureLabel(widget.home.tenure),
+                    roleLabel(widget.scope.home.role),
+                    tenureLabel(widget.scope.home.tenure),
                   ].where((part) => part.isNotEmpty).join(' · '),
                 ),
               ),
             ),
             const SizedBox(height: 16),
+            Card(
+              child: ListTile(
+                key: const Key('home-health'),
+                leading: const Icon(Icons.insights_outlined),
+                title: const Text(HealthText.title),
+                subtitle: const Text(HealthText.notSafetyCertificate),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => HealthPage(scope: widget.scope),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             Card(
               child: ListTile(
                 key: const Key('home-inventory'),
@@ -173,19 +184,43 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
                 trailing: const Icon(Icons.chevron_left),
                 onTap: () => Navigator.of(context).push<void>(
                   MaterialPageRoute(
-                    builder: (_) => InventoryPage(
-                      repository: widget.assetRepository,
-                      warrantyRepository: widget.warrantyRepository,
-                      home: widget.home,
-                    ),
+                    builder: (_) => InventoryPage(scope: widget.scope),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                key: const Key('home-documents'),
+                leading: const Icon(Icons.folder_outlined),
+                title: const Text(DocumentText.title),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => DocumentsPage(scope: widget.scope),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                key: const Key('home-maintenance'),
+                leading: const Icon(Icons.build_outlined),
+                title: const Text(MaintenanceText.title),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => MaintenanceTasksPage(scope: widget.scope),
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 24),
             _SectionTitle(AppText.household),
-            if (widget.home.canManageMembers ||
-                widget.home.role == HomeRole.admin)
+            if (widget.scope.home.canManageMembers ||
+                widget.scope.home.role == HomeRole.admin)
               const Padding(
                 padding: EdgeInsets.only(bottom: 8),
                 child: Text(AppText.householdScopeNote),
@@ -198,7 +233,7 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
                       title: Text(member.displayName ?? AppText.noName),
                       subtitle: Text(roleLabel(member.role)),
                       trailing:
-                          widget.home.canManageMembers &&
+                          widget.scope.home.canManageMembers &&
                               member.role != HomeRole.owner
                           ? IconButton(
                               tooltip: AppText.revoke,
@@ -211,7 +246,7 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
                 ],
               ),
             ),
-            if (widget.home.canManageMembers) ...[
+            if (widget.scope.home.canManageMembers) ...[
               const SizedBox(height: 24),
               _SectionTitle(AppText.invitations),
               Card(

@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../warranties/domain/warranty_repository.dart';
-
+import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
 import '../../../l10n/app_text.dart';
-import '../../assets/domain/asset_repository.dart';
 import '../domain/home.dart';
-import '../domain/home_repository.dart';
 import 'home_detail_page.dart';
 import 'home_labels.dart';
 import 'homes_controller.dart';
@@ -14,17 +11,9 @@ import 'join_home_page.dart';
 
 /// Home list: the first screen after sign-in. Create, rename and open a home.
 class HomesPage extends StatefulWidget {
-  const HomesPage({
-    required this.repository,
-    required this.assetRepository,
-    required this.warrantyRepository,
-    required this.onSignOut,
-    super.key,
-  });
+  const HomesPage({required this.ports, required this.onSignOut, super.key});
 
-  final HomeRepository repository;
-  final AssetRepository assetRepository;
-  final WarrantyRepository warrantyRepository;
+  final HomePorts ports;
   final Future<void> Function() onSignOut;
 
   @override
@@ -32,7 +21,7 @@ class HomesPage extends StatefulWidget {
 }
 
 class _HomesPageState extends State<HomesPage> {
-  late final HomesController _controller = HomesController(widget.repository);
+  late final HomesController _controller = HomesController(widget.ports.homes);
 
   @override
   void initState() {
@@ -67,7 +56,7 @@ class _HomesPageState extends State<HomesPage> {
   Future<void> _join() async {
     final joined = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => JoinHomePage(repository: widget.repository),
+        builder: (_) => JoinHomePage(repository: widget.ports.homes),
       ),
     );
     if (joined ?? false) await _controller.refresh();
@@ -78,12 +67,7 @@ class _HomesPageState extends State<HomesPage> {
   Future<void> _open(Home home) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => HomeDetailPage(
-          repository: widget.repository,
-          assetRepository: widget.assetRepository,
-          warrantyRepository: widget.warrantyRepository,
-          home: home,
-        ),
+        builder: (_) => HomeDetailPage(scope: widget.ports.scope(home)),
       ),
     );
     await _controller.refresh();

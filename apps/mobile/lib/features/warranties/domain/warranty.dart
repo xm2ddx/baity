@@ -95,3 +95,22 @@ class Warranty {
   final WarrantyDraft draft;
   final String verification;
 }
+
+/// A document the user attached as the source of a warranty record.
+///
+/// It is provenance, never manufacturer verification: a user-uploaded invoice
+/// proves what the user has, not what the manufacturer commits to (§7).
+class WarrantyEvidence {
+  const WarrantyEvidence({
+    required this.documentId,
+    required this.title,
+    this.locator,
+  });
+
+  final String documentId;
+  final String title;
+
+  /// Where inside the document the claim sits (page, line). Optional and free
+  /// text; nothing is parsed out of the file itself at this stage.
+  final String? locator;
+}

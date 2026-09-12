@@ -1,0 +1,53 @@
+import '../features/assets/domain/asset_repository.dart';
+import '../features/documents/domain/document_repository.dart';
+import '../features/health/domain/health_repository.dart';
+import '../features/homes/domain/home.dart';
+import '../features/homes/domain/home_repository.dart';
+import '../features/maintenance/domain/maintenance_repository.dart';
+import '../features/warranties/domain/warranty_repository.dart';
+
+/// The ports every home screen may need.
+///
+/// Screens below the home list are all scoped to one home and reach several
+/// features at once — an appliance opens its warranties, a warranty opens its
+/// evidence documents. Threading each port through every screen made adding one
+/// feature a five-file edit, so they travel together instead.
+class HomePorts {
+  const HomePorts({
+    required this.homes,
+    required this.assets,
+    required this.warranties,
+    required this.documents,
+    required this.evidence,
+    required this.maintenance,
+    required this.health,
+  });
+
+  final HomeRepository homes;
+  final AssetRepository assets;
+  final WarrantyRepository warranties;
+  final DocumentRepository documents;
+  final EvidenceRepository evidence;
+  final MaintenanceRepository maintenance;
+  final HealthRepository health;
+
+  HomeScope scope(Home home) => HomeScope(home: home, ports: this);
+}
+
+/// One home plus the ports. Passing the pair keeps a screen from being opened
+/// for a home whose ports were not resolved, which is how a stale home id ends
+/// up querying with another home's context.
+class HomeScope {
+  const HomeScope({required this.home, required this.ports});
+
+  final Home home;
+  final HomePorts ports;
+
+  HomeRepository get homes => ports.homes;
+  AssetRepository get assets => ports.assets;
+  WarrantyRepository get warranties => ports.warranties;
+  DocumentRepository get documents => ports.documents;
+  EvidenceRepository get evidence => ports.evidence;
+  MaintenanceRepository get maintenance => ports.maintenance;
+  HealthRepository get health => ports.health;
+}

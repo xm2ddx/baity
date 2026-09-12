@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../warranties/domain/warranty_repository.dart';
-
+import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
 import '../../../l10n/app_text.dart';
-import '../../homes/domain/home.dart';
 import '../domain/asset.dart';
-import '../domain/asset_repository.dart';
 import 'asset_detail_page.dart';
 import 'asset_labels.dart';
 import 'inventory_controller.dart';
@@ -15,16 +12,9 @@ import 'rooms_page.dart';
 /// Appliances of one home, optionally filtered to a room. A VIEWER sees the
 /// shared projection with no rooms, no filters and no way into the detail screen.
 class InventoryPage extends StatefulWidget {
-  const InventoryPage({
-    required this.repository,
-    required this.warrantyRepository,
-    required this.home,
-    super.key,
-  });
+  const InventoryPage({required this.scope, super.key});
 
-  final AssetRepository repository;
-  final WarrantyRepository warrantyRepository;
-  final Home home;
+  final HomeScope scope;
 
   @override
   State<InventoryPage> createState() => _InventoryPageState();
@@ -32,8 +22,8 @@ class InventoryPage extends StatefulWidget {
 
 class _InventoryPageState extends State<InventoryPage> {
   late final InventoryController _controller = InventoryController(
-    repository: widget.repository,
-    home: widget.home,
+    repository: widget.scope.assets,
+    home: widget.scope.home,
   );
 
   @override
@@ -79,9 +69,7 @@ class _InventoryPageState extends State<InventoryPage> {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => AssetDetailPage(
-          repository: widget.repository,
-          warrantyRepository: widget.warrantyRepository,
-          home: widget.home,
+          scope: widget.scope,
           asset: asset,
           category: _categoryFor(asset.categoryCode),
           rooms: _controller.rooms,

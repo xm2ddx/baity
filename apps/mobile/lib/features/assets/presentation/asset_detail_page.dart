@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../warranties/domain/warranty_repository.dart';
+import '../../documents/presentation/asset_documents_page.dart';
+import '../../maintenance/presentation/asset_maintenance_page.dart';
+import '../../../l10n/maintenance_text.dart';
+import '../../../l10n/document_text.dart';
 import '../../warranties/presentation/warranty_page.dart';
 import '../../../l10n/warranty_text.dart';
 
+import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
 import '../../../l10n/app_text.dart';
-import '../../homes/domain/home.dart';
 import '../domain/asset.dart';
-import '../domain/asset_repository.dart';
 import 'asset_detail_controller.dart';
 import 'asset_labels.dart';
 
@@ -16,9 +18,7 @@ import 'asset_labels.dart';
 /// Identifiers live behind this screen only, never in a list or a link (§23).
 class AssetDetailPage extends StatefulWidget {
   const AssetDetailPage({
-    required this.repository,
-    required this.warrantyRepository,
-    required this.home,
+    required this.scope,
     required this.asset,
     required this.rooms,
     required this.replacementCandidates,
@@ -26,9 +26,7 @@ class AssetDetailPage extends StatefulWidget {
     super.key,
   });
 
-  final AssetRepository repository;
-  final WarrantyRepository warrantyRepository;
-  final Home home;
+  final HomeScope scope;
   final Asset asset;
   final AssetCategory? category;
   final List<Room> rooms;
@@ -40,8 +38,8 @@ class AssetDetailPage extends StatefulWidget {
 
 class _AssetDetailPageState extends State<AssetDetailPage> {
   late final AssetDetailController _controller = AssetDetailController(
-    repository: widget.repository,
-    home: widget.home,
+    repository: widget.scope.assets,
+    home: widget.scope.home,
     assetId: widget.asset.id,
     category: widget.category,
   );
@@ -164,8 +162,7 @@ class _AssetDetailPageState extends State<AssetDetailPage> {
                 onTap: () => Navigator.of(context).push<void>(
                   MaterialPageRoute(
                     builder: (_) => WarrantyPage(
-                      repository: widget.warrantyRepository,
-                      home: widget.home,
+                      scope: widget.scope,
                       assetId: asset.id,
                       assetName: asset.name,
                     ),
@@ -173,6 +170,43 @@ class _AssetDetailPageState extends State<AssetDetailPage> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                key: const Key('asset-documents'),
+                leading: const Icon(Icons.attach_file),
+                title: const Text(DocumentText.assetDocuments),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => AssetDocumentsPage(
+                      scope: widget.scope,
+                      assetId: asset.id,
+                      assetName: asset.name,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                key: const Key('asset-maintenance'),
+                leading: const Icon(Icons.build_outlined),
+                title: const Text(MaintenanceText.assetMaintenance),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => AssetMaintenancePage(
+                      scope: widget.scope,
+                      assetId: asset.id,
+                      assetName: asset.name,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             if (_controller.error != null) ...[
               AppMessage(text: _controller.error!),
               const SizedBox(height: 16),

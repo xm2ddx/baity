@@ -36,7 +36,12 @@ export const deliveredPhases = [0, 1, 2, 3];
 const deliveredSchemaPhases = new Set(['2', '3']);
 // Reviewed vertical slices may ship without claiming their entire phase.
 // Explicit names AND phases keep this from permitting future tables wholesale.
-const deliveredSlices = new Map([['warranties', '4']]);
+const deliveredSlices = new Map([
+  ...['warranties','documents','document_links','evidence_sources',
+    'upload_intents','outbox_jobs','consent_events'].map(name => [name,'4']),
+  ...['maintenance_plans','maintenance_tasks','maintenance_events',
+    'health_score_snapshots','health_score_components'].map(name => [name,'5']),
+]);
 
 /**
  * Keeps the published schema and the design classification in step, in both
@@ -62,7 +67,7 @@ export function validateSchemaDelivery(createdTables, tables) {
 export function validateContracts(foundation, health, requirements) {
   const errors = [];
   const check = (condition, message) => { if (!condition) errors.push(message); };
-  check(foundation.status === 'phase_4a_manual_warranties_implemented', 'Unexpected delivery status');
+  check(foundation.status === 'phase_5b_health_score_implemented', 'Unexpected delivery status');
   check(JSON.stringify(foundation.scope) === JSON.stringify(deliveredPhases),
     'Scope must remain the delivered phases 0 through 3');
   check(foundation.contract_version === 'foundation-1', 'Unexpected foundation version');

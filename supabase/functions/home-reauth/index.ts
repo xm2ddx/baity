@@ -12,6 +12,8 @@
 // Why an email code and not the provider's native reauthenticate(): that nonce is
 // only consumable by a password update, and this product has no password. See
 // ADR-0005.
+// This Edge entrypoint deploys independently; keep its exact dependency explicit.
+// deno-lint-ignore no-import-prefix
 import { createClient } from 'npm:@supabase/supabase-js@2.116.0';
 
 type Action = 'request' | 'verify';

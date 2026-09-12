@@ -1,4 +1,6 @@
-# Home Health Score — formula proposal HHS-1
+# Home Health Score — HHS-1
+
+> الحالة: **منفذ ومختبر** في المرحلة 5b (migrations 0015–0016). الحساب في `public.compute_home_health` والقراءة في `public.get_home_health`. مكوّن التنبيهات يحمل سبب `alerting_not_implemented` حتى تُنفَّذ المرحلة 6.
 
 تصميم deterministic خادمي لمرحلة 5، وليس تقييم AI أو شهادة سلامة. version = `HHS-1`؛ version السابق لا يغير تفسيره. حساب الأرقام بأعداد صحيحة/decimal دقيقة على الخادم، مع golden vectors نفسها عند عرض أي تقدير محلي غير authoritative.
 

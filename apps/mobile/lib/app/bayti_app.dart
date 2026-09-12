@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import '../features/assets/domain/asset_repository.dart';
-import '../features/warranties/domain/warranty_repository.dart';
 import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/sign_in_page.dart';
-import '../features/homes/domain/home_repository.dart';
 import '../features/homes/presentation/homes_page.dart';
 import '../l10n/app_text.dart';
 import 'app_dependencies.dart';
 import 'app_theme.dart';
+import 'home_scope.dart';
 
 /// Root widget. Arabic is the only shipped locale, so the whole tree is RTL by
 /// locale rather than by a hardcoded Directionality wrapper.
@@ -45,30 +43,17 @@ class _BaytiAppState extends State<BaytiApp> {
       GlobalWidgetsLocalizations.delegate,
       GlobalCupertinoLocalizations.delegate,
     ],
-    home: SessionGate(
-      auth: _auth,
-      homeRepository: widget.dependencies.homeRepository,
-      assetRepository: widget.dependencies.assetRepository,
-      warrantyRepository: widget.dependencies.warrantyRepository,
-    ),
+    home: SessionGate(auth: _auth, ports: widget.dependencies.homePorts),
   );
 }
 
 /// Routes on session presence only. A local session is convenience; every read
 /// and command is re-authorized on the server, so a stale gate cannot grant data.
 class SessionGate extends StatelessWidget {
-  const SessionGate({
-    required this.auth,
-    required this.homeRepository,
-    required this.assetRepository,
-    required this.warrantyRepository,
-    super.key,
-  });
+  const SessionGate({required this.auth, required this.ports, super.key});
 
   final AuthController auth;
-  final HomeRepository homeRepository;
-  final AssetRepository assetRepository;
-  final WarrantyRepository warrantyRepository;
+  final HomePorts ports;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -77,9 +62,7 @@ class SessionGate extends StatelessWidget {
         ? SignInPage(controller: auth)
         : HomesPage(
             key: ValueKey(auth.userId),
-            repository: homeRepository,
-            assetRepository: assetRepository,
-            warrantyRepository: warrantyRepository,
+            ports: ports,
             onSignOut: auth.signOut,
           ),
   );

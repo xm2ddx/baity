@@ -1,4 +1,6 @@
-# Maintenance rules — schedule-v1 proposal
+# Maintenance rules — schedule-v1
+
+> الحالة: **منفذ ومختبر** في المرحلة 5a (migrations 0012–0014). حساب المواعيد في `private.schedule_occurrence`، والتنبيهات المذكورة أدناه تخص المرحلة 6 ولم تُنفذ بعد.
 
 ثلاثة origins ثابتة في wire contract: MANUFACTURER_RECOMMENDED، USER_DEFINED، SYSTEM_SUGGESTED. الأولى تتطلب evidence source مطابقًا للـmodel وشروط المصدر، مع retrieved_at وversion المتاحين. USER_DEFINED اختيار المستخدم؛ SYSTEM_SUGGESTED يظهر «اقتراح عام» ولا يرقى تلقائيًا إلى توصية شركة. لا default interval باسم شركة بلا دليل.
 

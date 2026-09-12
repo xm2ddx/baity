@@ -70,6 +70,21 @@ OWNER مشتق من homes.owner_id، وبقية الأدوار في home_members
 
 الحالات السلبية المثبتة في `tools/database.test.mjs`: عزل منزلين، منع كل كتابة مباشرة، منع ترقية الدور الذاتية، رفض المجهول، انتهاء عضوية مسحوبة، حساب قيد الحذف، جلسة محذوفة أو مسحوبة، تحدٍ غير مُصدَّق أو من جلسة أخرى، إعادة استخدام دعوة، وتأكيد أن كل جداول `public`/`private` عليها RLS.
 
+### المنفذ في 5a — الصيانة
+
+| الاستدعاء | من يُسمح له |
+| --- | --- |
+| `list_maintenance_plans` / `list_maintenance_tasks` / `list_maintenance_events` | OWNER/ADMIN/MEMBER — والمشاهد محجوب في الدالة وفي RLS معًا |
+| `save_maintenance_plan` / `deactivate_maintenance_plan` / `generate_maintenance_tasks` | OWNER/ADMIN |
+| `create_manual_task` / `complete_task` / `skip_task` | OWNER/ADMIN/MEMBER مع revision ومفتاح تكرار |
+| `create_evidence_source` / `list_home_evidence` | OWNER/ADMIN/MEMBER، والرؤية تتبع `can_read_document` |
+
+توصية الشركة مرفوضة على مستوى القيد بلا مصدر من نفس المنزل. التخطي يحتاج سببًا. الإنجاز ذرّي ولا يتكرر. استبدال الجهاز يُلغي مهامه المفتوحة ويوقف خططه. [اختبارات الصيانة](../tools/maintenance.test.mjs) تثبت ذلك مع عبور المنازل والكتابة المباشرة.
+
+### المنفذ في 5b — صحة المنزل
+
+`compute_home_health` و`get_home_health`: OWNER/ADMIN/MEMBER. لا يملك أي دور تطبيقي `INSERT/UPDATE/DELETE` على `health_score_snapshots` أو `health_score_components` — الكتابة من الدالة الخادمية وحدها، والمشاهد لا يقرأ اللقطة الخام ولا أسبابها. `set_asset_warranty_status` لنفس الأدوار الثلاثة، والادعاء من المستخدم بينما الختم الزمني من الخادم. [اختبارات الصحة](../tools/health-score.test.mjs) تثبت رفض الكتابة المباشرة وحجب المشاهد وعزل المنازل.
+
 ## RLS patterns المطلوب إثباتها
 
 ### المنفذ في 4a — الضمانات اليدوية
@@ -77,6 +92,10 @@ OWNER مشتق من homes.owner_id، وبقية الأدوار في home_members
 `list_asset_warranties/save_warranty`: OWNER/ADMIN/MEMBER فقط؛ `delete_warranty`: OWNER/ADMIN مع revision ومفتاح تكرار. لا قراءة raw أو RPC للـVIEWER حتى مع scope للجهاز. كل كتابة مباشرة ممنوعة. الحفظ يرفض الحقول غير المعروفة وادعاء source_verified، ويأخذ هوية التأكيد ووقته من الخادم. التأكيد السابق لا ينتقل تلقائيًا إلى تعديل جديد. [اختبارات الضمان](../tools/warranties.test.mjs) تثبت allow/deny وreplay بعد سحب العضوية وحذف المنزل.
 
 لا مستندات أو توثيق خارجي في 4a؛ عقد الوثائق أعلاه يبقى متطلبًا للشريحة التالية.
+
+### المنفذ في 4c — قراءة مستندات الجهاز
+
+`list_asset_documents(home, asset)`: OWNER/ADMIN/MEMBER، والرؤية من `can_read_document` وحدها. الربط ليس مشاركة: مستند المالك المربوط بجهاز مشترك لا يظهر للعضو إلا بنطاق صريح (`grant_document_scope`)، وسحب النطاق يخفيه مرة أخرى. VIEWER لا يقرأ شيئًا، وغير العضو يحصل على مجموعة فارغة بلا كشف وجود الجهاز. `document_links` يبقى ممنوعًا على كل أدوار التطبيق قراءةً وكتابة. [اختبارات الربط](../tools/asset-documents.test.mjs) تثبت ذلك مع سحب العضوية ومنع ربط مستند من منزل آخر وقصر إلغاء الربط على OWNER/ADMIN.
 
 USING يحد الصف القديم؛ WITH CHECK يثبت المنزل والصلاحية في الصف الجديد. membership lookup helper في private schema يعيد boolean للـcaller فقط، fixed search_path، لا recursive RLS على home_members ولا configurable user_id. إنشاء المنزل ومرجع مالكه ذري تحت RPC ومقيد auth.uid(). Mutation home lock يمنع سباق revoke/delete مقابل الكتابة الحساسة.
 

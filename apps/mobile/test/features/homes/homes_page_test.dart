@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fakes.dart';
-import '../../support/warranty_fake.dart';
+import '../../support/scope.dart';
 import '../../support/pump.dart';
 
 void main() {
@@ -21,9 +21,7 @@ void main() {
       pumpScreen(
         tester,
         HomesPage(
-          repository: repository,
-          assetRepository: assetRepository,
-          warrantyRepository: FakeWarrantyRepository(),
+          ports: testScope(homes: repository, assets: assetRepository).ports,
           onSignOut: () async {},
         ),
         textScale: textScale,

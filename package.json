@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tools/validate-foundation.test.mjs tools/database.test.mjs tools/rooms-assets.test.mjs tools/warranties.test.mjs",
-    "test:db": "node --test tools/database.test.mjs tools/rooms-assets.test.mjs tools/warranties.test.mjs"
+    "test": "node --test tools/*.test.mjs",
+    "test:db": "node --test tools/database.test.mjs tools/rooms-assets.test.mjs tools/warranties.test.mjs tools/documents.test.mjs tools/documents-integration.test.mjs tools/asset-documents.test.mjs tools/maintenance.test.mjs tools/health-score.test.mjs"
   },
   "devDependencies": { "@electric-sql/pglite": "0.5.8" }
 }

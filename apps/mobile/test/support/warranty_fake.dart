@@ -52,4 +52,42 @@ class FakeWarrantyRepository implements WarrantyRepository {
     if (writeFailure != null) throw writeFailure!;
     rows = rows.where((row) => row.id != warranty.id).toList();
   }
+
+  final evidenceRows = <String, List<WarrantyEvidence>>{};
+  final attachments = <String>[];
+  final attachKeys = <String>[];
+  Object? evidenceFailure, attachFailure;
+  String? lastLocator;
+
+  @override
+  Future<List<WarrantyEvidence>> evidence(
+    String homeId,
+    String warrantyId,
+  ) async {
+    if (evidenceFailure != null) throw evidenceFailure!;
+    return evidenceRows[warrantyId] ?? const [];
+  }
+
+  @override
+  Future<void> attachEvidence(
+    String homeId,
+    Warranty warranty,
+    String documentId,
+    String? locator,
+    String key,
+  ) async {
+    attachKeys.add(key);
+    if (attachFailure != null) throw attachFailure!;
+    lastLocator = locator;
+    attachments.add(documentId);
+    evidenceRows
+        .putIfAbsent(warranty.id, () => [])
+        .add(
+          WarrantyEvidence(
+            documentId: documentId,
+            title: 'مستند $documentId',
+            locator: locator,
+          ),
+        );
+  }
 }

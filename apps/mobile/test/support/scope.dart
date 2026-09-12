@@ -1,0 +1,37 @@
+import 'package:bayti/app/home_scope.dart';
+import 'package:bayti/features/homes/domain/home.dart';
+
+import 'document_fake.dart';
+import 'fakes.dart';
+import 'health_fake.dart';
+import 'maintenance_fake.dart';
+import 'warranty_fake.dart';
+
+/// Builds the scope a home screen needs from in-memory ports. A test passes only
+/// the fakes it cares about; the rest are empty rather than null, so a screen
+/// that reaches an unexpected port fails loudly on its data, not on a null check.
+HomeScope testScope({
+  HomeRole role = HomeRole.owner,
+  Home? home,
+  FakeHomeRepository? homes,
+  FakeAssetRepository? assets,
+  FakeWarrantyRepository? warranties,
+  FakeDocumentRepository? documents,
+  FakeMaintenanceRepository? maintenance,
+  FakeHealthRepository? health,
+}) {
+  // One adapter serves the document port and the evidence port, exactly as the
+  // Supabase adapter does in the app.
+  final documentPort = documents ?? FakeDocumentRepository();
+  return HomePorts(
+    homes: homes ?? FakeHomeRepository(),
+    assets: assets ?? FakeAssetRepository(),
+    warranties: warranties ?? FakeWarrantyRepository(),
+    documents: documentPort,
+    evidence: documentPort,
+    maintenance: maintenance ?? FakeMaintenanceRepository(),
+    health: health ?? FakeHealthRepository(),
+  ).scope(
+    home ?? Home(id: 'home-1', name: 'فيلا الرياض', role: role, revision: 1),
+  );
+}

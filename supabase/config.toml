@@ -39,3 +39,6 @@ otp_expiry = 300
 # The platform validates the caller's JWT before the handler runs; the handler
 # still re-reads the user from the Auth server rather than trusting the body.
 verify_jwt = true
+
+[functions.documents-gateway]
+verify_jwt = true

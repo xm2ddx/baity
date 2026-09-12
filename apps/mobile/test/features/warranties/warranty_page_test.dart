@@ -6,6 +6,7 @@ import 'package:bayti/l10n/warranty_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/scope.dart';
 import '../../support/pump.dart';
 import '../../support/warranty_fake.dart';
 
@@ -19,8 +20,10 @@ void main() {
   }) => pumpScreen(
     tester,
     WarrantyPage(
-      repository: repo,
-      home: Home(id: 'h', name: 'منزل', role: role, revision: 1),
+      scope: testScope(
+        home: Home(id: 'h', name: 'منزل', role: role, revision: 1),
+        warranties: repo,
+      ),
       assetId: 'a',
       assetName: 'الثلاجة',
     ),
