@@ -1,6 +1,7 @@
 import '../features/assets/domain/asset_repository.dart';
 import '../features/alerts/domain/attention.dart';
 import '../features/alerts/domain/notification_preferences.dart';
+import '../features/documents/domain/document_picker.dart';
 import '../features/documents/domain/document_repository.dart';
 import '../features/emergency/domain/emergency.dart';
 import '../features/inspections/domain/inspection.dart';
@@ -31,6 +32,7 @@ class HomePorts {
     required this.notificationPreferences,
     required this.emergency,
     required this.inspections,
+    required this.documentPicker,
   });
 
   final HomeRepository homes;
@@ -45,6 +47,7 @@ class HomePorts {
   final NotificationPreferencesRepository notificationPreferences;
   final EmergencyRepository emergency;
   final InspectionRepository inspections;
+  final DocumentPicker documentPicker;
 
   HomeScope scope(Home home) => HomeScope(home: home, ports: this);
 }
@@ -71,4 +74,5 @@ class HomeScope {
       ports.notificationPreferences;
   EmergencyRepository get emergency => ports.emergency;
   InspectionRepository get inspections => ports.inspections;
+  DocumentPicker get documentPicker => ports.documentPicker;
 }

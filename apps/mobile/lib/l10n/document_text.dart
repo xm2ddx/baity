@@ -13,8 +13,42 @@ abstract final class DocumentText {
   static const intakeDisabledTitle = 'إضافة المستندات غير مفعّلة';
   static const intakeDisabledBody =
       'لم يُفعّل مشغّل الخدمة استقبال الملفات بعد. لا يمكن رفع مستند حتى يُفعّل التخزين وفحص الملفات.';
-  static const captureUnavailable =
-      'التقاط الملفات من الجهاز لم يُضف إلى التطبيق بعد. تظهر هنا المستندات المسجّلة على الخادم، ويمكنك ربطها وإلغاء ربطها وحذفها.';
+  static const uploadHint =
+      'أضف فاتورة أو ضمانًا أو دليلًا من الكاميرا أو الصور أو الملفات. يُفحص كل ملف قبل أن يصبح جاهزًا للربط.';
+
+  // Upload
+  static const add = 'إضافة مستند';
+  static const uploadTitle = 'إضافة مستند';
+  static const acceptedTypes =
+      'المقبول: ملف PDF حتى 20 ميجابايت، أو صورة JPEG أو PNG حتى 15 ميجابايت.';
+  static const pickCamera = 'تصوير بالكاميرا';
+  static const pickGallery = 'اختيار صورة';
+  static const pickFile = 'اختيار ملف';
+  static const pickFailed =
+      'تعذر فتح الملف. تحقق من السماح للتطبيق بالوصول إلى الكاميرا أو الصور، ثم حاول مجددًا.';
+  static const problemEmpty = 'الملف فارغ.';
+  static const problemUnsupported =
+      'نوع الملف غير مقبول. المقبول: PDF أو صورة JPEG أو PNG.';
+  static const problemTooLarge = 'الملف أكبر من الحد المسموح.';
+  static const problemDamaged =
+      'تعذرت قراءة الملف كصورة سليمة، لذلك لم يُجهَّز للرفع.';
+  static const imageMetadataCleared =
+      'فُحصت الصورة على جهازك وأُزيلت منها بيانات الموقع والكاميرا والتعليقات، إن وُجدت، قبل رفعها.';
+  static const pdfAsIs =
+      'ملف PDF يُرفع كما هو، وقد يحتوي بيانات مثل اسم من أنشأه.';
+  static const documentTitle = 'اسم المستند';
+  static const documentKind = 'نوع المستند';
+  static const consent =
+      'أوافق على حفظ هذا الملف في التخزين الخاص لبيتي وفحصه آليًا قبل إتاحته. لا يُشارك إلا بقرار مني.';
+  static const consentRequired = 'يلزم الموافقة قبل الرفع.';
+  static const scanNote =
+      'لا يصبح المستند قابلًا للربط بجهاز أو ضمان حتى ينتهي فحصه.';
+  static const upload = 'رفع المستند';
+  static const uploading = 'جارٍ الرفع…';
+  static const uploadedScanning = 'رُفع المستند وهو الآن قيد الفحص.';
+  static const uploadOutcomeUnknown =
+      'انقطع الاتصال قبل تأكيد الرفع، ولا نعرف إن وصل الملف. ارجع إلى قائمة المستندات: إن ظهر المستند «قيد الفحص» فقد وصل، فلا ترفعه مرة ثانية.';
+  static const backToList = 'العودة إلى المستندات';
   static const contentUnavailable =
       'عرض محتوى الملف داخل التطبيق لم يُنفَّذ بعد؛ لا يُعرض الملف ولا يُنزَّل من هنا.';
 

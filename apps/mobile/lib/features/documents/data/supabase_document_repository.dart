@@ -1,7 +1,11 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/failure.dart';
 import '../domain/document.dart';
+import '../domain/document_file.dart';
 import '../domain/document_repository.dart';
 
 class SupabaseDocumentRepository
@@ -128,6 +132,60 @@ class SupabaseDocumentRepository
       },
     );
   });
+
+  @override
+  Future<String> requestUpload(
+    String homeId, {
+    required String title,
+    required DocumentKind kind,
+    required PreparedDocument file,
+    required String key,
+  }) => _guard(() async {
+    if (kind == DocumentKind.unknown) {
+      throw const AppFailure(FailureCode.invalidInput);
+    }
+    final intent = await client.rpc(
+      'request_document_upload',
+      params: {
+        'p_home': homeId,
+        'p_title': title,
+        'p_kind': kind.code,
+        'p_bytes': file.bytes.length,
+        'p_mime': file.mime.code,
+        'p_consent': documentUploadConsent,
+        'p_key': key,
+      },
+    );
+    return intent as String;
+  });
+
+  @override
+  Future<void> uploadContent(String intent, Uint8List bytes) async {
+    try {
+      await client.functions
+          .invoke(
+            'documents-gateway',
+            method: HttpMethod.put,
+            queryParameters: {'intent': intent},
+            headers: const {'Content-Type': 'application/octet-stream'},
+            body: bytes,
+          )
+          .timeout(const Duration(seconds: 90));
+    } on FunctionException catch (error) {
+      // The gateway answered, so the outcome is certain.
+      if (error.status >= 400 && error.status < 600) {
+        throw AppFailure(switch (error.status) {
+          401 || 403 || 404 => FailureCode.denied,
+          400 || 413 || 416 => FailureCode.invalidInput,
+          _ => FailureCode.unavailable,
+        });
+      }
+      throw const UploadOutcomeUnknown();
+    } catch (_) {
+      // No answer: the bytes may or may not have arrived.
+      throw const UploadOutcomeUnknown();
+    }
+  }
 
   @override
   Future<List<EvidenceSource>> evidenceSources(String homeId) =>

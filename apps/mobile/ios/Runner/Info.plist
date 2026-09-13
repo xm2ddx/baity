@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>يستخدم بيتي الكاميرا لتصوير فاتورة أو ضمان أو دليل عندما تطلب ذلك أنت.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>يستخدم بيتي الصور لاختيار صورة فاتورة أو ضمان تختارها أنت فقط.</string>
 </dict>
 </plist>

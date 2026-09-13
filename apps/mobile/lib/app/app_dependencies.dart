@@ -8,6 +8,7 @@ import '../features/expenses/data/supabase_expense_repository.dart';
 import '../features/health/data/supabase_health_repository.dart';
 import '../features/maintenance/data/supabase_maintenance_repository.dart';
 import 'home_scope.dart';
+import '../features/documents/data/device_document_picker.dart';
 import '../features/documents/data/supabase_document_repository.dart';
 import '../features/emergency/data/supabase_emergency_repository.dart';
 import '../features/inspections/data/supabase_inspection_repository.dart';
@@ -47,6 +48,7 @@ class AppDependencies {
       attention: SupabaseAttentionRepository(client),
       emergency: SupabaseEmergencyRepository(client),
       inspections: SupabaseInspectionRepository(client),
+      documentPicker: DeviceDocumentPicker(),
       notificationPreferences: SupabaseNotificationPreferencesRepository(
         client,
       ),

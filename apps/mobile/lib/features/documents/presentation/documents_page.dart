@@ -6,6 +6,7 @@ import '../../../l10n/app_text.dart';
 import '../../../l10n/document_text.dart';
 import '../domain/document.dart';
 import 'document_labels.dart';
+import 'document_upload_page.dart';
 import 'documents_controller.dart';
 
 /// Private documents of one home. Content is never rendered or downloaded here:
@@ -38,6 +39,22 @@ class _DocumentsPageState extends State<DocumentsPage> {
     super.dispose();
   }
 
+  Future<void> _openUpload() async {
+    final uploaded = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => DocumentUploadPage(scope: widget.scope),
+      ),
+    );
+    if (!mounted) return;
+    // Reload either way: an unknown outcome may still have produced a document.
+    await _controller.load();
+    if (uploaded == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(DocumentText.uploadedScanning)),
+      );
+    }
+  }
+
   Future<void> _delete(Document document) async {
     final confirmed =
         await showDialog<bool>(
@@ -64,6 +81,20 @@ class _DocumentsPageState extends State<DocumentsPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    floatingActionButton: ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) =>
+          _controller.loaded &&
+              _controller.intakeEnabled &&
+              _controller.canUpload
+          ? FloatingActionButton.extended(
+              key: const Key('documents-add'),
+              onPressed: _controller.busy ? null : _openUpload,
+              icon: const Icon(Icons.add),
+              label: const Text(DocumentText.add),
+            )
+          : const SizedBox.shrink(),
+    ),
     appBar: AppBar(
       title: const Text(DocumentText.title),
       actions: [
@@ -97,7 +128,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
                 ),
                 title: Text(
                   _controller.intakeEnabled
-                      ? DocumentText.captureUnavailable
+                      ? DocumentText.uploadHint
                       : DocumentText.intakeDisabledTitle,
                 ),
                 subtitle: _controller.intakeEnabled

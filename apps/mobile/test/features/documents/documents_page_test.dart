@@ -63,7 +63,7 @@ void main() {
     (tester) async {
       repository.intake = true;
       await pumpDocuments(tester, _ownedHome);
-      expect(find.text(DocumentText.captureUnavailable), findsOneWidget);
+      expect(find.text(DocumentText.uploadHint), findsOneWidget);
       expect(find.text(DocumentText.intakeDisabledTitle), findsNothing);
     },
   );

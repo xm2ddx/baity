@@ -26,6 +26,9 @@ class DocumentsController extends ChangeNotifier {
 
   bool get canDelete =>
       home.role == HomeRole.owner || home.role == HomeRole.admin;
+
+  /// Members add their own documents; a viewer only reads (AUTHORIZATION.md).
+  bool get canUpload => home.role != HomeRole.viewer;
   bool get canLink =>
       home.role == HomeRole.owner ||
       home.role == HomeRole.admin ||

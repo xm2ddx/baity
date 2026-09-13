@@ -1,11 +1,13 @@
+import 'dart:typed_data';
+
 import 'document.dart';
+import 'document_file.dart';
 
 /// Port for private documents.
 ///
-/// Bytes are out of scope here: content travels only through the server gateway,
-/// which re-checks access on every request and never hands out a link. This app
-/// slice manages the records and their links; capturing and viewing files needs
-/// a picker and a viewer that are not admitted yet (docs/PHASE_4C_REVIEW.md).
+/// Content travels only through the server gateway, which hashes what it
+/// receives itself and re-checks access on every request; no link is ever handed
+/// out. Viewing content is not built yet.
 abstract interface class DocumentRepository {
   /// Whether the operator has enabled document intake at all. Disabled is a
   /// distinct answer from "no documents", and the two are never merged (§43).
@@ -24,6 +26,20 @@ abstract interface class DocumentRepository {
   );
 
   Future<void> delete(String homeId, Document document);
+
+  /// Reserves an upload and returns its intent. [key] makes a retry return the
+  /// same intent instead of reserving a second document.
+  Future<String> requestUpload(
+    String homeId, {
+    required String title,
+    required DocumentKind kind,
+    required PreparedDocument file,
+    required String key,
+  });
+
+  /// Sends the bytes under [intent]. Throws [UploadOutcomeUnknown] when no
+  /// answer arrived, so the caller never reports a guess as a result.
+  Future<void> uploadContent(String intent, Uint8List bytes);
 }
 
 /// Provenance sources derived from documents. Separated from [DocumentRepository]

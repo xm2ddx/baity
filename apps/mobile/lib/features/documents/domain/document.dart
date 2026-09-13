@@ -49,6 +49,19 @@ enum DocumentKind {
     'other' => DocumentKind.other,
     _ => DocumentKind.unknown,
   };
+
+  /// The wire value; null only for a kind this build does not know.
+  String? get code => switch (this) {
+    DocumentKind.invoice => 'invoice',
+    DocumentKind.warranty => 'warranty',
+    DocumentKind.manual => 'manual',
+    DocumentKind.contract => 'contract',
+    DocumentKind.maintenanceReceipt => 'maintenance_receipt',
+    DocumentKind.insurance => 'insurance',
+    DocumentKind.inspectionReport => 'inspection_report',
+    DocumentKind.other => 'other',
+    DocumentKind.unknown => null,
+  };
 }
 
 class Document {

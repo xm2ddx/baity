@@ -1,4 +1,8 @@
+import 'dart:typed_data';
+
+import 'package:bayti/core/failure.dart';
 import 'package:bayti/features/documents/domain/document.dart';
+import 'package:bayti/features/documents/domain/document_file.dart';
 import 'package:bayti/features/documents/domain/document_repository.dart';
 
 /// In-memory document port. Links are stored the way the server stores them —
@@ -68,6 +72,63 @@ class FakeDocumentRepository implements DocumentRepository, EvidenceRepository {
     deleted.add(document.id);
     documents.removeWhere((candidate) => candidate.id == document.id);
   });
+
+  final uploadRequests =
+      <
+        ({String title, DocumentKind kind, String mime, int bytes, String key})
+      >[];
+  final uploadedContent = <({String intent, Uint8List bytes})>[];
+  final _intentsByKey = <String, String>{};
+  final _titlesByIntent = <String, String>{};
+  int requestFailures = 0;
+
+  /// Thrown once by [uploadContent], then cleared.
+  Object? uploadFailure;
+
+  @override
+  Future<String> requestUpload(
+    String homeId, {
+    required String title,
+    required DocumentKind kind,
+    required PreparedDocument file,
+    required String key,
+  }) async {
+    uploadRequests.add((
+      title: title,
+      kind: kind,
+      mime: file.mime.code,
+      bytes: file.bytes.length,
+      key: key,
+    ));
+    if (requestFailures > 0) {
+      requestFailures--;
+      throw const AppFailure(FailureCode.unavailable);
+    }
+    final intent = _intentsByKey.putIfAbsent(
+      key,
+      () => 'intent-${_intentsByKey.length + 1}',
+    );
+    _titlesByIntent[intent] = title;
+    return intent;
+  }
+
+  @override
+  Future<void> uploadContent(String intent, Uint8List bytes) async {
+    uploadedContent.add((intent: intent, bytes: bytes));
+    final pending = uploadFailure;
+    if (pending != null) {
+      uploadFailure = null;
+      throw pending;
+    }
+    documents.add(
+      fakeDocument(
+        'doc-$intent',
+        title: _titlesByIntent[intent] ?? intent,
+        state: DocumentState.quarantined,
+        byteSize: bytes.length,
+      ),
+    );
+  }
 
   final List<EvidenceSource> evidenceRows = [];
   final List<String> evidenceKeys = [];
