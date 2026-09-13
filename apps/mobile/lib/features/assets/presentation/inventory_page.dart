@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/home_scope.dart';
-import '../../../app/widgets/app_states.dart';
+import 'inventory_overview.dart';
 import '../../../l10n/app_text.dart';
 import '../domain/asset.dart';
 import 'asset_detail_page.dart';
@@ -113,105 +113,8 @@ class _InventoryPageState extends State<InventoryPage> {
         : null,
     body: ListenableBuilder(
       listenable: _controller,
-      builder: (context, _) {
-        if (_controller.busy && !_controller.loaded) return const AppBusy();
-        final assets = _controller.visibleAssets;
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-          children: [
-            if (_controller.isViewer)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 16),
-                child: Card(
-                  child: ListTile(
-                    leading: Icon(Icons.visibility_outlined),
-                    title: Text(AppText.viewerScopeNotice),
-                  ),
-                ),
-              ),
-            if (_controller.error != null) ...[
-              AppMessage(text: _controller.error!, onRetry: _controller.load),
-              const SizedBox(height: 16),
-            ],
-            if (!_controller.isViewer && _controller.rooms.isNotEmpty) ...[
-              SizedBox(
-                height: 48,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    _RoomChip(
-                      label: AppText.allRooms,
-                      selected: _controller.roomFilter == null,
-                      onSelected: () => _controller.filterByRoom(null),
-                    ),
-                    for (final room in _controller.rooms)
-                      _RoomChip(
-                        label: room.name,
-                        selected: _controller.roomFilter == room.id,
-                        onSelected: () => _controller.filterByRoom(room.id),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (assets.isEmpty)
-              const AppEmptyState(
-                icon: Icons.devices_other_outlined,
-                title: AppText.assetsEmptyTitle,
-                body: AppText.assetsEmptyBody,
-              )
-            else
-              for (final asset in assets)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Card(
-                    child: ListTile(
-                      title: Text(asset.name),
-                      subtitle: Text(
-                        [
-                          categoryLabel(
-                            _categoryFor(asset.categoryCode),
-                            asset.categoryCode,
-                          ),
-                          conditionLabel(asset.condition),
-                          if (!asset.isActive) lifecycleLabel(asset.lifecycle),
-                        ].join(' · '),
-                      ),
-                      trailing: _controller.isViewer
-                          ? null
-                          : const Icon(Icons.chevron_left, semanticLabel: ''),
-                      onTap: _controller.isViewer
-                          ? null
-                          : () => _openAsset(asset),
-                    ),
-                  ),
-                ),
-          ],
-        );
-      },
-    ),
-  );
-}
-
-class _RoomChip extends StatelessWidget {
-  const _RoomChip({
-    required this.label,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onSelected;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(end: 8),
-    child: ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onSelected(),
+      builder: (context, _) =>
+          InventoryOverview(controller: _controller, onOpen: _openAsset),
     ),
   );
 }

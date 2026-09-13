@@ -26,6 +26,7 @@ import '../domain/home.dart';
 import '../domain/home_repository.dart';
 import 'home_detail_controller.dart';
 import 'home_labels.dart';
+import 'home_dashboard_layout.dart';
 
 /// Household view for one home: the way into its inventory, who has access,
 /// which invitations are open, and the two operations that need a fresh identity
@@ -151,257 +152,260 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
       listenable: _controller,
       builder: (context, _) {
         if (_controller.busy && !_controller.loaded) return const AppBusy();
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (_controller.error != null) ...[
-              AppMessage(text: _controller.error!, onRetry: _controller.load),
-              const SizedBox(height: 16),
-            ],
-            Card(
-              child: ListTile(
-                title: Text(widget.scope.home.name),
-                subtitle: Text(
-                  [
-                    roleLabel(widget.scope.home.role),
-                    tenureLabel(widget.scope.home.tenure),
-                  ].where((part) => part.isNotEmpty).join(' · '),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            // First on purpose: in a power cut or a leak this is what someone
-            // opens the app for, so it must not sit below the fold.
-            Card(
-              child: ListTile(
-                key: const Key('home-emergency'),
-                leading: const Icon(Icons.health_and_safety_outlined),
-                title: const Text(EmergencyText.title),
-                subtitle: const Text(EmergencyText.tileSubtitle),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: widget.scope.home.role == HomeRole.viewer
-                    ? null
-                    : () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => EmergencyPage(scope: widget.scope),
-                        ),
-                      ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                key: const Key('home-attention'),
-                leading: const Icon(Icons.notifications_outlined),
-                title: const Text(AttentionText.title),
-                subtitle: const Text(AttentionText.description),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: widget.scope.home.role == HomeRole.viewer
-                    ? null
-                    : () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => AttentionPage(scope: widget.scope),
-                        ),
-                      ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                key: const Key('home-health'),
-                leading: const Icon(Icons.insights_outlined),
-                title: const Text(HealthText.title),
-                subtitle: const Text(HealthText.notSafetyCertificate),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => HealthPage(scope: widget.scope),
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1008),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (_controller.error != null) ...[
+                  AppMessage(
+                    text: _controller.error!,
+                    onRetry: _controller.load,
                   ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                key: const Key('home-inventory'),
-                leading: const Icon(Icons.inventory_2_outlined),
-                title: const Text(AppText.inventory),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => InventoryPage(scope: widget.scope),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                key: const Key('home-documents'),
-                leading: const Icon(Icons.folder_outlined),
-                title: const Text(DocumentText.title),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => DocumentsPage(scope: widget.scope),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                key: const Key('home-maintenance'),
-                leading: const Icon(Icons.build_outlined),
-                title: const Text(MaintenanceText.title),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => MaintenanceTasksPage(scope: widget.scope),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                key: const Key('home-expenses'),
-                leading: const Icon(Icons.receipt_long_outlined),
-                title: const Text(ExpenseText.title),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => ExpensesPage(scope: widget.scope),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                key: const Key('home-inspections'),
-                leading: const Icon(Icons.fact_check_outlined),
-                title: const Text(InspectionText.title),
-                subtitle: const Text(InspectionText.tileSubtitle),
-                trailing: const Icon(Icons.chevron_left),
-                // A viewer is only ever given a selected report, and sharing
-                // one is not built yet.
-                onTap: widget.scope.home.role == HomeRole.viewer
-                    ? null
-                    : () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => InspectionsPage(scope: widget.scope),
-                        ),
-                      ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            _SectionTitle(AppText.household),
-            if (widget.scope.home.canManageMembers ||
-                widget.scope.home.role == HomeRole.admin)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 8),
-                child: Text(AppText.householdScopeNote),
-              ),
-            Card(
-              child: Column(
-                children: [
-                  for (final member in _controller.members)
-                    ListTile(
-                      title: Text(member.displayName ?? AppText.noName),
-                      subtitle: Text(roleLabel(member.role)),
-                      trailing:
-                          widget.scope.home.canManageMembers &&
-                              member.role != HomeRole.owner
-                          ? IconButton(
-                              tooltip: AppText.revoke,
-                              icon: const Icon(Icons.person_remove_outlined),
-                              onPressed: () =>
-                                  _controller.revokeMember(member.userId),
-                            )
-                          : null,
-                    ),
+                  const SizedBox(height: 16),
                 ],
-              ),
+                HomeDashboardHeader(home: widget.scope.home),
+                const SizedBox(height: 20),
+                // First on purpose: in a power cut or a leak this is what someone
+                // opens the app for, so it must not sit below the fold.
+                HomeDashboardActions(
+                  children: [
+                    Card(
+                      child: ListTile(
+                        key: const Key('home-emergency'),
+                        leading: const Icon(Icons.health_and_safety_outlined),
+                        title: const Text(EmergencyText.title),
+                        subtitle: const Text(EmergencyText.tileSubtitle),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: widget.scope.home.role == HomeRole.viewer
+                            ? null
+                            : () => Navigator.of(context).push<void>(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      EmergencyPage(scope: widget.scope),
+                                ),
+                              ),
+                      ),
+                    ),
+                    Card(
+                      child: ListTile(
+                        key: const Key('home-attention'),
+                        leading: const Icon(Icons.notifications_outlined),
+                        title: const Text(AttentionText.title),
+                        subtitle: const Text(AttentionText.description),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: widget.scope.home.role == HomeRole.viewer
+                            ? null
+                            : () => Navigator.of(context).push<void>(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      AttentionPage(scope: widget.scope),
+                                ),
+                              ),
+                      ),
+                    ),
+                    Card(
+                      child: ListTile(
+                        key: const Key('home-health'),
+                        leading: const Icon(Icons.insights_outlined),
+                        title: const Text(HealthText.title),
+                        subtitle: const Text(HealthText.notSafetyCertificate),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => HealthPage(scope: widget.scope),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Card(
+                      child: ListTile(
+                        key: const Key('home-inventory'),
+                        leading: const Icon(Icons.inventory_2_outlined),
+                        title: const Text(AppText.inventory),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => InventoryPage(scope: widget.scope),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Card(
+                      child: ListTile(
+                        key: const Key('home-documents'),
+                        leading: const Icon(Icons.folder_outlined),
+                        title: const Text(DocumentText.title),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => DocumentsPage(scope: widget.scope),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Card(
+                      child: ListTile(
+                        key: const Key('home-maintenance'),
+                        leading: const Icon(Icons.build_outlined),
+                        title: const Text(MaintenanceText.title),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                MaintenanceTasksPage(scope: widget.scope),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Card(
+                      child: ListTile(
+                        key: const Key('home-expenses'),
+                        leading: const Icon(Icons.receipt_long_outlined),
+                        title: const Text(ExpenseText.title),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => ExpensesPage(scope: widget.scope),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Card(
+                      child: ListTile(
+                        key: const Key('home-inspections'),
+                        leading: const Icon(Icons.fact_check_outlined),
+                        title: const Text(InspectionText.title),
+                        subtitle: const Text(InspectionText.tileSubtitle),
+                        trailing: const Icon(Icons.chevron_left),
+                        // A viewer is only ever given a selected report, and sharing
+                        // one is not built yet.
+                        onTap: widget.scope.home.role == HomeRole.viewer
+                            ? null
+                            : () => Navigator.of(context).push<void>(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      InspectionsPage(scope: widget.scope),
+                                ),
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                _SectionTitle(AppText.household),
+                if (widget.scope.home.canManageMembers ||
+                    widget.scope.home.role == HomeRole.admin)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 8),
+                    child: Text(AppText.householdScopeNote),
+                  ),
+                Card(
+                  child: Column(
+                    children: [
+                      for (final member in _controller.members)
+                        ListTile(
+                          title: Text(member.displayName ?? AppText.noName),
+                          subtitle: Text(roleLabel(member.role)),
+                          trailing:
+                              widget.scope.home.canManageMembers &&
+                                  member.role != HomeRole.owner
+                              ? IconButton(
+                                  tooltip: AppText.revoke,
+                                  icon: const Icon(
+                                    Icons.person_remove_outlined,
+                                  ),
+                                  onPressed: () =>
+                                      _controller.revokeMember(member.userId),
+                                )
+                              : null,
+                        ),
+                    ],
+                  ),
+                ),
+                if (widget.scope.home.canManageMembers) ...[
+                  const SizedBox(height: 24),
+                  _SectionTitle(AppText.invitations),
+                  Card(
+                    child: Column(
+                      children: [
+                        if (_controller.invitations.isEmpty)
+                          const ListTile(title: Text(AppText.noInvitations)),
+                        for (final invitation in _controller.invitations)
+                          ListTile(
+                            title: Text(
+                              invitation.invitedEmail,
+                              textDirection: TextDirection.ltr,
+                            ),
+                            subtitle: Text(
+                              '${roleLabel(invitation.role)} · ${invitationStateLabel(invitation.state)}',
+                            ),
+                            trailing: invitation.isRevocable
+                                ? IconButton(
+                                    tooltip: AppText.revokeInvitation,
+                                    icon: const Icon(Icons.link_off),
+                                    onPressed: () => _controller
+                                        .revokeInvitation(invitation.id),
+                                  )
+                                : null,
+                          ),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: TextButton.icon(
+                              key: const Key('member-invite'),
+                              onPressed: _invite,
+                              icon: const Icon(Icons.person_add_alt),
+                              label: const Text(AppText.invite),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _SectionTitle(AppText.dangerZone),
+                  Card(
+                    child: Column(
+                      children: [
+                        ListTile(
+                          key: const Key('home-transfer'),
+                          leading: const Icon(Icons.swap_horiz),
+                          title: const Text(AppText.transferOwnership),
+                          subtitle: const Text(
+                            AppText.transferOwnershipWarning,
+                          ),
+                          onTap: _transfer,
+                        ),
+                        ListTile(
+                          key: const Key('home-delete'),
+                          leading: Icon(
+                            Icons.delete_outline,
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                          title: const Text(AppText.deleteHome),
+                          subtitle: const Text(AppText.deleteHomeWarning),
+                          onTap: _delete,
+                        ),
+                      ],
+                    ),
+                  ),
+                ] else ...[
+                  const SizedBox(height: 24),
+                  Card(
+                    child: ListTile(
+                      key: const Key('home-accept-ownership'),
+                      leading: const Icon(Icons.verified_user_outlined),
+                      title: const Text(AppText.acceptOwnership),
+                      onTap: _controller.acceptOwnership,
+                    ),
+                  ),
+                ],
+              ],
             ),
-            if (widget.scope.home.canManageMembers) ...[
-              const SizedBox(height: 24),
-              _SectionTitle(AppText.invitations),
-              Card(
-                child: Column(
-                  children: [
-                    if (_controller.invitations.isEmpty)
-                      const ListTile(title: Text(AppText.noInvitations)),
-                    for (final invitation in _controller.invitations)
-                      ListTile(
-                        title: Text(
-                          invitation.invitedEmail,
-                          textDirection: TextDirection.ltr,
-                        ),
-                        subtitle: Text(
-                          '${roleLabel(invitation.role)} · ${invitationStateLabel(invitation.state)}',
-                        ),
-                        trailing: invitation.isRevocable
-                            ? IconButton(
-                                tooltip: AppText.revokeInvitation,
-                                icon: const Icon(Icons.link_off),
-                                onPressed: () =>
-                                    _controller.revokeInvitation(invitation.id),
-                              )
-                            : null,
-                      ),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: TextButton.icon(
-                          key: const Key('member-invite'),
-                          onPressed: _invite,
-                          icon: const Icon(Icons.person_add_alt),
-                          label: const Text(AppText.invite),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              _SectionTitle(AppText.dangerZone),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      key: const Key('home-transfer'),
-                      leading: const Icon(Icons.swap_horiz),
-                      title: const Text(AppText.transferOwnership),
-                      subtitle: const Text(AppText.transferOwnershipWarning),
-                      onTap: _transfer,
-                    ),
-                    ListTile(
-                      key: const Key('home-delete'),
-                      leading: Icon(
-                        Icons.delete_outline,
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                      title: const Text(AppText.deleteHome),
-                      subtitle: const Text(AppText.deleteHomeWarning),
-                      onTap: _delete,
-                    ),
-                  ],
-                ),
-              ),
-            ] else ...[
-              const SizedBox(height: 24),
-              Card(
-                child: ListTile(
-                  key: const Key('home-accept-ownership'),
-                  leading: const Icon(Icons.verified_user_outlined),
-                  title: const Text(AppText.acceptOwnership),
-                  onTap: _controller.acceptOwnership,
-                ),
-              ),
-            ],
-          ],
+          ),
         );
       },
     ),

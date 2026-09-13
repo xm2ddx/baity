@@ -2,6 +2,8 @@
 /// strings. Wording follows the product rule that an unavailable source is said
 /// out loud instead of being shown as an empty list (§43).
 abstract final class DocumentText {
+  static const overviewIntro =
+      'وثائق منزلك وحالة فحص كل ملف، مع الوصول إلى الملفات الجاهزة.';
   static const title = 'المستندات';
   static const assetDocuments = 'مستندات الجهاز';
 

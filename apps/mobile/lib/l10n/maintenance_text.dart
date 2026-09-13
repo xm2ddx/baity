@@ -2,6 +2,10 @@
 /// visible: a suggestion is not a manufacturer instruction, and a skipped task
 /// is not a done one.
 abstract final class MaintenanceText {
+  static const overviewIntro =
+      'تابع مواعيد الصيانة وسجّل ما أنجزته، أو سبب تخطي المهمة.';
+  static const assetIntro =
+      'خطط الصيانة ومصادرها، وسجل الأعمال المنجزة لهذا الجهاز.';
   static const title = 'الصيانة';
   static const tasks = 'المهام';
   static const assetMaintenance = 'صيانة الجهاز';

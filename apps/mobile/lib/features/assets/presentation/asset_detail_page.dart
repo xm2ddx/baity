@@ -15,6 +15,7 @@ import '../../../l10n/app_text.dart';
 import '../domain/asset.dart';
 import 'asset_detail_controller.dart';
 import 'asset_labels.dart';
+import 'asset_summary_card.dart';
 
 /// One appliance: identity, identifiers, template details and lifecycle actions.
 /// Identifiers live behind this screen only, never in a list or a link (§23).
@@ -152,237 +153,231 @@ class _AssetDetailPageState extends State<AssetDetailPage> {
                 );
         }
         final asset = detail.asset;
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Card(
-              child: ListTile(
-                key: const Key('asset-warranties'),
-                leading: const Icon(Icons.verified_user_outlined),
-                title: const Text(WarrantyText.title),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => WarrantyPage(
-                      scope: widget.scope,
-                      assetId: asset.id,
-                      assetName: asset.name,
-                    ),
-                  ),
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1008),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                AssetSummaryCard(
+                  asset: asset,
+                  category: widget.category,
+                  onEdit: _controller.canEdit ? () => _edit(detail) : null,
                 ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                key: const Key('asset-documents'),
-                leading: const Icon(Icons.attach_file),
-                title: const Text(DocumentText.assetDocuments),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => AssetDocumentsPage(
-                      scope: widget.scope,
-                      assetId: asset.id,
-                      assetName: asset.name,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                key: const Key('asset-maintenance'),
-                leading: const Icon(Icons.build_outlined),
-                title: const Text(MaintenanceText.assetMaintenance),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => AssetMaintenancePage(
-                      scope: widget.scope,
-                      assetId: asset.id,
-                      assetName: asset.name,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                key: const Key('asset-expenses'),
-                leading: const Icon(Icons.receipt_long_outlined),
-                title: const Text(ExpenseText.assetExpenses),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => ExpensesPage(
-                      scope: widget.scope,
-                      assetId: asset.id,
-                      assetName: asset.name,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (_controller.error != null) ...[
-              AppMessage(text: _controller.error!),
-              const SizedBox(height: 16),
-            ],
-            if (_controller.duplicateIdentifierWarning) ...[
-              const Card(
-                child: ListTile(
-                  leading: Icon(Icons.info_outline),
-                  title: Text(AppText.identifierDuplicate),
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-            Card(
-              child: Column(
-                children: [
-                  ListTile(
-                    title: Text(asset.name),
-                    subtitle: Text(
-                      [
-                        categoryLabel(widget.category, asset.categoryCode),
-                        conditionLabel(asset.condition),
-                        lifecycleLabel(asset.lifecycle),
-                      ].join(' · '),
-                    ),
-                    trailing: _controller.canEdit
-                        ? IconButton(
-                            key: const Key('asset-edit'),
-                            tooltip: AppText.editAsset,
-                            icon: const Icon(Icons.edit_outlined),
-                            onPressed: () => _edit(detail),
-                          )
-                        : null,
-                  ),
-                  _Field(label: AppText.brand, value: asset.brand),
-                  _Field(label: AppText.model, value: asset.model),
-                  _Field(
-                    label: AppText.purchaseDate,
-                    value: asset.purchasedOn == null
-                        ? null
-                        : '${asset.purchasedOn!.year}-'
-                              '${asset.purchasedOn!.month.toString().padLeft(2, '0')}-'
-                              '${asset.purchasedOn!.day.toString().padLeft(2, '0')}',
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            _SectionTitle(AppText.identifiers),
-            const Text(AppText.identifiersNote),
-            const SizedBox(height: 8),
-            Card(
-              child: Column(
-                children: [
-                  if (detail.identifiers.isEmpty)
-                    const ListTile(title: Text(AppText.noIdentifiers)),
-                  for (final identifier in detail.identifiers)
-                    ListTile(
-                      title: Text(
-                        identifier.value,
-                        textDirection: TextDirection.ltr,
-                      ),
-                      subtitle: Text(identifierKindLabel(identifier.kind)),
-                      trailing: _controller.canEdit
-                          ? IconButton(
-                              tooltip: AppText.revoke,
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () =>
-                                  _controller.removeIdentifier(identifier.id),
-                            )
-                          : null,
-                    ),
-                  if (_controller.canEdit)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: TextButton.icon(
-                          key: const Key('asset-add-identifier'),
-                          onPressed: _addIdentifier,
-                          icon: const Icon(Icons.qr_code_2_outlined),
-                          label: const Text(AppText.addIdentifier),
+                const SizedBox(height: 20),
+                Card(
+                  child: ListTile(
+                    key: const Key('asset-warranties'),
+                    leading: const Icon(Icons.verified_user_outlined),
+                    title: const Text(WarrantyText.title),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => WarrantyPage(
+                          scope: widget.scope,
+                          assetId: asset.id,
+                          assetName: asset.name,
                         ),
                       ),
                     ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            _SectionTitle(AppText.properties),
-            Card(
-              child: Column(
-                children: [
-                  if ((widget.category?.allowedKeys ?? const []).isEmpty)
-                    const ListTile(title: Text(AppText.propertiesEmpty))
-                  else ...[
-                    for (final key in widget.category!.allowedKeys)
-                      _Field(
-                        label: propertyLabel(key),
-                        value: detail.properties[key],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  child: ListTile(
+                    key: const Key('asset-documents'),
+                    leading: const Icon(Icons.attach_file),
+                    title: const Text(DocumentText.assetDocuments),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => AssetDocumentsPage(
+                          scope: widget.scope,
+                          assetId: asset.id,
+                          assetName: asset.name,
+                        ),
                       ),
-                    if (_controller.canEdit)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: TextButton.icon(
-                            key: const Key('asset-edit-properties'),
-                            onPressed: () => _editProperties(detail),
-                            icon: const Icon(Icons.tune),
-                            label: const Text(AppText.saveProperties),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  child: ListTile(
+                    key: const Key('asset-maintenance'),
+                    leading: const Icon(Icons.build_outlined),
+                    title: const Text(MaintenanceText.assetMaintenance),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => AssetMaintenancePage(
+                          scope: widget.scope,
+                          assetId: asset.id,
+                          assetName: asset.name,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  child: ListTile(
+                    key: const Key('asset-expenses'),
+                    leading: const Icon(Icons.receipt_long_outlined),
+                    title: const Text(ExpenseText.assetExpenses),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => ExpensesPage(
+                          scope: widget.scope,
+                          assetId: asset.id,
+                          assetName: asset.name,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                if (_controller.error != null) ...[
+                  AppMessage(text: _controller.error!),
+                  const SizedBox(height: 16),
+                ],
+                if (_controller.duplicateIdentifierWarning) ...[
+                  const Card(
+                    child: ListTile(
+                      leading: Icon(Icons.info_outline),
+                      title: Text(AppText.identifierDuplicate),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                Card(
+                  child: Column(
+                    children: [
+                      _Field(label: AppText.brand, value: asset.brand),
+                      _Field(label: AppText.model, value: asset.model),
+                      _Field(
+                        label: AppText.purchaseDate,
+                        value: asset.purchasedOn == null
+                            ? null
+                            : '${asset.purchasedOn!.year}-'
+                                  '${asset.purchasedOn!.month.toString().padLeft(2, '0')}-'
+                                  '${asset.purchasedOn!.day.toString().padLeft(2, '0')}',
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                _SectionTitle(AppText.identifiers),
+                const Text(AppText.identifiersNote),
+                const SizedBox(height: 8),
+                Card(
+                  child: Column(
+                    children: [
+                      if (detail.identifiers.isEmpty)
+                        const ListTile(title: Text(AppText.noIdentifiers)),
+                      for (final identifier in detail.identifiers)
+                        ListTile(
+                          title: Text(
+                            identifier.value,
+                            textDirection: TextDirection.ltr,
+                          ),
+                          subtitle: Text(identifierKindLabel(identifier.kind)),
+                          trailing: _controller.canEdit
+                              ? IconButton(
+                                  tooltip: AppText.revoke,
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: () => _controller.removeIdentifier(
+                                    identifier.id,
+                                  ),
+                                )
+                              : null,
+                        ),
+                      if (_controller.canEdit)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: TextButton.icon(
+                              key: const Key('asset-add-identifier'),
+                              onPressed: _addIdentifier,
+                              icon: const Icon(Icons.qr_code_2_outlined),
+                              label: const Text(AppText.addIdentifier),
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                ],
-              ),
-            ),
-            if (_controller.canManage) ...[
-              const SizedBox(height: 24),
-              _SectionTitle(AppText.dangerZone),
-              Card(
-                child: Column(
-                  children: [
-                    if (asset.isActive)
-                      ListTile(
-                        key: const Key('asset-replace'),
-                        leading: const Icon(Icons.swap_horiz),
-                        title: const Text(AppText.replaceAsset),
-                        subtitle: const Text(AppText.replaceAssetHint),
-                        onTap: widget.replacementCandidates.isEmpty
-                            ? null
-                            : _replace,
-                      ),
-                    if (asset.isActive)
-                      ListTile(
-                        key: const Key('asset-retire'),
-                        leading: const Icon(Icons.power_settings_new),
-                        title: const Text(AppText.retireAsset),
-                        onTap: _controller.retire,
-                      ),
-                    ListTile(
-                      key: const Key('asset-delete'),
-                      leading: Icon(
-                        Icons.delete_outline,
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                      title: const Text(AppText.deleteAsset),
-                      subtitle: const Text(AppText.deleteAssetWarning),
-                      onTap: _delete,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ],
+                const SizedBox(height: 24),
+                _SectionTitle(AppText.properties),
+                Card(
+                  child: Column(
+                    children: [
+                      if ((widget.category?.allowedKeys ?? const []).isEmpty)
+                        const ListTile(title: Text(AppText.propertiesEmpty))
+                      else ...[
+                        for (final key in widget.category!.allowedKeys)
+                          _Field(
+                            label: propertyLabel(key),
+                            value: detail.properties[key],
+                          ),
+                        if (_controller.canEdit)
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: TextButton.icon(
+                                key: const Key('asset-edit-properties'),
+                                onPressed: () => _editProperties(detail),
+                                icon: const Icon(Icons.tune),
+                                label: const Text(AppText.saveProperties),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (_controller.canManage) ...[
+                  const SizedBox(height: 24),
+                  _SectionTitle(AppText.dangerZone),
+                  Card(
+                    child: Column(
+                      children: [
+                        if (asset.isActive)
+                          ListTile(
+                            key: const Key('asset-replace'),
+                            leading: const Icon(Icons.swap_horiz),
+                            title: const Text(AppText.replaceAsset),
+                            subtitle: const Text(AppText.replaceAssetHint),
+                            onTap: widget.replacementCandidates.isEmpty
+                                ? null
+                                : _replace,
+                          ),
+                        if (asset.isActive)
+                          ListTile(
+                            key: const Key('asset-retire'),
+                            leading: const Icon(Icons.power_settings_new),
+                            title: const Text(AppText.retireAsset),
+                            onTap: _controller.retire,
+                          ),
+                        ListTile(
+                          key: const Key('asset-delete'),
+                          leading: Icon(
+                            Icons.delete_outline,
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                          title: const Text(AppText.deleteAsset),
+                          subtitle: const Text(AppText.deleteAssetWarning),
+                          onTap: _delete,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         );
       },
     ),

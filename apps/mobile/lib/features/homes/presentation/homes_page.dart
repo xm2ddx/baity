@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/home_scope.dart';
-import '../../../app/widgets/app_states.dart';
+import '../../../app/about_app_page.dart';
+import 'homes_overview.dart';
 import '../../../l10n/app_text.dart';
 import '../domain/home.dart';
 import 'home_detail_page.dart';
-import 'home_labels.dart';
 import 'homes_controller.dart';
 import 'join_home_page.dart';
 
@@ -87,6 +87,9 @@ class _HomesPageState extends State<HomesPage> {
           onSelected: (action) => switch (action) {
             _HomesMenuAction.join => _join(),
             _HomesMenuAction.signOut => widget.onSignOut(),
+            _HomesMenuAction.about => Navigator.of(context).push<void>(
+              MaterialPageRoute(builder: (_) => const AboutAppPage()),
+            ),
           },
           itemBuilder: (context) => const [
             PopupMenuItem(
@@ -96,6 +99,10 @@ class _HomesPageState extends State<HomesPage> {
             PopupMenuItem(
               value: _HomesMenuAction.signOut,
               child: Text(AppText.signOut),
+            ),
+            PopupMenuItem(
+              value: _HomesMenuAction.about,
+              child: Text(AppText.aboutApp),
             ),
           ],
         ),
@@ -109,61 +116,20 @@ class _HomesPageState extends State<HomesPage> {
     ),
     body: ListenableBuilder(
       listenable: _controller,
-      builder: (context, _) {
-        if (_controller.busy && _controller.homes.isEmpty) {
-          return const AppBusy();
-        }
-        if (_controller.error != null) {
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              AppMessage(
-                text: _controller.error!,
-                onRetry: _controller.refresh,
-              ),
-            ],
-          );
-        }
-        if (_controller.homes.isEmpty) {
-          return const AppEmptyState(
-            icon: Icons.home_outlined,
-            title: AppText.homesEmptyTitle,
-            body: AppText.homesEmptyBody,
-          );
-        }
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-          itemCount: _controller.homes.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
-          itemBuilder: (context, index) {
-            final home = _controller.homes[index];
-            return Card(
-              child: ListTile(
-                title: Text(home.name),
-                subtitle: Text(
-                  [
-                    roleLabel(home.role),
-                    tenureLabel(home.tenure),
-                  ].where((part) => part.isNotEmpty).join(' · '),
-                ),
-                trailing: home.canRename
-                    ? IconButton(
-                        onPressed: () => _rename(home),
-                        icon: const Icon(Icons.edit_outlined),
-                        tooltip: AppText.rename,
-                      )
-                    : null,
-                onTap: () => _open(home),
-              ),
-            );
-          },
-        );
-      },
+      builder: (context, _) => HomesOverview(
+        homes: _controller.homes,
+        busy: _controller.busy,
+        error: _controller.error,
+        onRefresh: _controller.refresh,
+        onJoin: _join,
+        onOpen: _open,
+        onRename: _rename,
+      ),
     ),
   );
 }
 
-enum _HomesMenuAction { join, signOut }
+enum _HomesMenuAction { join, signOut, about }
 
 class _HomeDraft {
   const _HomeDraft(this.name, this.tenure);

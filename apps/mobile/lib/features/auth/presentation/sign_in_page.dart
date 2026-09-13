@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_text.dart';
+import '../../../app/about_app_page.dart';
 import 'auth_controller.dart';
 
 /// Email code sign-in. No password is collected, so there is no password to
@@ -27,6 +28,18 @@ class _SignInPageState extends State<SignInPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      actions: [
+        IconButton(
+          key: const Key('sign-in-about'),
+          tooltip: AppText.aboutApp,
+          icon: const Icon(Icons.info_outline),
+          onPressed: () => Navigator.of(
+            context,
+          ).push<void>(MaterialPageRoute(builder: (_) => const AboutAppPage())),
+        ),
+      ],
+    ),
     body: SafeArea(
       child: Center(
         child: ConstrainedBox(

@@ -22,7 +22,13 @@ void main() {
     final tile = find.byKey(const Key('home-expenses'));
     expect(tile, findsOneWidget);
 
+    // The dashboard header pushed this tile below the fold. The first jump lays
+    // out the rest of the list, whose extent was only estimated, and stops
+    // short; the second one lands on the tile.
     await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
     await tester.tap(tile);
     await tester.pumpAndSettle();
 

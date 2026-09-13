@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
+import '../../../app/widgets/section_intro.dart';
 import '../../../l10n/app_text.dart';
 import '../../../l10n/maintenance_text.dart';
 import '../../documents/domain/document.dart';
@@ -83,71 +84,82 @@ class _AssetMaintenancePageState extends State<AssetMaintenancePage> {
       listenable: _controller,
       builder: (context, _) {
         if (_controller.busy && !_controller.loaded) return const AppBusy();
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-          children: [
-            Card(child: ListTile(title: Text(widget.assetName))),
-            const SizedBox(height: 16),
-            if (_controller.error != null) ...[
-              AppMessage(text: _controller.error!, onRetry: _controller.load),
-              const SizedBox(height: 16),
-            ],
-            if (_controller.generatedCount != null) ...[
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.event_available),
-                  title: Text(
-                    _controller.generatedCount == 0
-                        ? MaintenanceText.generatedNone
-                        : MaintenanceText.generatedCount(
-                            _controller.generatedCount!,
-                          ),
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1008),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              children: [
+                SectionIntro(
+                  title: widget.assetName,
+                  description: MaintenanceText.assetIntro,
+                  icon: Icons.event_repeat_outlined,
+                ),
+                if (_controller.error != null) ...[
+                  AppMessage(
+                    text: _controller.error!,
+                    onRetry: _controller.load,
                   ),
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-            const _SectionTitle(MaintenanceText.plans),
-            if (_controller.loaded && _controller.plans.isEmpty)
-              const Card(
-                child: ListTile(title: Text(MaintenanceText.plansEmpty)),
-              )
-            else
-              for (final plan in _controller.plans)
-                _PlanCard(
-                  plan: plan,
-                  canManage: _controller.canManagePlans,
-                  onGenerate: () => _controller.generate(plan),
-                  onDeactivate: () => _controller.deactivate(plan),
-                ),
-            const SizedBox(height: 24),
-            const _SectionTitle(MaintenanceText.history),
-            if (_controller.loaded && _controller.history.isEmpty)
-              const Card(
-                child: ListTile(title: Text(MaintenanceText.historyEmpty)),
-              )
-            else
-              for (final event in _controller.history)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Card(
+                  const SizedBox(height: 16),
+                ],
+                if (_controller.generatedCount != null) ...[
+                  Card(
                     child: ListTile(
+                      leading: const Icon(Icons.event_available),
                       title: Text(
-                        '${eventKindLabel(event.kind)} · ${maintenanceDate(event.performedOn)}',
-                      ),
-                      subtitle: Text(
-                        [
-                          if ((event.performedByLabel ?? '').isNotEmpty)
-                            event.performedByLabel!,
-                          if ((event.skippedReason ?? '').isNotEmpty)
-                            event.skippedReason!,
-                          if ((event.notes ?? '').isNotEmpty) event.notes!,
-                        ].join(' · '),
+                        _controller.generatedCount == 0
+                            ? MaintenanceText.generatedNone
+                            : MaintenanceText.generatedCount(
+                                _controller.generatedCount!,
+                              ),
                       ),
                     ),
                   ),
-                ),
-          ],
+                  const SizedBox(height: 16),
+                ],
+                const _SectionTitle(MaintenanceText.plans),
+                if (_controller.loaded && _controller.plans.isEmpty)
+                  const Card(
+                    child: ListTile(title: Text(MaintenanceText.plansEmpty)),
+                  )
+                else
+                  for (final plan in _controller.plans)
+                    _PlanCard(
+                      plan: plan,
+                      canManage: _controller.canManagePlans,
+                      onGenerate: () => _controller.generate(plan),
+                      onDeactivate: () => _controller.deactivate(plan),
+                    ),
+                const SizedBox(height: 24),
+                const _SectionTitle(MaintenanceText.history),
+                if (_controller.loaded && _controller.history.isEmpty)
+                  const Card(
+                    child: ListTile(title: Text(MaintenanceText.historyEmpty)),
+                  )
+                else
+                  for (final event in _controller.history)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Card(
+                        child: ListTile(
+                          title: Text(
+                            '${eventKindLabel(event.kind)} · ${maintenanceDate(event.performedOn)}',
+                          ),
+                          subtitle: Text(
+                            [
+                              if ((event.performedByLabel ?? '').isNotEmpty)
+                                event.performedByLabel!,
+                              if ((event.skippedReason ?? '').isNotEmpty)
+                                event.skippedReason!,
+                              if ((event.notes ?? '').isNotEmpty) event.notes!,
+                            ].join(' · '),
+                          ),
+                        ),
+                      ),
+                    ),
+              ],
+            ),
+          ),
         );
       },
     ),

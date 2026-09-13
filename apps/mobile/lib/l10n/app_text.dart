@@ -4,6 +4,16 @@
 abstract final class AppText {
   static const appName = 'بيتي';
   static const tagline = 'الملف الصحي والرقمي لمنزلك';
+  static const aboutApp = 'عن التطبيق والتراخيص';
+  static const licensesIntro =
+      'يستخدم بيتي مكتبات وخطوطًا مفتوحة المصدر. يمكنك قراءة تراخيصها هنا دون تسجيل دخول أو اتصال بالإنترنت.';
+  static const packageLicenses = 'تراخيص مكتبات التطبيق';
+  static const packageLicensesHint = 'إشعارات التراخيص المضمّنة في هذه النسخة.';
+  static const amiriLicense = 'ترخيص خط Amiri';
+  static const amiriLicenseHint =
+      'الخط المستخدم في تقارير PDF العربية — SIL Open Font License 1.1.';
+  static const licenseUnavailable =
+      'تعذر تحميل نص الترخيص المضمّن. حاول مجددًا.';
 
   // Sign in
   static const signInTitle = 'ابدأ سجل منزلك';
@@ -22,6 +32,17 @@ abstract final class AppText {
 
   // Homes
   static const homesTitle = 'منازلي';
+  static const inventoryIntro =
+      'أجهزتك مرتبة حسب الغرفة. افتح الجهاز لمتابعة بياناته وضمانه وسجل صيانته.';
+  static const dashboardIntro =
+      'تابع احتياجات منزلك، واحتفظ بتفاصيله وسجلاته في مكان واحد.';
+  static const homeRecord = 'سجل منزلك';
+  static const homesWelcome = 'تفاصيل منزلك،\nفي مكان واحد.';
+  static const homesWelcomeBody =
+      'رتّب أجهزة المنزل ووثائقه، وتابع الصيانة والمعاينات من سجل واحد.';
+  static const homesOpenHint = 'اختر منزلًا للمتابعة إلى سجله.';
+  static const openHomeRecord = 'فتح سجل المنزل';
+  static String homesCount(int count) => 'عدد المنازل: $count';
   static const homesEmptyTitle = 'لا يوجد منزل بعد';
   static const homesEmptyBody =
       'أضف منزلك لتبدأ بتسجيل الغرف والأجهزة والضمانات. الاسم وحده يكفي.';

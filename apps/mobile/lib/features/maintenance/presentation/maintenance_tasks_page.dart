@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
+import '../../../app/widgets/section_intro.dart';
 import '../../../l10n/app_text.dart';
 import '../../../l10n/maintenance_text.dart';
 import '../domain/maintenance.dart';
 import 'maintenance_controller.dart';
 import 'maintenance_labels.dart';
+import 'maintenance_task_card.dart';
 
 /// Open work for one home: what is late, what is coming, and the two honest
 /// answers a user can give — it was done, or it was skipped and here is why.
@@ -76,43 +78,56 @@ class _MaintenanceTasksPageState extends State<MaintenanceTasksPage> {
       listenable: _controller,
       builder: (context, _) {
         if (_controller.busy && !_controller.loaded) return const AppBusy();
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (_controller.error != null) ...[
-              AppMessage(text: _controller.error!, onRetry: _controller.load),
-              const SizedBox(height: 16),
-            ],
-            if (_controller.loaded && _controller.tasks.isEmpty)
-              const AppEmptyState(
-                icon: Icons.task_alt,
-                title: MaintenanceText.emptyTitle,
-                body: MaintenanceText.emptyBody,
-              ),
-            if (_controller.overdue.isNotEmpty) ...[
-              _SectionTitle(
-                '${MaintenanceText.overdue} (${_controller.overdue.length})',
-              ),
-              for (final task in _controller.overdue)
-                _TaskCard(
-                  task: task,
-                  canWork: _controller.canWork,
-                  onComplete: () => _complete(task),
-                  onSkip: () => _skip(task),
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1008),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                const SectionIntro(
+                  title: MaintenanceText.title,
+                  description: MaintenanceText.overviewIntro,
+                  icon: Icons.build_outlined,
                 ),
-              const SizedBox(height: 16),
-            ],
-            if (_controller.upcoming.isNotEmpty) ...[
-              const _SectionTitle(MaintenanceText.tasks),
-              for (final task in _controller.upcoming)
-                _TaskCard(
-                  task: task,
-                  canWork: _controller.canWork,
-                  onComplete: () => _complete(task),
-                  onSkip: () => _skip(task),
-                ),
-            ],
-          ],
+                if (_controller.error != null) ...[
+                  AppMessage(
+                    text: _controller.error!,
+                    onRetry: _controller.load,
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (_controller.loaded && _controller.tasks.isEmpty)
+                  const AppEmptyState(
+                    icon: Icons.task_alt,
+                    title: MaintenanceText.emptyTitle,
+                    body: MaintenanceText.emptyBody,
+                  ),
+                if (_controller.overdue.isNotEmpty) ...[
+                  _SectionTitle(
+                    '${MaintenanceText.overdue} (${_controller.overdue.length})',
+                  ),
+                  for (final task in _controller.overdue)
+                    MaintenanceTaskCard(
+                      task: task,
+                      canWork: _controller.canWork,
+                      onComplete: () => _complete(task),
+                      onSkip: () => _skip(task),
+                    ),
+                  const SizedBox(height: 16),
+                ],
+                if (_controller.upcoming.isNotEmpty) ...[
+                  const _SectionTitle(MaintenanceText.tasks),
+                  for (final task in _controller.upcoming)
+                    MaintenanceTaskCard(
+                      task: task,
+                      canWork: _controller.canWork,
+                      onComplete: () => _complete(task),
+                      onSkip: () => _skip(task),
+                    ),
+                ],
+              ],
+            ),
+          ),
         );
       },
     ),
@@ -128,61 +143,6 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-  );
-}
-
-class _TaskCard extends StatelessWidget {
-  const _TaskCard({
-    required this.task,
-    required this.canWork,
-    required this.onComplete,
-    required this.onSkip,
-  });
-
-  final MaintenanceTask task;
-  final bool canWork;
-  final VoidCallback onComplete;
-  final VoidCallback onSkip;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(task.title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 4),
-            // Status is written, never carried by colour alone (§53).
-            Text(
-              [
-                '${MaintenanceText.dueOn}: ${maintenanceDate(task.dueOn)}',
-                if (task.overdue) MaintenanceText.overdue,
-                if (task.safetyRequired) MaintenanceText.safety,
-              ].join(' · '),
-            ),
-            if (canWork)
-              Wrap(
-                spacing: 8,
-                children: [
-                  TextButton(
-                    key: Key('task-complete-${task.id}'),
-                    onPressed: onComplete,
-                    child: const Text(MaintenanceText.complete),
-                  ),
-                  TextButton(
-                    key: Key('task-skip-${task.id}'),
-                    onPressed: onSkip,
-                    child: const Text(MaintenanceText.skip),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ),
-    ),
   );
 }
 
