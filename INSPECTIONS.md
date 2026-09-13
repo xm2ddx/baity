@@ -14,7 +14,7 @@ draft → uploading → finalized. scan/hash mismatch تظل failed media/report
 
 ## التقرير والتصدير
 
-PDF صادر عبر export job، بعبارة **«تقرير توثيقي من التطبيق»**، اسم المنزل المختار، creator حسب الإذن، server timestamps مع المنطقة، الغرف والحالات والملاحظات وصور مختارة/hash manifest وحالة النواقص. PDF Arabic/RTL وخط embedded مرخص يجب render/test في مرحلته؛ لا مكتبة PDF مثبتة الآن. JSON export versioned يحتفظ بالمراجع والمصادر والوقت دون أسرار أو signed URLs.
+JSON عبر export job منفذ في [7c1](docs/PHASE_7C1_REVIEW.md)، بعبارة **«تقرير توثيقي من التطبيق»** واسم المنزل وتوقيت الخادم والحالات والاختيارات وسجل البصمات الاختياري، دون هوية المنشئ أو ملفات الصور. تنزيله معاد التحقق وحفظه عبر Android. توليد PDF Arabic/RTL مع خط embedded مرخص وrender/test لم ينفذ بعد؛ مكتبة pdfrx الحالية لعرض PDF وليست توليد تقارير. JSON versioned يحتفظ بالمراجع والمصادر والوقت دون أسرار أو signed URLs.
 
 preview selection يبين ما سيشمله التقرير ويستبعد invoice/contact افتراضيًا. redacted export نسخة جديدة ولا يغير original. download short-lived authenticated ticket، no permanent email URL. compare يعرض before/after من منزل واحد مع تواريخ الاستلام والحالات؛ visual differences لاحقًا احتمالية لا إسناد مسؤولية للمستأجر.
 

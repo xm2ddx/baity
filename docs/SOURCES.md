@@ -41,4 +41,9 @@ Checked: **2026-09-12 (Asia/Riyadh)**. المصادر أدناه رسمية أو
 
 ## Package admission checklist
 
-عند الحاجة فقط: official package/publisher + latest stable evidence + license/maintenance/advisories + platform/min SDK compatibility + transitive graph + privacy/network behavior + lock/checksum + اختبارات release. اعتُمدت في 4e حزمتا image_picker وfile_selector من ناشر flutter.dev فقط، وflutter_secure_storage مثبتة في pubspec منذ مرحلة سابقة؛ OCR/encrypted DB/PDF/push/router/state libraries لم تعتمد بعد. لا تستخدم `latest` غير مقيد في CI، ولا تنسخ snippets قديمة على أنها version verification.
+عند الحاجة فقط: official package/publisher + latest stable evidence + license/maintenance/advisories + platform/min SDK compatibility + transitive graph + privacy/network behavior + lock/checksum + اختبارات release. اعتُمدت في 4e حزمتا image_picker وfile_selector من ناشر flutter.dev، وflutter_secure_storage مثبتة منذ مرحلة سابقة. اعتُمدت مكتبة PDF في 4g كما أدناه. OCR/encrypted DB/push/router/state libraries لم تعتمد بعد. لا تستخدم `latest` غير مقيد في CI.
+
+## 4g — PDF (2026-09-13)
+
+راجعت [صفحة pdfrx 2.6.1](https://pub.dev/packages/pdfrx/versions/2.6.1) ووثائق PdfDocument وPdfDocumentRefData والمصدر المثبت. الناشر espresso3389.jp، الترخيص MIT. ثبتنا 2.6.1 صراحة وملف lock؛ تبعيات المحرك المحلولة pdfrx_engine 0.6.0 وpdfium_flutter/pdfium_dart 0.3.0. يدعم محركها منصات الجوال المستهدفة، لكن بناء Android/iOS لم يُنفذ في هذه الجولة، فلا ادعاء بتوافق إصدار الإنتاج بعد.
+يُستخدم مسار البيانات في الذاكرة فقط، مع تعطيل تحديد النص وعدم إضافة معالج روابط أو مدير تنزيل خطوط. ضُبط حد التحميل الأصلي إلى 20 MiB ليتطابق مع حد المستند، وميزانية صور الصفحات 32 MiB. اختُبر فتح PDF فعلي والتنقل ودورة حياة العارض على مضيف Windows؛ التفاصيل في [4g](PHASE_4G_REVIEW.md).

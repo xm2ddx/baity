@@ -10,6 +10,7 @@ Future<void> pumpScreen(
   Widget screen, {
   double textScale = 1,
   Size size = const Size(420, 900),
+  bool settle = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -32,5 +33,5 @@ Future<void> pumpScreen(
       home: screen,
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }

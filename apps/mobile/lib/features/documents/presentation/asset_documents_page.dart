@@ -7,6 +7,7 @@ import '../../../l10n/document_text.dart';
 import '../domain/document.dart';
 import 'asset_documents_controller.dart';
 import 'document_labels.dart';
+import 'document_viewer_page.dart';
 
 /// Documents attached to one asset, with the ability to attach a document the
 /// caller can already read. Attaching is not sharing: it never changes who may
@@ -97,6 +98,19 @@ class _AssetDocumentsPageState extends State<AssetDocumentsPage> {
                   child: Card(
                     child: ListTile(
                       title: Text(document.title),
+                      onTap:
+                          document.isUsable &&
+                              widget.scope.documentContent != null
+                          ? () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => DocumentViewerPage(
+                                  repository: widget.scope.documentContent!,
+                                  documentId: document.id,
+                                  title: document.title,
+                                ),
+                              ),
+                            )
+                          : null,
                       subtitle: Text(
                         [
                           documentKindLabel(document.kind),

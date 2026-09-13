@@ -2,9 +2,11 @@ import '../features/assets/domain/asset_repository.dart';
 import '../features/alerts/domain/attention.dart';
 import '../features/alerts/domain/notification_preferences.dart';
 import '../features/documents/domain/document_picker.dart';
+import '../features/documents/domain/document_content.dart';
 import '../features/documents/domain/document_repository.dart';
 import '../features/emergency/domain/emergency.dart';
 import '../features/inspections/domain/inspection.dart';
+import '../features/inspections/domain/inspection_export.dart';
 import '../features/expenses/domain/expense_repository.dart';
 import '../features/health/domain/health_repository.dart';
 import '../features/homes/domain/home.dart';
@@ -33,6 +35,9 @@ class HomePorts {
     required this.emergency,
     required this.inspections,
     required this.documentPicker,
+    this.documentContent,
+    this.inspectionExports,
+    this.exportSaver,
   });
 
   final HomeRepository homes;
@@ -48,6 +53,9 @@ class HomePorts {
   final EmergencyRepository emergency;
   final InspectionRepository inspections;
   final DocumentPicker documentPicker;
+  final DocumentContentRepository? documentContent;
+  final InspectionExportRepository? inspectionExports;
+  final InspectionExportSaver? exportSaver;
 
   HomeScope scope(Home home) => HomeScope(home: home, ports: this);
 }
@@ -75,4 +83,7 @@ class HomeScope {
   EmergencyRepository get emergency => ports.emergency;
   InspectionRepository get inspections => ports.inspections;
   DocumentPicker get documentPicker => ports.documentPicker;
+  DocumentContentRepository? get documentContent => ports.documentContent;
+  InspectionExportRepository? get inspectionExports => ports.inspectionExports;
+  InspectionExportSaver? get exportSaver => ports.exportSaver;
 }

@@ -8,10 +8,9 @@ import '../domain/document.dart';
 import 'document_labels.dart';
 import 'document_upload_page.dart';
 import 'documents_controller.dart';
+import 'document_viewer_page.dart';
 
-/// Private documents of one home. Content is never rendered or downloaded here:
-/// it lives behind the server gateway, and this screen says so instead of
-/// offering a button that cannot work yet.
+/// Private documents of one home, with gateway-backed image previews.
 class DocumentsPage extends StatefulWidget {
   const DocumentsPage({required this.scope, super.key});
 
@@ -150,6 +149,19 @@ class _DocumentsPageState extends State<DocumentsPage> {
                   child: Card(
                     child: ListTile(
                       title: Text(document.title),
+                      onTap:
+                          document.isUsable &&
+                              widget.scope.documentContent != null
+                          ? () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => DocumentViewerPage(
+                                  repository: widget.scope.documentContent!,
+                                  documentId: document.id,
+                                  title: document.title,
+                                ),
+                              ),
+                            )
+                          : null,
                       subtitle: Text(
                         [
                           documentKindLabel(document.kind),

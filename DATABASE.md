@@ -93,7 +93,7 @@ provenance_id في fact يشير إلى evidence_sources عند وجود دلي�
 | inspection_media / 7 | home_id، report_id، item_id، document_id، client_media_id UUID، device_captured_at?، server_received_at، verified_sha256 | FK(home_id,report_id,item_id) إلى inspection_items؛ UNIQUE(report_id,client_media_id)، UNIQUE(item_id,document_id)؛ تكرار report_id لتحديد idempotency؛ الخادم يقارن hash بالوثيقة |
 | emergency_information / 6 | home_id PK، main_breaker_location?، water_shutoff_location?، extinguisher_locations، smoke_alarm_locations، instructions?، insurance_document_id?، updated_by | private؛ offline opt-in واضح؛ لا geo؛ document FK لنفس المنزل |
 | emergency_contacts / 6، إضافة | home_id، name، phone، kind، sort_order | إضافة typed لتجنب جهات اتصال داخل JSON غير مقيد؛ لا مزامنة جهات اتصال الهاتف |
-| export_jobs / 7، إضافة | home_id، requested_by، selected_scope jsonb، format pdf/json، state، expires_at، output_document_id?، source_revision، idempotency_key | snapshot ثابت، بوابة تحميل تعيد التحقق؛ لا permanent URL؛ حذف الناتج بعد 24h مقترحة |
+| export_jobs / 7c1، منفذ JSON | home_id، report_id، requested_by، generation، selected_scope، format=json، state=ready، payload، expires_at، source_revision، idempotency_key | snapshot ثابت خاص بصاحب الطلب؛ RPC يعيد التحقق عند القراءة؛ صلاحية 24h وحد 20 مهمة/مستخدم/منزل و4 MiB. تنظيف منتهٍ محدود يحتاج مضيفًا دوريًا؛ توليد PDF لاحق |
 
 ## المشاركة والأمان والتشغيل والمستقبل
 

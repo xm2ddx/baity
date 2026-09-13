@@ -52,7 +52,12 @@ Future<void> main() async {
   );
   AppLog.event('startup_ready');
   runApp(
-    BaytiApp(dependencies: AppDependencies.supabase(Supabase.instance.client)),
+    BaytiApp(
+      dependencies: AppDependencies.supabase(
+        Supabase.instance.client,
+        config: config,
+      ),
+    ),
   );
 }
 

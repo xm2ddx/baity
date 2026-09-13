@@ -11,9 +11,11 @@ import '../../documents/domain/document.dart';
 import '../../documents/domain/document_file.dart';
 import '../../documents/domain/document_picker.dart';
 import '../../documents/presentation/document_upload_controller.dart';
+import '../../documents/presentation/document_viewer_page.dart';
 import '../domain/inspection.dart';
 import 'inspection_controllers.dart';
 import 'inspection_labels.dart';
+import 'inspection_export_page.dart';
 
 /// Where an outcome is shown: next to whatever produced it, never at the top
 /// of a long page the user has scrolled away from.
@@ -251,6 +253,20 @@ class _InspectionReportPageState extends State<InspectionReportPage> {
                       : InspectionText.photoRestricted,
                 ),
                 subtitle: Text(photoStateLabel(media.state)),
+                onTap:
+                    media.readable &&
+                        media.state.isUsable &&
+                        widget.scope.documentContent != null
+                    ? () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => DocumentViewerPage(
+                            repository: widget.scope.documentContent!,
+                            documentId: media.documentId,
+                            title: media.title ?? InspectionText.photo,
+                          ),
+                        ),
+                      )
+                    : null,
                 trailing: report.canEdit
                     ? IconButton(
                         key: Key('inspection-remove-photo-${media.id}'),
@@ -506,6 +522,25 @@ class _InspectionReportPageState extends State<InspectionReportPage> {
                         key: const Key('inspection-correct'),
                         onPressed: busy ? null : _correct,
                         child: const Text(InspectionText.startCorrection),
+                      ),
+                    if (report.state == InspectionState.finalized &&
+                        widget.scope.inspectionExports != null &&
+                        widget.scope.exportSaver != null)
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.file_download_outlined),
+                        label: const Text('تصدير نسخة JSON'),
+                        onPressed: busy
+                            ? null
+                            : () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => InspectionExportPage(
+                                    homeId: widget.scope.home.id,
+                                    report: report,
+                                    repository: widget.scope.inspectionExports!,
+                                    saver: widget.scope.exportSaver!,
+                                  ),
+                                ),
+                              ),
                       ),
                   ],
                 ],

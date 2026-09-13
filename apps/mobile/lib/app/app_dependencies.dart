@@ -8,10 +8,14 @@ import '../features/expenses/data/supabase_expense_repository.dart';
 import '../features/health/data/supabase_health_repository.dart';
 import '../features/maintenance/data/supabase_maintenance_repository.dart';
 import 'home_scope.dart';
+import 'app_config.dart';
+import '../features/documents/data/supabase_document_content_repository.dart';
 import '../features/documents/data/device_document_picker.dart';
 import '../features/documents/data/supabase_document_repository.dart';
 import '../features/emergency/data/supabase_emergency_repository.dart';
 import '../features/inspections/data/supabase_inspection_repository.dart';
+import '../features/inspections/data/supabase_inspection_export_repository.dart';
+import '../features/inspections/data/android_inspection_export_saver.dart';
 import '../features/warranties/data/supabase_warranty_repository.dart';
 import '../features/auth/data/supabase_auth_repository.dart';
 import '../features/auth/domain/auth_repository.dart';
@@ -25,22 +29,26 @@ class AppDependencies {
     required this.homePorts,
   });
 
-  factory AppDependencies.supabase(SupabaseClient client) => AppDependencies(
+  factory AppDependencies.supabase(
+    SupabaseClient client, {
+    required AppConfig config,
+  }) => AppDependencies(
     authRepository: SupabaseAuthRepository(client),
-    homePorts: _ports(client),
+    homePorts: _ports(client, config),
   );
 
   final AuthRepository authRepository;
   final HomePorts homePorts;
 
   /// One document adapter serves both the document port and the evidence port.
-  static HomePorts _ports(SupabaseClient client) {
+  static HomePorts _ports(SupabaseClient client, AppConfig config) {
     final documents = SupabaseDocumentRepository(client);
     return HomePorts(
       homes: SupabaseHomeRepository(client),
       assets: SupabaseAssetRepository(client),
       warranties: SupabaseWarrantyRepository(client),
       documents: documents,
+      documentContent: SupabaseDocumentContentRepository(client, config),
       evidence: documents,
       maintenance: SupabaseMaintenanceRepository(client),
       health: SupabaseHealthRepository(client),
@@ -48,6 +56,8 @@ class AppDependencies {
       attention: SupabaseAttentionRepository(client),
       emergency: SupabaseEmergencyRepository(client),
       inspections: SupabaseInspectionRepository(client),
+      inspectionExports: SupabaseInspectionExportRepository(client),
+      exportSaver: AndroidInspectionExportSaver(),
       documentPicker: DeviceDocumentPicker(),
       notificationPreferences: SupabaseNotificationPreferencesRepository(
         client,

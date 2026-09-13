@@ -50,7 +50,19 @@ abstract final class DocumentText {
       'انقطع الاتصال قبل تأكيد الرفع، ولا نعرف إن وصل الملف. ارجع إلى قائمة المستندات: إن ظهر المستند «قيد الفحص» فقد وصل، فلا ترفعه مرة ثانية.';
   static const backToList = 'العودة إلى المستندات';
   static const contentUnavailable =
-      'عرض محتوى الملف داخل التطبيق لم يُنفَّذ بعد؛ لا يُعرض الملف ولا يُنزَّل من هنا.';
+      'اضغط على مستند جاهز لعرض الصورة أو صفحات PDF وتكبيرها.';
+  static const previewHint = 'يمكنك تكبير الصورة بإصبعين وتحريكها.';
+  static const previewFailed = 'تعذر عرض الملف. تحقق من الاتصال وحاول مجددًا.';
+  static const previewDenied =
+      'الملف غير متاح لهذه الجلسة أو لم يعد لديك إذن لعرضه.';
+  static const previewHidden =
+      'أُخفي المستند. اضغط لإعادة فتحه والتحقق من صلاحية الوصول.';
+  static const pdfOpenFailed =
+      'تعذر فتح PDF. قد يكون الملف تالفًا أو محميًا بكلمة مرور. الملفات المحمية بكلمة مرور غير مدعومة حاليًا.';
+  static const previousPage = 'الصفحة السابقة';
+  static const nextPage = 'الصفحة التالية';
+  static String pdfPage(int page, int total) => 'صفحة $page من $total';
+  static const reloadPreview = 'إعادة فتح المستند';
 
   static const link = 'ربط مستند';
   static const unlink = 'إلغاء الربط';

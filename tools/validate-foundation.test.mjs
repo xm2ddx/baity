@@ -89,25 +89,23 @@ test('a delivered table cannot be reassigned to an undelivered phase', () => {
     .some(e => /future table: warranties/.test(e)));
 });
 
-test('phase 6 schema is delivered without claiming phase 7 inspections',()=>{
+test('phase 6 schema is delivered without claiming recall tables',()=>{
   const tables=[{name:'alerts',phase:'6'},{name:'emergency_information',phase:'6'},
-    {name:'emergency_contacts',phase:'6'},{name:'export_jobs',phase:'7'}];
+    {name:'emergency_contacts',phase:'6'},{name:'recall_notices',phase:'9'}];
   const created=new Set(['alerts','emergency_information','emergency_contacts']);
   assert.deepEqual(validateSchemaDelivery(created,tables),[]);
   created.delete('emergency_contacts');
   assert.ok(validateSchemaDelivery(created,tables).some(e=>/never created: emergency_contacts/.test(e)));
   created.add('emergency_contacts');
-  created.add('export_jobs');
-  assert.ok(validateSchemaDelivery(created,tables).some(e=>/future table: export_jobs/.test(e)));
+  created.add('recall_notices');
+  assert.ok(validateSchemaDelivery(created,tables).some(e=>/future table: recall_notices/.test(e)));
 });
 
-test('phase 7 slice delivers reports, items and photos without claiming exports',()=>{
+test('phase 7 schema includes export jobs and requires their migration',()=>{
   const tables=[{name:'inspection_reports',phase:'7'},{name:'inspection_items',phase:'7'},
     {name:'inspection_media',phase:'7'},{name:'export_jobs',phase:'7'}];
-  const created=new Set(['inspection_reports','inspection_items','inspection_media']);
+  const created=new Set(['inspection_reports','inspection_items','inspection_media','export_jobs']);
   assert.deepEqual(validateSchemaDelivery(created,tables),[]);
-  for (const future of ['export_jobs']) {
-    const early=new Set([...created,future]);
-    assert.ok(validateSchemaDelivery(early,tables).some(e=>e.includes('future table: '+future)));
-  }
+  created.delete('export_jobs');
+  assert.ok(validateSchemaDelivery(created,tables).some(e=>e.includes('never created: export_jobs')));
 });

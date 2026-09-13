@@ -7,7 +7,7 @@ import 'document_file.dart';
 ///
 /// Content travels only through the server gateway, which hashes what it
 /// receives itself and re-checks access on every request; no link is ever handed
-/// out. Viewing content is not built yet.
+/// out. Native content reads use the separate DocumentContentRepository port.
 abstract interface class DocumentRepository {
   /// Whether the operator has enabled document intake at all. Disabled is a
   /// distinct answer from "no documents", and the two are never merged (§43).
