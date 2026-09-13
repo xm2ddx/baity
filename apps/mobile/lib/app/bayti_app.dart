@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import '../features/alerts/domain/push_registration.dart';
 import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/sign_in_page.dart';
 import '../features/homes/presentation/homes_page.dart';
@@ -61,10 +64,36 @@ class SessionGate extends StatelessWidget {
     listenable: auth,
     builder: (context, _) => auth.userId == null
         ? SignInPage(controller: auth)
-        : HomesPage(
+        : _ResumePush(
             key: ValueKey(auth.userId),
-            ports: ports,
-            onSignOut: () => signOutClearingDeviceCopies(ports, auth.signOut),
+            push: ports.pushRegistration,
+            child: HomesPage(
+              ports: ports,
+              onSignOut: () => signOutClearingDeviceCopies(ports, auth.signOut),
+            ),
           ),
   );
+}
+
+/// Once per signed-in account: re-registers this phone for alerts if that
+/// account turned them on here. It never prompts; the settings screen does.
+class _ResumePush extends StatefulWidget {
+  const _ResumePush({required this.push, required this.child, super.key});
+
+  final PushRegistration? push;
+  final Widget child;
+
+  @override
+  State<_ResumePush> createState() => _ResumePushState();
+}
+
+class _ResumePushState extends State<_ResumePush> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(widget.push?.resume());
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

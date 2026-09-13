@@ -15,3 +15,6 @@ key.properties
 
 # Kotlin compiler caches written during Gradle builds
 .kotlin/
+
+# Firebase client config: kept local; its values reach the app through .env.mobile.json.
+app/google-services.json

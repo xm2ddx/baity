@@ -1,4 +1,13 @@
-تحديث أحدث — 11a منع النسخ الاحتياطي في Android — 2026-09-13
+تحديث أحدث — 6h تسجيل الجوال لتنبيهات Firebase — 2026-09-13
+============================================================
+التفاصيل: docs/PHASE_6H_REVIEW.md وdocs/FIREBASE_SETUP.md. firebase_core 4.14.0 + firebase_messaging 16.6.0.
+Firebase يبدأ من FIREBASE_* في .env.mobile.json (lib/app/push_bootstrap.dart)، بدون Google Services Gradle plugin.
+PushRegistration: enable() من زر الإعدادات فقط؛ resume() بعد الدخول بلا نافذة إذن؛ رفض الخادم يمسح الاختيار؛ sign_out يوقف التتبع.
+manifest: auto-init وanalytics مطفآن. google-services.json متجاهل؛ tools/firebase-env.mjs ينقل القيم دون طباعتها.
+بانتظار المستخدم: google-services.json. غير موجود: الإرسال من الخادم (FCM HTTP v1 + حساب خدمة سري)، عرض الإشعار والتطبيق مفتوح، iOS.
+قرار المستخدم: لقطات الشاشة مسموحة (لا FLAG_SECURE). التحقق: 405 اختبار Flutter.
+
+تحديث سابق — 11a منع النسخ الاحتياطي في Android — 2026-09-13
 =============================================================
 التفاصيل: docs/PHASE_11A_REVIEW.md. allowBackup=false + res/xml/data_extraction_rules.xml (Android 12+) + backup_rules.xml (11 وأقل).
 كل النطاقات مستبعدة من cloud-backup وdevice-transfer؛ test/android/backup_rules_test.dart يحرسها. aapt2 link على android-36 نجح.

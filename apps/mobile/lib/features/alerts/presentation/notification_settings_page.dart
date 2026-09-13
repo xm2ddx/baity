@@ -4,6 +4,7 @@ import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
 import '../../../core/failure.dart';
 import '../domain/notification_preferences.dart';
+import '../domain/push_registration.dart';
 
 class NotificationSettingsPage extends StatefulWidget {
   const NotificationSettingsPage({required this.scope, super.key});
@@ -136,6 +137,17 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
     );
     if (mounted) _status = result;
   });
+
+  /// The system permission prompt appears only here, after the user asks.
+  Future<void> _enablePush() => _run(() async {
+    final result = await widget.scope.pushRegistration!.enable();
+    if (mounted) {
+      _notice = switch (result) {
+        PushEnableResult.enabled => 'سُجّل هذا الجهاز للتنبيهات. إرسال التذكيرات من الخادم لم يُشغَّل بعد، فلن تصل إشعارات الآن.',
+        PushEnableResult.permissionDenied => 'لم يُسمح بالإشعارات على هذا الجهاز. اسمح بها من إعدادات الجوال ثم أعد المحاولة.',
+      };
+    }
+  });
   Future<void> _showDevices() => _run(() async {
     final result = await widget.scope.notificationPreferences.devices();
     if (mounted) _devices = result;
@@ -210,7 +222,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
             padding: const EdgeInsets.all(16),
             children: [
               const Text(
-                'هذه تفضيلات حسابك لجميع المنازل. إرسال إشعارات الهاتف لم يُفعّل بعد؛ يمكنك حفظ الإعدادات ومعاينة المواعيد.',
+                'هذه تفضيلات حسابك لجميع المنازل. يمكنك تسجيل هذا الجهاز للتنبيهات، لكن إرسال التذكيرات من الخادم لم يُشغَّل بعد؛ يمكنك حفظ الإعدادات ومعاينة المواعيد.',
               ),
               const SizedBox(height: 16),
               if (_saved != null)
@@ -293,6 +305,17 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                           onPressed: _busy ? null : _showStatus,
                           child: const Text('حالة التذكيرات'),
                         ),
+                        if (widget.scope.pushRegistration != null)
+                          OutlinedButton(
+                            key: const Key('push-enable'),
+                            onPressed: _busy ? null : _enablePush,
+                            child: const Text('تفعيل التنبيهات على هذا الجهاز'),
+                          )
+                        else
+                          const Text(
+                            'تنبيهات الهاتف غير مهيأة في هذه النسخة من التطبيق.',
+                            key: Key('push-unavailable'),
+                          ),
                         OutlinedButton(
                           onPressed: _busy ? null : _showDevices,
                           child: const Text('أجهزة التنبيهات'),

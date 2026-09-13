@@ -14,5 +14,10 @@ Future<void> signOutClearingDeviceCopies(
     // Reported by the next open of the emergency screen, which finds the copy
     // under a user id no longer signed in and never shows it.
   }
+  try {
+    // The server drops this session's device on sign-out; stop re-sending its
+    // token. The account's opt-in stays, so its next sign-in here resumes.
+    await ports.pushRegistration?.stop();
+  } catch (_) {}
   await signOut();
 }

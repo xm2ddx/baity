@@ -8,6 +8,7 @@ import 'app/app_config.dart';
 import 'app/app_dependencies.dart';
 import 'app/app_theme.dart';
 import 'app/bayti_app.dart';
+import 'app/push_bootstrap.dart';
 import 'core/logging/app_log.dart';
 import 'features/auth/data/secure_pkce_storage.dart';
 import 'features/auth/data/secure_session_storage.dart';
@@ -50,12 +51,14 @@ Future<void> main() async {
       detectSessionInUri: false,
     ),
   );
+  final push = await startPush(config);
   AppLog.event('startup_ready');
   runApp(
     BaytiApp(
       dependencies: AppDependencies.supabase(
         Supabase.instance.client,
         config: config,
+        push: push,
       ),
     ),
   );

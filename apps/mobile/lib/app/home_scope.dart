@@ -1,6 +1,7 @@
 import '../features/assets/domain/asset_repository.dart';
 import '../features/alerts/domain/attention.dart';
 import '../features/alerts/domain/notification_preferences.dart';
+import '../features/alerts/domain/push_registration.dart';
 import '../features/documents/domain/document_picker.dart';
 import '../features/documents/domain/document_content.dart';
 import '../features/documents/domain/document_repository.dart';
@@ -41,6 +42,7 @@ class HomePorts {
     this.inspectionExports,
     this.exportSaver,
     this.inspectionPdf,
+    this.pushRegistration,
   });
 
   final HomeRepository homes;
@@ -63,6 +65,10 @@ class HomePorts {
   final InspectionExportRepository? inspectionExports;
   final InspectionExportSaver? exportSaver;
   final InspectionPdfRenderer? inspectionPdf;
+
+  /// Optional: without it (no Firebase settings, or no adapter for this
+  /// platform) the app offers no phone alerts.
+  final PushRegistration? pushRegistration;
 
   HomeScope scope(Home home) => HomeScope(home: home, ports: this);
 }
@@ -95,4 +101,5 @@ class HomeScope {
   InspectionExportRepository? get inspectionExports => ports.inspectionExports;
   InspectionExportSaver? get exportSaver => ports.exportSaver;
   InspectionPdfRenderer? get inspectionPdf => ports.inspectionPdf;
+  PushRegistration? get pushRegistration => ports.pushRegistration;
 }

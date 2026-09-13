@@ -1,7 +1,9 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../features/alerts/data/secure_push_device_store.dart';
 import '../features/alerts/data/supabase_attention_repository.dart';
 import '../features/alerts/data/supabase_notification_preferences_repository.dart';
+import '../features/alerts/domain/push_registration.dart';
 
 import '../features/assets/data/supabase_asset_repository.dart';
 import '../features/expenses/data/supabase_expense_repository.dart';
@@ -33,20 +35,31 @@ class AppDependencies {
     required this.homePorts,
   });
 
+  /// [push] is null when this build has no Firebase settings or the platform
+  /// has no push adapter yet; the app then offers no phone alerts.
   factory AppDependencies.supabase(
     SupabaseClient client, {
     required AppConfig config,
+    PushTokenSource? push,
   }) => AppDependencies(
     authRepository: SupabaseAuthRepository(client),
-    homePorts: _ports(client, config),
+    homePorts: _ports(client, config, push),
   );
 
   final AuthRepository authRepository;
   final HomePorts homePorts;
 
   /// One document adapter serves both the document port and the evidence port.
-  static HomePorts _ports(SupabaseClient client, AppConfig config) {
+  static HomePorts _ports(
+    SupabaseClient client,
+    AppConfig config,
+    PushTokenSource? push,
+  ) {
     final documents = SupabaseDocumentRepository(client);
+    final notificationPreferences = SupabaseNotificationPreferencesRepository(
+      client,
+    );
+    String? currentUserId() => client.auth.currentUser?.id;
     return HomePorts(
       homes: SupabaseHomeRepository(client),
       assets: SupabaseAssetRepository(client),
@@ -67,11 +80,17 @@ class AppDependencies {
       emergencyOffline: EmergencyOfflineServices(
         store: SecureEmergencyOfflineStore(),
         clock: const AndroidMonotonicClock(),
-        currentUserId: () => client.auth.currentUser?.id,
+        currentUserId: currentUserId,
       ),
-      notificationPreferences: SupabaseNotificationPreferencesRepository(
-        client,
-      ),
+      notificationPreferences: notificationPreferences,
+      pushRegistration: push == null
+          ? null
+          : PushRegistration(
+              repository: notificationPreferences,
+              source: push,
+              store: SecurePushDeviceStore(),
+              currentUserId: currentUserId,
+            ),
     );
   }
 }
