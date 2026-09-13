@@ -1,4 +1,10 @@
-تحديث أحدث — 7c2 تقرير المعاينة PDF — 2026-09-13
+تحديث أحدث — 11a منع النسخ الاحتياطي في Android — 2026-09-13
+=============================================================
+التفاصيل: docs/PHASE_11A_REVIEW.md. allowBackup=false + res/xml/data_extraction_rules.xml (Android 12+) + backup_rules.xml (11 وأقل).
+كل النطاقات مستبعدة من cloud-backup وdevice-transfer؛ test/android/backup_rules_test.dart يحرسها. aapt2 link على android-36 نجح.
+قرار مفتوح للمستخدم: منع لقطات الشاشة (FLAG_SECURE). المراحل 8–10 تحتاج اختيار مزودين.
+
+تحديث سابق — 7c2 تقرير المعاينة PDF — 2026-09-13
 =================================================
 هذا التحديث يتقدم على كل ما قبله. التفاصيل: docs/PHASE_7C2_REVIEW.md
 PDF يُنشأ على الجهاز من نسخة JSON نفسها: lib/features/inspections/data/inspection_pdf.dart (pdf 3.13.0 + خط Amiri في assets/fonts/amiri).

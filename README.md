@@ -13,6 +13,8 @@
 | 5 الصيانة وصحة المنزل والمصروفات | منجزة محليًا — [تقرير 5a](docs/PHASE_5A_REVIEW.md)، [تقرير 5b](docs/PHASE_5B_REVIEW.md)، [تقرير 5c](docs/PHASE_5C_REVIEW.md) |
 | 6 التنبيهات والإشعارات والطوارئ | قائمة مواعيد الصيانة والضمانات — [6a](docs/PHASE_6A_REVIEW.md)، وتفضيلات المستلم ومعاينة الجدول — [6b](docs/PHASE_6B_REVIEW.md). طابور المحاولات وحالة التذكيرات — [6c](docs/PHASE_6C_REVIEW.md). تشغيل المزامنة وموصل الخادم — [6d](docs/PHASE_6D_REVIEW.md). تسجيل الأجهزة المشفّر — [6e](docs/PHASE_6E_REVIEW.md). معلومات الطوارئ وجهات الاتصال — [6f](docs/PHASE_6F_REVIEW.md). نسخة الطوارئ بدون إنترنت — [6g](docs/PHASE_6G_REVIEW.md). يتبقى ربط مزود الإرسال والنشر |
 | 7 المعاينات والتقارير | تقارير المعاينة وقائمة الغرف والإغلاق والتصحيح والمقارنة — [7a](docs/PHASE_7A_REVIEW.md). صور الغرف كدليل مفحوص — [7b](docs/PHASE_7B_REVIEW.md). تصدير JSON مختار وحفظ Android — [7c1](docs/PHASE_7C1_REVIEW.md). تقرير PDF بخط Amiri من نفس النسخة — [7c2](docs/PHASE_7C2_REVIEW.md) |
+| 8–10 OCR، التشخيص، الاستدعاءات | لم تبدأ؛ تحتاج اختيار مزودين وقرارات منتج — [DISCOVERY](docs/DISCOVERY.md) |
+| 11 تقوية الإنتاج | منع النسخ الاحتياطي والنقل في Android — [11a](docs/PHASE_11A_REVIEW.md) |
 
 **الفحوص الحالية:** 380 اختبار Flutter ناجحة كاملة بعد 7c2، والتحليل والتنسيق نظيفان؛ [7c2](docs/PHASE_7C2_REVIEW.md). آخر تشغيل كامل لـNode كان 269/269 في 6g، ولم يتغير الخادم بعده.
 
