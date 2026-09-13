@@ -34,6 +34,9 @@ class DocumentUploadController extends ChangeNotifier {
   String? error;
   bool busy = false;
   bool uploaded = false;
+
+  /// The uploaded document, so a caller can attach it to something.
+  String? uploadedDocumentId;
   bool outcomeUnknown = false;
   bool _disposed = false;
   final _key = IdempotencyKey();
@@ -117,7 +120,10 @@ class DocumentUploadController extends ChangeNotifier {
       // The reservation exists. If sending the bytes fails, that intent is
       // spent on the server, so the next attempt must reserve afresh.
       _key.completed();
-      await repository.uploadContent(intent, prepared.bytes);
+      uploadedDocumentId = await repository.uploadContent(
+        intent,
+        prepared.bytes,
+      );
       uploaded = true;
       return true;
     } on UploadOutcomeUnknown {

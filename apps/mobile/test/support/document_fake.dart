@@ -113,7 +113,7 @@ class FakeDocumentRepository implements DocumentRepository, EvidenceRepository {
   }
 
   @override
-  Future<void> uploadContent(String intent, Uint8List bytes) async {
+  Future<String> uploadContent(String intent, Uint8List bytes) async {
     uploadedContent.add((intent: intent, bytes: bytes));
     final pending = uploadFailure;
     if (pending != null) {
@@ -128,6 +128,7 @@ class FakeDocumentRepository implements DocumentRepository, EvidenceRepository {
         byteSize: bytes.length,
       ),
     );
+    return 'doc-$intent';
   }
 
   final List<EvidenceSource> evidenceRows = [];

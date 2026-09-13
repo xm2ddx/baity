@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/failure.dart';
 import '../../../core/idempotency.dart';
+import '../../../l10n/inspection_text.dart';
 import '../../homes/domain/home.dart';
 import '../domain/inspection.dart';
 
@@ -83,7 +84,15 @@ class InspectionsController extends ChangeNotifier {
   }
 }
 
-/// One report: its readings, its checklist, and closing or correcting it.
+/// A refusal the app can explain better than a generic failure message.
+class _Refusal implements Exception {
+  const _Refusal(this.message);
+
+  final String message;
+}
+
+/// One report: its readings, its checklist and photos, and closing or
+/// correcting it.
 class InspectionReportController extends ChangeNotifier {
   InspectionReportController({
     required this.repository,
@@ -108,6 +117,7 @@ class InspectionReportController extends ChangeNotifier {
   bool _disposed = false;
   final _addKey = IdempotencyKey();
   final _correctionKey = IdempotencyKey();
+  final _mediaKey = IdempotencyKey();
 
   bool get canEdit => loaded && !denied && (report?.canEdit ?? false);
   bool get canCorrect => loaded && !denied && (report?.canCorrect ?? false);
@@ -177,10 +187,43 @@ class InspectionReportController extends ChangeNotifier {
     _addKey.completed();
   });
 
+  /// Attaches an already uploaded document to [item]. Retrying the same pair
+  /// reuses one client id, so a photo is never attached twice.
+  Future<bool> attachPhoto(InspectionItem item, String documentId) =>
+      _run(() async {
+        final current = _editable();
+        await repository.attachMedia(
+          home.id,
+          current.id,
+          itemId: item.id,
+          documentId: documentId,
+          clientMediaId: _mediaKey.forPayload(
+            jsonEncode([current.id, item.id, documentId]),
+          ),
+        );
+        _mediaKey.completed();
+      });
+
+  Future<bool> removePhoto(InspectionMedia media) => _run(() async {
+    final current = _editable();
+    await repository.removeMedia(home.id, current.id, media);
+  });
+
   Future<bool> finalize() => _run(() async {
     final current = _editable();
     // The server refuses too; checking here saves a round trip and says why.
     if (current.items.isEmpty) throw const AppFailure(FailureCode.invalidInput);
+    if (current.unusableMediaCount > 0) {
+      throw _Refusal(InspectionText.photosUnusable(current.unusableMediaCount));
+    }
+    if (current.pendingMediaCount > 0) {
+      throw _Refusal(
+        InspectionText.photosPending(
+          current.pendingMediaCount,
+          current.mediaCount,
+        ),
+      );
+    }
     await repository.finalize(home.id, current);
   });
 
@@ -255,6 +298,9 @@ class InspectionReportController extends ChangeNotifier {
       loaded = true;
       await _loadCompared(result?.comparedReportId);
       return true;
+    } on _Refusal catch (refusal) {
+      error = refusal.message;
+      return false;
     } catch (failure) {
       error = failureMessage(failure);
       return false;

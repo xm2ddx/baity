@@ -160,9 +160,10 @@ class SupabaseDocumentRepository
   });
 
   @override
-  Future<void> uploadContent(String intent, Uint8List bytes) async {
+  Future<String> uploadContent(String intent, Uint8List bytes) async {
+    final FunctionResponse response;
     try {
-      await client.functions
+      response = await client.functions
           .invoke(
             'documents-gateway',
             method: HttpMethod.put,
@@ -185,6 +186,14 @@ class SupabaseDocumentRepository
       // No answer: the bytes may or may not have arrived.
       throw const UploadOutcomeUnknown();
     }
+    final data = response.data;
+    final document = data is Map ? data['document'] : null;
+    // Accepted, but without the id nothing can point at it: the user is sent to
+    // the list, where the document appears, instead of uploading it again.
+    if (document is! String || document.isEmpty) {
+      throw const UploadOutcomeUnknown();
+    }
+    return document;
   }
 
   @override

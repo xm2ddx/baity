@@ -1,3 +1,5 @@
+import '../../documents/domain/document.dart';
+
 /// A documentary record of a home's condition at one moment: move-in,
 /// move-out or periodic. It records what was observed; it is not a legal
 /// finding and never a judgement of why something differs or who caused it.
@@ -80,6 +82,46 @@ class InspectionSummary {
   final int damaged;
 }
 
+/// A photo attached to an item. It is an ordinary private document, and it is
+/// evidence only once its scan is clean.
+class InspectionMedia {
+  const InspectionMedia({
+    required this.id,
+    required this.documentId,
+    required this.state,
+    required this.readable,
+    required this.receivedAt,
+    this.title,
+  });
+
+  final String id;
+  final String documentId;
+
+  /// Null when this user may not read the document.
+  final String? title;
+
+  /// The document's scan state, as the server reports it.
+  final DocumentState state;
+
+  /// False when someone else attached a document this user may not open.
+  final bool readable;
+
+  /// When the server first received the photo — not when it was taken.
+  final DateTime receivedAt;
+
+  bool get pending =>
+      state == DocumentState.reserved ||
+      state == DocumentState.quarantined ||
+      state == DocumentState.scanning;
+
+  /// Rejected, being deleted, or in a state this build does not know: none of
+  /// these can be counted as evidence.
+  bool get unusable =>
+      state == DocumentState.rejected ||
+      state == DocumentState.deleting ||
+      state == DocumentState.unknown;
+}
+
 class InspectionItem {
   const InspectionItem({
     required this.id,
@@ -90,6 +132,7 @@ class InspectionItem {
     this.assetId,
     this.assetName,
     this.notes,
+    this.media = const [],
   });
 
   final String id;
@@ -102,6 +145,7 @@ class InspectionItem {
   final ItemCondition condition;
   final String? notes;
   final int revision;
+  final List<InspectionMedia> media;
 }
 
 class InspectionReport {
@@ -123,6 +167,7 @@ class InspectionReport {
     this.keysCount,
     this.remotesCount,
     this.notes,
+    this.expectedMediaCount = 0,
   });
 
   final String id;
@@ -145,6 +190,9 @@ class InspectionReport {
   final String? notes;
   final int revision;
 
+  /// How many photos the server expects to be confirmed before closing.
+  final int expectedMediaCount;
+
   /// Decided by the server for this user; the app does not second-guess it.
   final bool canEdit;
   final bool canCorrect;
@@ -153,6 +201,12 @@ class InspectionReport {
   int get notInspectedCount => items
       .where((item) => item.condition == ItemCondition.notInspected)
       .length;
+
+  Iterable<InspectionMedia> get _media => items.expand((item) => item.media);
+
+  int get mediaCount => _media.length;
+  int get pendingMediaCount => _media.where((media) => media.pending).length;
+  int get unusableMediaCount => _media.where((media) => media.unusable).length;
 }
 
 class ReportDetailsDraft {
@@ -209,6 +263,23 @@ abstract interface class InspectionRepository {
     String? notes,
   });
 
+  /// Attaches an uploaded document as a photo. [clientMediaId] makes a retry
+  /// return the first attachment.
+  Future<String> attachMedia(
+    String homeId,
+    String reportId, {
+    required String itemId,
+    required String documentId,
+    required String clientMediaId,
+  });
+
+  /// Removes a photo from a draft; the document itself stays.
+  Future<void> removeMedia(
+    String homeId,
+    String reportId,
+    InspectionMedia media,
+  );
+
   /// Returns the server time the report was closed.
   Future<DateTime> finalize(String homeId, InspectionReport report);
 
@@ -250,6 +321,13 @@ String? displayReading(String? stored) {
   return stored
       .replaceFirst(RegExp(r'0+$'), '')
       .replaceFirst(RegExp(r'\.$'), '');
+}
+
+/// The title a photo document is saved under, within the documents' limit.
+String inspectionPhotoTitle(String roomName, String suffix) {
+  final title = '$roomName — $suffix';
+  final runes = title.runes.toList();
+  return runes.length <= 120 ? title : String.fromCharCodes(runes.take(120));
 }
 
 class ComparisonRow {

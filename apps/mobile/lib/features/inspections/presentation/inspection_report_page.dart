@@ -3,9 +3,14 @@ import 'package:flutter/material.dart';
 import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
 import '../../../l10n/app_text.dart';
+import '../../../l10n/document_text.dart';
 import '../../../l10n/inspection_text.dart';
 import '../../assets/domain/asset.dart';
 import '../../assets/domain/asset_repository.dart';
+import '../../documents/domain/document.dart';
+import '../../documents/domain/document_file.dart';
+import '../../documents/domain/document_picker.dart';
+import '../../documents/presentation/document_upload_controller.dart';
 import '../domain/inspection.dart';
 import 'inspection_controllers.dart';
 import 'inspection_labels.dart';
@@ -95,6 +100,23 @@ class _InspectionReportPageState extends State<InspectionReportPage> {
       context: context,
       builder: (_) => _ConditionDialog(controller: _controller, item: item),
     );
+  }
+
+  Future<void> _addPhoto(InspectionItem item) {
+    setState(() => _anchor = _Anchor.dialog);
+    return showDialog<void>(
+      context: context,
+      builder: (_) => _PhotoDialog(
+        scope: widget.scope,
+        controller: _controller,
+        item: item,
+      ),
+    );
+  }
+
+  Future<void> _removePhoto(InspectionMedia media) {
+    setState(() => _anchor = _Anchor.actions);
+    return _controller.removePhoto(media);
   }
 
   Future<void> _addRoom() {
@@ -195,6 +217,63 @@ class _InspectionReportPageState extends State<InspectionReportPage> {
         )
       : const SizedBox.shrink();
 
+  Widget _itemCard(InspectionReport report, InspectionItem item, bool busy) =>
+      Card(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              key: Key('inspection-item-${item.id}'),
+              title: Text(_itemTitle(item.roomName, item.assetName)),
+              subtitle: Text(
+                [
+                  conditionLabel(item.condition),
+                  if ((item.notes ?? '').isNotEmpty) item.notes!,
+                ].join('\n'),
+              ),
+              trailing: report.canEdit
+                  ? IconButton(
+                      key: Key('inspection-edit-item-${item.id}'),
+                      tooltip: InspectionText.editItem,
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed: busy ? null : () => _editItem(item),
+                    )
+                  : null,
+            ),
+            for (final media in item.media)
+              ListTile(
+                key: Key('inspection-photo-${media.id}'),
+                dense: true,
+                leading: const Icon(Icons.photo_outlined),
+                title: Text(
+                  media.readable
+                      ? (media.title ?? InspectionText.photo)
+                      : InspectionText.photoRestricted,
+                ),
+                subtitle: Text(photoStateLabel(media.state)),
+                trailing: report.canEdit
+                    ? IconButton(
+                        key: Key('inspection-remove-photo-${media.id}'),
+                        tooltip: InspectionText.removePhoto,
+                        icon: const Icon(Icons.close),
+                        onPressed: busy ? null : () => _removePhoto(media),
+                      )
+                    : null,
+              ),
+            if (report.canEdit)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: Key('inspection-add-photo-${item.id}'),
+                  onPressed: busy ? null : () => _addPhoto(item),
+                  icon: const Icon(Icons.add_a_photo_outlined),
+                  label: const Text(InspectionText.addPhoto),
+                ),
+              ),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _controller,
@@ -208,13 +287,28 @@ class _InspectionReportPageState extends State<InspectionReportPage> {
                 ? InspectionText.title
                 : inspectionKindLabel(report.kind),
           ),
+          actions: [
+            // Scanning happens on the server: a photo turns ready later.
+            IconButton(
+              key: const Key('inspection-refresh'),
+              tooltip: InspectionText.refresh,
+              icon: const Icon(Icons.refresh),
+              onPressed: busy
+                  ? null
+                  : () {
+                      setState(() => _anchor = _Anchor.load);
+                      _controller.load();
+                    },
+            ),
+          ],
         ),
         body: busy && !_controller.loaded
             ? const AppBusy()
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                 children: [
-                  if (!_controller.loaded) _outcome(_Anchor.load),
+                  if (!_controller.loaded || _anchor == _Anchor.load)
+                    _outcome(_Anchor.load),
                   if (_controller.loaded && _controller.denied)
                     const AppMessage(text: InspectionText.notAvailable)
                   else if (report != null) ...[
@@ -346,34 +440,16 @@ class _InspectionReportPageState extends State<InspectionReportPage> {
                       ),
                     const SizedBox(height: 24),
                     _SectionTitle(InspectionText.items),
+                    if (report.canEdit)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 8),
+                        child: Text(InspectionText.photosNote),
+                      ),
                     if (report.items.isEmpty)
                       const Text(InspectionText.noItems)
                     else
                       for (final item in report.items)
-                        Card(
-                          child: ListTile(
-                            key: Key('inspection-item-${item.id}'),
-                            title: Text(
-                              _itemTitle(item.roomName, item.assetName),
-                            ),
-                            subtitle: Text(
-                              [
-                                conditionLabel(item.condition),
-                                if ((item.notes ?? '').isNotEmpty) item.notes!,
-                              ].join('\n'),
-                            ),
-                            trailing: report.canEdit
-                                ? IconButton(
-                                    key: Key('inspection-edit-item-${item.id}'),
-                                    tooltip: InspectionText.editItem,
-                                    icon: const Icon(Icons.edit_outlined),
-                                    onPressed: busy
-                                        ? null
-                                        : () => _editItem(item),
-                                  )
-                                : null,
-                          ),
-                        ),
+                        _itemCard(report, item, busy),
                     if (report.canEdit)
                       Align(
                         alignment: AlignmentDirectional.centerStart,
@@ -431,8 +507,6 @@ class _InspectionReportPageState extends State<InspectionReportPage> {
                         onPressed: busy ? null : _correct,
                         child: const Text(InspectionText.startCorrection),
                       ),
-                    const SizedBox(height: 16),
-                    const Text(InspectionText.photosLater),
                   ],
                 ],
               ),
@@ -563,6 +637,170 @@ class _ConditionDialogState extends State<_ConditionDialog> {
         child: const Text(AppText.save),
       ),
     ],
+  );
+}
+
+/// Uploads a photo through the documents path (type check, location removal,
+/// consent, gateway hash) and then attaches it to one item.
+///
+/// The two steps fail separately: once the photo is uploaded, a failed attach
+/// retries the attach only, so the same photo is never uploaded twice.
+class _PhotoDialog extends StatefulWidget {
+  const _PhotoDialog({
+    required this.scope,
+    required this.controller,
+    required this.item,
+  });
+
+  final HomeScope scope;
+  final InspectionReportController controller;
+  final InspectionItem item;
+
+  @override
+  State<_PhotoDialog> createState() => _PhotoDialogState();
+}
+
+class _PhotoDialogState extends State<_PhotoDialog> {
+  late final DocumentUploadController _upload = DocumentUploadController(
+    repository: widget.scope.documents,
+    picker: widget.scope.documentPicker,
+    home: widget.scope.home,
+  );
+  bool _consent = false;
+  bool _attachAttempted = false;
+
+  @override
+  void dispose() {
+    _upload.dispose();
+    super.dispose();
+  }
+
+  static String _problemText(DocumentProblem problem) => switch (problem) {
+    DocumentProblem.empty => DocumentText.problemEmpty,
+    DocumentProblem.unsupportedType => DocumentText.problemUnsupported,
+    DocumentProblem.tooLarge => DocumentText.problemTooLarge,
+    DocumentProblem.damaged => DocumentText.problemDamaged,
+  };
+
+  Future<void> _submit() async {
+    var documentId = _upload.uploadedDocumentId;
+    if (documentId == null) {
+      final uploaded = await _upload.upload(
+        title: inspectionPhotoTitle(
+          widget.item.roomName,
+          InspectionText.photoTitleSuffix,
+        ),
+        kind: DocumentKind.inspectionReport,
+        consent: _consent,
+      );
+      documentId = _upload.uploadedDocumentId;
+      if (!uploaded || documentId == null || !mounted) return;
+    }
+    setState(() => _attachAttempted = true);
+    final attached = await widget.controller.attachPhoto(
+      widget.item,
+      documentId,
+    );
+    if (attached && mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_upload, widget.controller]),
+    builder: (context, _) {
+      final uploadedId = _upload.uploadedDocumentId;
+      final file = _upload.file;
+      final busy = _upload.busy || widget.controller.busy;
+      final attachError = _attachAttempted && widget.controller.error != null;
+      return AlertDialog(
+        title: Text('${InspectionText.addPhoto} · ${widget.item.roomName}'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (uploadedId == null) ...[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      key: const Key('inspection-photo-camera'),
+                      onPressed: busy
+                          ? null
+                          : () => _upload.choose(PickSource.camera),
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      label: const Text(InspectionText.photoCamera),
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('inspection-photo-gallery'),
+                      onPressed: busy
+                          ? null
+                          : () => _upload.choose(PickSource.gallery),
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: const Text(InspectionText.photoGallery),
+                    ),
+                  ],
+                ),
+                if (_upload.problem != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(_problemText(_upload.problem!)),
+                  ),
+                if (file != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    file.metadataCleared
+                        ? DocumentText.imageMetadataCleared
+                        : DocumentText.pdfAsIs,
+                  ),
+                  CheckboxListTile(
+                    key: const Key('inspection-photo-consent'),
+                    value: _consent,
+                    onChanged: busy
+                        ? null
+                        : (value) => setState(() => _consent = value ?? false),
+                    title: const Text(DocumentText.consent),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ],
+                if (_upload.error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(_upload.error!),
+                  ),
+              ] else if (attachError) ...[
+                const Text(InspectionText.photoUploadedNotAttached),
+                const SizedBox(height: 8),
+                Text(widget.controller.error!),
+              ],
+              if (busy)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: LinearProgressIndicator(),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(AppText.cancel),
+          ),
+          if (!_upload.outcomeUnknown && (file != null || uploadedId != null))
+            FilledButton(
+              key: const Key('inspection-photo-submit'),
+              onPressed: busy ? null : _submit,
+              child: Text(
+                uploadedId == null
+                    ? InspectionText.uploadPhoto
+                    : InspectionText.retryAttach,
+              ),
+            ),
+        ],
+      );
+    },
   );
 }
 

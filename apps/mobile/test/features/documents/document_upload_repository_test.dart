@@ -92,7 +92,11 @@ void main() {
     response = {'document': 'd1', 'state': 'quarantined'};
     status = 202;
     final bytes = pdfBytes();
-    await repo.uploadContent('11111111-1111-4111-8111-111111111111', bytes);
+    expect(
+      await repo.uploadContent('11111111-1111-4111-8111-111111111111', bytes),
+      'd1',
+      reason: 'the gateway names the document it created',
+    );
 
     expect(method, 'PUT');
     expect(path, '/functions/v1/documents-gateway');

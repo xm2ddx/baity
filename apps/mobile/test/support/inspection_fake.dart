@@ -1,8 +1,10 @@
 import 'package:bayti/core/failure.dart';
+import 'package:bayti/features/documents/domain/document.dart';
 import 'package:bayti/features/inspections/domain/inspection.dart';
 
 /// In-memory inspection port with the server's rules that matter to the app:
-/// revisions, finalized reports refusing change, and corrections as new drafts.
+/// revisions, finalized reports refusing change, corrections as new drafts,
+/// and photos attached once per client id.
 class FakeInspectionRepository implements InspectionRepository {
   /// True models a user the server gives nothing to (a viewer).
   bool denied = false;
@@ -30,8 +32,12 @@ class FakeInspectionRepository implements InspectionRepository {
       <
         ({String itemId, ItemCondition condition, String? notes, int revision})
       >[];
+  final attachRequests =
+      <({String itemId, String documentId, String clientMediaId})>[];
+  final removedMedia = <String>[];
   final finalized = <String>[];
   final deleted = <String>[];
+  final _mediaByClientId = <String, String>{};
 
   Future<T> _maybeFail<T>(T Function() value) async {
     if (failuresRemaining > 0) {
@@ -180,11 +186,89 @@ class FakeInspectionRepository implements InspectionRepository {
                     condition: condition,
                     notes: notes,
                     revision: existing.revision + 1,
+                    media: existing.media,
                   )
                 : existing,
         ],
       );
       return stored.revision + 1;
+    });
+  }
+
+  @override
+  Future<String> attachMedia(
+    String homeId,
+    String reportId, {
+    required String itemId,
+    required String documentId,
+    required String clientMediaId,
+  }) {
+    attachRequests.add((
+      itemId: itemId,
+      documentId: documentId,
+      clientMediaId: clientMediaId,
+    ));
+    return _maybeFail(() {
+      final existing = _mediaByClientId[clientMediaId];
+      if (existing != null) return existing;
+      final current = _draftOrThrow(reportId);
+      final id = 'media-${++_sequence}';
+      _mediaByClientId[clientMediaId] = id;
+      reports[reportId] = rebuildReport(
+        current,
+        items: [
+          for (final item in current.items)
+            item.id == itemId
+                ? fakeItem(
+                    item.id,
+                    roomId: item.roomId,
+                    roomName: item.roomName,
+                    condition: item.condition,
+                    notes: item.notes,
+                    revision: item.revision,
+                    media: [
+                      ...item.media,
+                      fakeMedia(
+                        id,
+                        documentId: documentId,
+                        state: DocumentState.quarantined,
+                      ),
+                    ],
+                  )
+                : item,
+        ],
+      );
+      return id;
+    });
+  }
+
+  @override
+  Future<void> removeMedia(
+    String homeId,
+    String reportId,
+    InspectionMedia media,
+  ) {
+    removedMedia.add(media.id);
+    return _maybeFail(() {
+      final current = _draftOrThrow(reportId);
+      reports[reportId] = rebuildReport(
+        current,
+        items: [
+          for (final item in current.items)
+            fakeItem(
+              item.id,
+              roomId: item.roomId,
+              roomName: item.roomName,
+              condition: item.condition,
+              notes: item.notes,
+              revision: item.revision,
+              media: [
+                for (final kept in item.media)
+                  if (kept.id != media.id) kept,
+              ],
+            ),
+        ],
+      );
     });
   }
 
@@ -196,7 +280,9 @@ class FakeInspectionRepository implements InspectionRepository {
       if (report.revision != current.revision) {
         throw const AppFailure(FailureCode.conflict);
       }
-      if (current.items.isEmpty) {
+      if (current.items.isEmpty ||
+          current.pendingMediaCount > 0 ||
+          current.unusableMediaCount > 0) {
         throw const AppFailure(FailureCode.invalidInput);
       }
       final at = DateTime.utc(2026, 9, 13, 9);
@@ -236,6 +322,7 @@ class FakeInspectionRepository implements InspectionRepository {
               roomName: item.roomName,
               condition: item.condition,
               notes: item.notes,
+              media: item.media,
             ),
         ],
       );
@@ -253,6 +340,21 @@ class FakeInspectionRepository implements InspectionRepository {
   }
 }
 
+InspectionMedia fakeMedia(
+  String id, {
+  String documentId = 'doc-1',
+  DocumentState state = DocumentState.ready,
+  bool readable = true,
+  String? title = 'الصالة — صورة معاينة',
+}) => InspectionMedia(
+  id: id,
+  documentId: documentId,
+  title: readable ? title : null,
+  state: state,
+  readable: readable,
+  receivedAt: DateTime.utc(2026, 9, 13, 8, 30),
+);
+
 InspectionItem fakeItem(
   String id, {
   String? roomId = 'room-1',
@@ -261,6 +363,7 @@ InspectionItem fakeItem(
   ItemCondition condition = ItemCondition.notInspected,
   String? notes,
   int revision = 1,
+  List<InspectionMedia> media = const [],
 }) => InspectionItem(
   id: id,
   roomId: roomId,
@@ -269,6 +372,7 @@ InspectionItem fakeItem(
   condition: condition,
   notes: notes,
   revision: revision,
+  media: media,
 );
 
 InspectionReport fakeReport(
@@ -309,22 +413,29 @@ InspectionReport rebuildReport(
   bool? canCorrect,
   List<InspectionItem>? items,
   ReportDetailsDraft? details,
-}) => InspectionReport(
-  id: r.id,
-  kind: r.kind,
-  state: state ?? r.state,
-  createdAt: r.createdAt,
-  finalizedAt: finalizedAt ?? r.finalizedAt,
-  createdByMe: r.createdByMe,
-  correctsReportId: r.correctsReportId,
-  comparedReportId: r.comparedReportId,
-  electricityKwh: details == null ? r.electricityKwh : details.electricityKwh,
-  waterM3: details == null ? r.waterM3 : details.waterM3,
-  keysCount: details == null ? r.keysCount : details.keysCount,
-  remotesCount: details == null ? r.remotesCount : details.remotesCount,
-  notes: details == null ? r.notes : details.notes,
-  revision: revision ?? r.revision,
-  canEdit: canEdit ?? r.canEdit,
-  canCorrect: canCorrect ?? r.canCorrect,
-  items: items ?? r.items,
-);
+}) {
+  final nextItems = items ?? r.items;
+  return InspectionReport(
+    id: r.id,
+    kind: r.kind,
+    state: state ?? r.state,
+    createdAt: r.createdAt,
+    finalizedAt: finalizedAt ?? r.finalizedAt,
+    createdByMe: r.createdByMe,
+    correctsReportId: r.correctsReportId,
+    comparedReportId: r.comparedReportId,
+    electricityKwh: details == null ? r.electricityKwh : details.electricityKwh,
+    waterM3: details == null ? r.waterM3 : details.waterM3,
+    keysCount: details == null ? r.keysCount : details.keysCount,
+    remotesCount: details == null ? r.remotesCount : details.remotesCount,
+    notes: details == null ? r.notes : details.notes,
+    revision: revision ?? r.revision,
+    expectedMediaCount: nextItems.fold(
+      0,
+      (sum, item) => sum + item.media.length,
+    ),
+    canEdit: canEdit ?? r.canEdit,
+    canCorrect: canCorrect ?? r.canCorrect,
+    items: nextItems,
+  );
+}

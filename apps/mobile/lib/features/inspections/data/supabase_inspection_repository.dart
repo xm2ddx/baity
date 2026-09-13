@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/failure.dart';
+import '../../documents/domain/document.dart';
 import '../domain/inspection.dart';
 
 class SupabaseInspectionRepository implements InspectionRepository {
@@ -79,6 +80,7 @@ class SupabaseInspectionRepository implements InspectionRepository {
           remotesCount: row['remotes_count'] as int?,
           notes: row['notes'] as String?,
           revision: row['revision'] as int,
+          expectedMediaCount: row['expected_media_count'] as int? ?? 0,
           canEdit: row['can_edit'] as bool,
           canCorrect: row['can_correct'] as bool,
           items: [
@@ -97,6 +99,19 @@ class SupabaseInspectionRepository implements InspectionRepository {
     condition: ItemCondition.fromCode(row['condition']),
     notes: row['notes'] as String?,
     revision: row['revision'] as int,
+    media: [
+      for (final media in row['media'] as List? ?? const [])
+        _media(media as Map<String, dynamic>),
+    ],
+  );
+
+  InspectionMedia _media(Map<String, dynamic> row) => InspectionMedia(
+    id: row['id'] as String,
+    documentId: row['document_id'] as String,
+    title: row['title'] as String?,
+    state: DocumentState.fromCode(row['state']),
+    readable: row['readable'] as bool,
+    receivedAt: DateTime.parse(row['server_received_at'] as String),
   );
 
   @override
@@ -187,6 +202,39 @@ class SupabaseInspectionRepository implements InspectionRepository {
       },
     );
     return result as int;
+  });
+
+  @override
+  Future<String> attachMedia(
+    String homeId,
+    String reportId, {
+    required String itemId,
+    required String documentId,
+    required String clientMediaId,
+  }) => _guard(() async {
+    final result = await client.rpc(
+      'attach_inspection_media',
+      params: {
+        'p_home': homeId,
+        'p_report': reportId,
+        'p_item': itemId,
+        'p_document': documentId,
+        'p_client_media': clientMediaId,
+      },
+    );
+    return result as String;
+  });
+
+  @override
+  Future<void> removeMedia(
+    String homeId,
+    String reportId,
+    InspectionMedia media,
+  ) => _guard(() async {
+    await client.rpc(
+      'remove_inspection_media',
+      params: {'p_home': homeId, 'p_report': reportId, 'p_media': media.id},
+    );
   });
 
   @override

@@ -37,9 +37,10 @@ abstract interface class DocumentRepository {
     required String key,
   });
 
-  /// Sends the bytes under [intent]. Throws [UploadOutcomeUnknown] when no
-  /// answer arrived, so the caller never reports a guess as a result.
-  Future<void> uploadContent(String intent, Uint8List bytes);
+  /// Sends the bytes under [intent] and returns the document's id, which is
+  /// now being scanned. Throws [UploadOutcomeUnknown] when no usable answer
+  /// arrived, so the caller never reports a guess as a result.
+  Future<String> uploadContent(String intent, Uint8List bytes);
 }
 
 /// Provenance sources derived from documents. Separated from [DocumentRepository]

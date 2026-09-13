@@ -10,12 +10,12 @@ abstract final class InspectionText {
   static const emptyTitle = 'لا توجد معاينات بعد';
   static const emptyBody =
       'ابدأ معاينة عند استلام المنزل أو تسليمه، أو دوريًا، لتوثيق حالة كل غرفة.';
-  static const photosLater = 'إضافة الصور إلى التقرير غير متاحة بعد.';
 
   static const start = 'بدء معاينة';
   static const kind = 'نوع المعاينة';
   static const compareWith = 'مقارنة مع تقرير مُغلق';
   static const noComparison = 'بدون مقارنة';
+  static const refresh = 'تحديث التقرير وحالة الصور';
 
   static const kindMoveIn = 'معاينة استلام';
   static const kindMoveOut = 'معاينة تسليم';
@@ -61,14 +61,40 @@ abstract final class InspectionText {
   static const allRoomsIncluded = 'كل غرف المنزل موجودة في التقرير.';
   static const roomsUnavailable = 'تعذر تحميل غرف المنزل.';
 
+  // Photos
+  static const photosNote =
+      'تُرفع الصور بعد إزالة بيانات الموقع منها على جهازك، ولا يُغلق التقرير قبل اكتمال فحص كل صورة.';
+  static const addPhoto = 'إضافة صورة';
+  static const photo = 'صورة';
+  static const photoTitleSuffix = 'صورة معاينة';
+  static const photoRestricted =
+      'صورة أضافها شخص آخر، ولا تملك صلاحية عرض تفاصيلها';
+  static const removePhoto = 'إزالة الصورة من التقرير';
+  static const photoScanning = 'قيد الفحص';
+  static const photoReady = 'جاهزة';
+  static const photoRejected = 'مرفوضة بعد الفحص — أزلها قبل الإغلاق';
+  static const photoDeleting = 'قيد الحذف';
+  static const photoUnknown = 'حالة غير معروفة';
+  static const photoCamera = 'تصوير';
+  static const photoGallery = 'من الصور';
+  static const uploadPhoto = 'رفع الصورة';
+  static const retryAttach = 'إعادة ربط الصورة';
+  static const photoUploadedNotAttached =
+      'رُفعت الصورة، لكن لم تُربط بالغرفة بعد. أعد المحاولة؛ لن تُرفع مرة ثانية.';
+  static String photosPending(int pending, int total) =>
+      'تم تأكيد ${total - pending} من $total صورة. انتظر اكتمال فحص الباقي، ثم حدّث التقرير وأغلقه.';
+  static String photosUnusable(int count) =>
+      '$count من الصور مرفوضة أو غير متاحة. أزلها من التقرير قبل الإغلاق.';
+
   static const finalize = 'إغلاق التقرير';
   static const finalizeTitle = 'إغلاق التقرير نهائيًا؟';
   static String finalizeWarning(int notInspected) => notInspected == 0
-      ? 'بعد الإغلاق لا يمكن تعديل أي حالة أو ملاحظة. أي تصحيح يكون بتقرير جديد يشير إلى هذا التقرير.'
-      : 'بعد الإغلاق لا يمكن تعديل أي حالة أو ملاحظة. $notInspected من العناصر ستبقى «لم تُفحص» في التقرير.';
+      ? 'بعد الإغلاق لا يمكن تعديل أي حالة أو ملاحظة أو صورة. أي تصحيح يكون بتقرير جديد يشير إلى هذا التقرير.'
+      : 'بعد الإغلاق لا يمكن تعديل أي حالة أو ملاحظة أو صورة. $notInspected من العناصر ستبقى «لم تُفحص» في التقرير.';
   static const deleteDraft = 'حذف المسودة';
   static const deleteDraftTitle = 'حذف المسودة؟';
-  static const deleteDraftWarning = 'ستُحذف هذه المسودة وكل ما سُجل فيها.';
+  static const deleteDraftWarning =
+      'ستُحذف هذه المسودة وكل ما سُجل فيها. الصور المرفوعة تبقى في مستندات المنزل.';
   static const startCorrection = 'فتح تقرير تصحيح';
 
   static const comparison = 'المقارنة';

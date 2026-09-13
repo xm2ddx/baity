@@ -91,22 +91,22 @@ test('a delivered table cannot be reassigned to an undelivered phase', () => {
 
 test('phase 6 schema is delivered without claiming phase 7 inspections',()=>{
   const tables=[{name:'alerts',phase:'6'},{name:'emergency_information',phase:'6'},
-    {name:'emergency_contacts',phase:'6'},{name:'inspection_media',phase:'7'}];
+    {name:'emergency_contacts',phase:'6'},{name:'export_jobs',phase:'7'}];
   const created=new Set(['alerts','emergency_information','emergency_contacts']);
   assert.deepEqual(validateSchemaDelivery(created,tables),[]);
   created.delete('emergency_contacts');
   assert.ok(validateSchemaDelivery(created,tables).some(e=>/never created: emergency_contacts/.test(e)));
   created.add('emergency_contacts');
-  created.add('inspection_media');
-  assert.ok(validateSchemaDelivery(created,tables).some(e=>/future table: inspection_media/.test(e)));
+  created.add('export_jobs');
+  assert.ok(validateSchemaDelivery(created,tables).some(e=>/future table: export_jobs/.test(e)));
 });
 
-test('phase 7a slice delivers reports and items without claiming photos or exports',()=>{
+test('phase 7 slice delivers reports, items and photos without claiming exports',()=>{
   const tables=[{name:'inspection_reports',phase:'7'},{name:'inspection_items',phase:'7'},
     {name:'inspection_media',phase:'7'},{name:'export_jobs',phase:'7'}];
-  const created=new Set(['inspection_reports','inspection_items']);
+  const created=new Set(['inspection_reports','inspection_items','inspection_media']);
   assert.deepEqual(validateSchemaDelivery(created,tables),[]);
-  for (const future of ['inspection_media','export_jobs']) {
+  for (const future of ['export_jobs']) {
     const early=new Set([...created,future]);
     assert.ok(validateSchemaDelivery(early,tables).some(e=>e.includes('future table: '+future)));
   }
