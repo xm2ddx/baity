@@ -1,4 +1,13 @@
-تحديث أحدث — المرحلة 6g — 2026-09-13
+تحديث أحدث — 7c2 تقرير المعاينة PDF — 2026-09-13
+=================================================
+هذا التحديث يتقدم على كل ما قبله. التفاصيل: docs/PHASE_7C2_REVIEW.md
+PDF يُنشأ على الجهاز من نسخة JSON نفسها: lib/features/inspections/data/inspection_pdf.dart (pdf 3.13.0 + خط Amiri في assets/fonts/amiri).
+قناة com.bayti/export صارت choose/write بصيغة json أو pdf وتتحقق من البايتات والحجم. لا تغيير في الخادم.
+خلل في bidi 2.0.13: فقرة تبدأ بهمزة+تشكيل ترمي RangeError؛ bidiSafe يضيف U+200F. لا تضع أرقامًا أو تواريخ داخل نص عربي في PDF (تنقلب)؛ استخدم _data/_time.
+التحقق: 380 اختبار Flutter ناجحة. بناء Android لتعديل Kotlin لم يُشغَّل. آخر رفع إلى GitHub 5e740af.
+المتبقي: رفع Supabase (المستخدم)، عامل فحص الملفات المستضاف، Firebase، المراحل 8–11.
+
+تحديث سابق — المرحلة 6g — 2026-09-13
 =====================================
 هذا التحديث يتقدم على كل ما قبله. التفاصيل: docs/PHASE_6G_REVIEW.md
 نسخة الطوارئ بدون إنترنت منجزة: lib/features/emergency/domain/emergency_offline.dart وdata/secure_emergency_offline_store.dart

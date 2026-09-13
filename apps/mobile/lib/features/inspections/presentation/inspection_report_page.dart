@@ -528,7 +528,7 @@ class _InspectionReportPageState extends State<InspectionReportPage> {
                         widget.scope.exportSaver != null)
                       OutlinedButton.icon(
                         icon: const Icon(Icons.file_download_outlined),
-                        label: const Text('تصدير نسخة JSON'),
+                        label: const Text('تصدير نسخة PDF أو JSON'),
                         onPressed: busy
                             ? null
                             : () => Navigator.of(context).push(
@@ -538,6 +538,7 @@ class _InspectionReportPageState extends State<InspectionReportPage> {
                                     report: report,
                                     repository: widget.scope.inspectionExports!,
                                     saver: widget.scope.exportSaver!,
+                                    pdfRenderer: widget.scope.inspectionPdf,
                                   ),
                                 ),
                               ),

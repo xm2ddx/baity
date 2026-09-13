@@ -47,3 +47,11 @@ Checked: **2026-09-12 (Asia/Riyadh)**. المصادر أدناه رسمية أو
 
 راجعت [صفحة pdfrx 2.6.1](https://pub.dev/packages/pdfrx/versions/2.6.1) ووثائق PdfDocument وPdfDocumentRefData والمصدر المثبت. الناشر espresso3389.jp، الترخيص MIT. ثبتنا 2.6.1 صراحة وملف lock؛ تبعيات المحرك المحلولة pdfrx_engine 0.6.0 وpdfium_flutter/pdfium_dart 0.3.0. يدعم محركها منصات الجوال المستهدفة، لكن بناء Android/iOS لم يُنفذ في هذه الجولة، فلا ادعاء بتوافق إصدار الإنتاج بعد.
 يُستخدم مسار البيانات في الذاكرة فقط، مع تعطيل تحديد النص وعدم إضافة معالج روابط أو مدير تنزيل خطوط. ضُبط حد التحميل الأصلي إلى 20 MiB ليتطابق مع حد المستند، وميزانية صور الصفحات 32 MiB. اختُبر فتح PDF فعلي والتنقل ودورة حياة العارض على مضيف Windows؛ التفاصيل في [4g](PHASE_4G_REVIEW.md).
+
+## 7c2 — تقرير المعاينة PDF (2026-09-13)
+
+| العنصر | ما تحقق وكيف | القرار |
+| --- | --- | --- |
+| pdf | [pub.dev/packages/pdf](https://pub.dev/packages/pdf): stable 3.13.0 (2026-06-16)، الناشر nfet.net، ترخيص Apache-2.0، سجل التغييرات يذكر دعم الكتابة العربية منذ 1.9.0 وRTL في 3.10.5 | **3.13.0 مثبت** بـ`flutter pub add pdf:3.13.0`؛ تبعيات محلولة جديدة: bidi 2.0.13، barcode 2.2.9، qr 3.0.2، image 4.9.2، archive 4.0.9، xml 7.0.1، path_parsing 1.1.0 (ملف lock) |
+| bidi | [pub.dev API](https://pub.dev/api/packages/bidi): آخر إصدار 2.0.13 (2025-04-03)؛ pdf 3.13.0 يطلب `^2.0.10` | **خلل مثبت بالتجربة:** يرمي RangeError عندما تبدأ الفقرة بحرف همزة/مدة يليه تشكيل («أُغلق»، «إِ»)؛ 657 من 30000 نص عشوائي. لا إصدار أحدث يصلحه، فأُضيفت علامة RLM غير مرئية أول كل فقرة (`bidiSafe`) → 0 من 30000، ولا تبقى العلامة في النص المرسوم |
+| خط Amiri | [google/fonts/ofl/amiri](https://github.com/google/fonts/tree/main/ofl/amiri): Amiri-Regular.ttf (431116 بايت، sha256 `ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7`)، Amiri-Bold.ttf (413480 بايت، sha256 `cfccb794268e7d573d857e6d6a67f89cf8a053e8ffd85dfa0c8ec1bb36fc4827`)، OFL.txt (sha256 `72de68e5954f4fdd24702292ef5a32f003ca960ec9330dc86e5eefb5dffb9b22`) | ترخيص SIL OFL 1.1، الملفات والترخيص في `apps/mobile/assets/fonts/amiri/`. فحص جدول cmap: كل أشكال الحروف العربية U+FE80–FEFC موجودة في الوزنين، مع الأرقام العربية واللاتينية وU+200E/200F |

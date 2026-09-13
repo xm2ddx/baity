@@ -19,6 +19,7 @@ import '../features/emergency/domain/emergency_offline.dart';
 import '../features/inspections/data/supabase_inspection_repository.dart';
 import '../features/inspections/data/supabase_inspection_export_repository.dart';
 import '../features/inspections/data/android_inspection_export_saver.dart';
+import '../features/inspections/data/inspection_pdf.dart';
 import '../features/warranties/data/supabase_warranty_repository.dart';
 import '../features/auth/data/supabase_auth_repository.dart';
 import '../features/auth/domain/auth_repository.dart';
@@ -61,6 +62,7 @@ class AppDependencies {
       inspections: SupabaseInspectionRepository(client),
       inspectionExports: SupabaseInspectionExportRepository(client),
       exportSaver: AndroidInspectionExportSaver(),
+      inspectionPdf: AssetInspectionPdfRenderer(),
       documentPicker: DeviceDocumentPicker(),
       emergencyOffline: EmergencyOfflineServices(
         store: SecureEmergencyOfflineStore(),

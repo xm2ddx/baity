@@ -40,6 +40,7 @@ class HomePorts {
     this.emergencyOffline,
     this.inspectionExports,
     this.exportSaver,
+    this.inspectionPdf,
   });
 
   final HomeRepository homes;
@@ -61,6 +62,7 @@ class HomePorts {
   final EmergencyOfflineServices? emergencyOffline;
   final InspectionExportRepository? inspectionExports;
   final InspectionExportSaver? exportSaver;
+  final InspectionPdfRenderer? inspectionPdf;
 
   HomeScope scope(Home home) => HomeScope(home: home, ports: this);
 }
@@ -92,4 +94,5 @@ class HomeScope {
   EmergencyOfflineServices? get emergencyOffline => ports.emergencyOffline;
   InspectionExportRepository? get inspectionExports => ports.inspectionExports;
   InspectionExportSaver? get exportSaver => ports.exportSaver;
+  InspectionPdfRenderer? get inspectionPdf => ports.inspectionPdf;
 }

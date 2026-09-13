@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/failure.dart';
 import '../../../core/operation_id.dart';
+import '../../../l10n/inspection_export_text.dart';
 import '../domain/inspection.dart';
 import '../domain/inspection_export.dart';
 
@@ -11,12 +12,16 @@ class InspectionExportPage extends StatefulWidget {
     required this.report,
     required this.repository,
     required this.saver,
+    this.pdfRenderer,
     super.key,
   });
   final String homeId;
   final InspectionReport report;
   final InspectionExportRepository repository;
   final InspectionExportSaver saver;
+
+  /// Without it only JSON is offered.
+  final InspectionPdfRenderer? pdfRenderer;
   @override
   State<InspectionExportPage> createState() => _InspectionExportPageState();
 }
@@ -24,6 +29,9 @@ class InspectionExportPage extends StatefulWidget {
 class _InspectionExportPageState extends State<InspectionExportPage> {
   late final _selected = widget.report.items.map((i) => i.id).toSet();
   bool _notes = false, _media = false, _busy = false, _agreed = false;
+  late var _format = widget.pdfRenderer == null
+      ? InspectionExportFormat.json
+      : InspectionExportFormat.pdf;
   String _key = newOperationId();
   InspectionExportReceipt? _receipt;
   String? _message;
@@ -60,39 +68,89 @@ class _InspectionExportPageState extends State<InspectionExportPage> {
   Future<void> _save() async {
     final receipt = _receipt;
     if (receipt == null || !_agreed) return;
+    final format = _format;
+    final renderer = widget.pdfRenderer;
     setState(() {
       _busy = true;
       _message = null;
     });
     try {
-      final saved = await widget.saver.save(() {
+      final saved = await widget.saver.save(() async {
         if (!mounted) throw const AppFailure(FailureCode.unavailable);
-        return widget.repository.download(widget.homeId, receipt.id);
-      });
+        final json = await widget.repository.download(
+          widget.homeId,
+          receipt.id,
+        );
+        return switch (format) {
+          InspectionExportFormat.json => json,
+          // The PDF is drawn from the download just re-authorized above.
+          InspectionExportFormat.pdf => renderer!.render(json),
+        };
+      }, format: format);
       if (mounted) {
         setState(
-          () => _message = saved
-              ? 'حُفظ ملف JSON في المكان الذي اخترته.'
-              : 'أُلغي اختيار مكان الحفظ.',
+          () => _message = !saved
+              ? 'أُلغي اختيار مكان الحفظ.'
+              : format == InspectionExportFormat.pdf
+              ? InspectionExportText.savedPdf
+              : InspectionExportText.savedJson,
         );
       }
-    } catch (e) {
+    } on AppFailure catch (e) {
       if (mounted) {
         setState(
           () => _message =
-              'تعذر تأكيد حفظ الملف. تحقق من المجلد الذي اخترته قبل إعادة المحاولة. ${failureMessage(e)}',
+              format == InspectionExportFormat.pdf &&
+                  e.code == FailureCode.invalidInput
+              ? InspectionExportText.tooLargeForPdf
+              : _unconfirmed(e),
         );
       }
+    } catch (e) {
+      if (mounted) setState(() => _message = _unconfirmed(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
+  String _unconfirmed(Object e) =>
+      'تعذر تأكيد حفظ الملف. تحقق من المجلد الذي اخترته قبل إعادة المحاولة. ${failureMessage(e)}';
+
+  Widget _formatChoice() => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      for (final (format, label, key) in const [
+        (
+          InspectionExportFormat.pdf,
+          InspectionExportText.formatPdf,
+          Key('export-format-pdf'),
+        ),
+        (
+          InspectionExportFormat.json,
+          InspectionExportText.formatJson,
+          Key('export-format-json'),
+        ),
+      ])
+        ChoiceChip(
+          key: key,
+          label: Text(label),
+          selected: _format == format,
+          onSelected: _busy
+              ? null
+              : (_) => setState(() {
+                  _format = format;
+                  _message = null;
+                }),
+        ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: !_busy,
     child: Scaffold(
-      appBar: AppBar(title: const Text('تصدير المعاينة — JSON')),
+      appBar: AppBar(title: const Text(InspectionExportText.title)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -152,7 +210,22 @@ class _InspectionExportPageState extends State<InspectionExportPage> {
               'هذه نسخة توثيقية مختارة. الوقت لا يثبت وقت التقاط الصور أو سبب الضرر.',
             ),
             if (widget.saver.supported) ...[
+              if (widget.pdfRenderer != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  InspectionExportText.formatTitle,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                _formatChoice(),
+                if (_format == InspectionExportFormat.pdf)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: Text(InspectionExportText.pdfBuiltOnDevice),
+                  ),
+              ],
               CheckboxListTile(
+                key: const Key('export-consent'),
                 value: _agreed,
                 onChanged: _busy
                     ? null
@@ -172,7 +245,7 @@ class _InspectionExportPageState extends State<InspectionExportPage> {
           if (_message != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: Text(_message!),
+              child: Text(_message!, key: const Key('export-message')),
             ),
         ],
       ),

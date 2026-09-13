@@ -10,17 +10,24 @@ class AndroidInspectionExportSaver implements InspectionExportSaver {
   @override
   bool get supported => Platform.isAndroid;
   @override
-  Future<bool> save(Future<Uint8List> Function() download) async {
-    final target = await channel.invokeMethod<String>('chooseJson');
+  Future<bool> save(
+    Future<Uint8List> Function() download, {
+    required InspectionExportFormat format,
+  }) async {
+    final target = await channel.invokeMethod<String>('choose', {
+      'format': format.name,
+    });
     if (target == null) return false;
     var saved = false;
     try {
       final bytes = await download();
-      if (bytes.isEmpty || bytes.length > 4194304) {
+      if (bytes.isEmpty ||
+          bytes.length > format.maxBytes ||
+          !_startsWith(bytes, format.signature)) {
         throw const AppFailure(FailureCode.unavailable);
       }
       saved =
-          await channel.invokeMethod<bool>('writeJson', {
+          await channel.invokeMethod<bool>('write', {
             'target': target,
             'bytes': bytes,
           }) ==
@@ -35,5 +42,13 @@ class AndroidInspectionExportSaver implements InspectionExportSaver {
         } catch (_) {}
       }
     }
+  }
+
+  static bool _startsWith(Uint8List bytes, List<int> signature) {
+    if (bytes.length < signature.length) return false;
+    for (var i = 0; i < signature.length; i++) {
+      if (bytes[i] != signature[i]) return false;
+    }
+    return true;
   }
 }
