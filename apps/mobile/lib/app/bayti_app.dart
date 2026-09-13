@@ -8,6 +8,7 @@ import '../l10n/app_text.dart';
 import 'app_dependencies.dart';
 import 'app_theme.dart';
 import 'home_scope.dart';
+import 'sign_out.dart';
 
 /// Root widget. Arabic is the only shipped locale, so the whole tree is RTL by
 /// locale rather than by a hardcoded Directionality wrapper.
@@ -63,7 +64,7 @@ class SessionGate extends StatelessWidget {
         : HomesPage(
             key: ValueKey(auth.userId),
             ports: ports,
-            onSignOut: auth.signOut,
+            onSignOut: () => signOutClearingDeviceCopies(ports, auth.signOut),
           ),
   );
 }

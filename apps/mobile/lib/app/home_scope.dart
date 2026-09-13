@@ -5,6 +5,7 @@ import '../features/documents/domain/document_picker.dart';
 import '../features/documents/domain/document_content.dart';
 import '../features/documents/domain/document_repository.dart';
 import '../features/emergency/domain/emergency.dart';
+import '../features/emergency/domain/emergency_offline.dart';
 import '../features/inspections/domain/inspection.dart';
 import '../features/inspections/domain/inspection_export.dart';
 import '../features/expenses/domain/expense_repository.dart';
@@ -36,6 +37,7 @@ class HomePorts {
     required this.inspections,
     required this.documentPicker,
     this.documentContent,
+    this.emergencyOffline,
     this.inspectionExports,
     this.exportSaver,
   });
@@ -54,6 +56,9 @@ class HomePorts {
   final InspectionRepository inspections;
   final DocumentPicker documentPicker;
   final DocumentContentRepository? documentContent;
+
+  /// Optional: without it the emergency screen offers no offline copy.
+  final EmergencyOfflineServices? emergencyOffline;
   final InspectionExportRepository? inspectionExports;
   final InspectionExportSaver? exportSaver;
 
@@ -84,6 +89,7 @@ class HomeScope {
   InspectionRepository get inspections => ports.inspections;
   DocumentPicker get documentPicker => ports.documentPicker;
   DocumentContentRepository? get documentContent => ports.documentContent;
+  EmergencyOfflineServices? get emergencyOffline => ports.emergencyOffline;
   InspectionExportRepository? get inspectionExports => ports.inspectionExports;
   InspectionExportSaver? get exportSaver => ports.exportSaver;
 }

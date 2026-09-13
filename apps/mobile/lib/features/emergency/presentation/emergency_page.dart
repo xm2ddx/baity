@@ -7,6 +7,7 @@ import '../../../app/widgets/app_states.dart';
 import '../../../l10n/app_text.dart';
 import '../../../l10n/emergency_text.dart';
 import '../domain/emergency.dart';
+import '../domain/emergency_offline.dart';
 import 'emergency_controller.dart';
 import 'emergency_labels.dart';
 
@@ -26,7 +27,11 @@ class _EmergencyPageState extends State<EmergencyPage> {
   late final EmergencyController _controller = EmergencyController(
     repository: widget.scope.emergency,
     home: widget.scope.home,
+    offline: widget.scope.emergencyOffline,
   );
+
+  /// An offline-copy outcome is shown beside the switch that caused it.
+  bool _offlineAttempted = false;
 
   @override
   void initState() {
@@ -38,6 +43,87 @@ class _EmergencyPageState extends State<EmergencyPage> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _enableOffline() async {
+    setState(() => _offlineAttempted = true);
+    final agreed =
+        await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text(EmergencyText.offlineConsentTitle),
+            content: const SingleChildScrollView(
+              child: Text(EmergencyText.offlineConsentBody),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text(AppText.cancel),
+              ),
+              FilledButton(
+                key: const Key('emergency-offline-confirm'),
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text(EmergencyText.offlineConsentConfirm),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (agreed) await _controller.enableOffline();
+  }
+
+  Future<void> _disableOffline() {
+    setState(() => _offlineAttempted = true);
+    return _controller.disableOffline();
+  }
+
+  static String _savedAtLabel(BuildContext context, DateTime value) {
+    final local = value.toLocal();
+    final localizations = MaterialLocalizations.of(context);
+    return '${localizations.formatMediumDate(local)} '
+        '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(local))}';
+  }
+
+  static String _lockText(OfflineLeaseState state) => switch (state) {
+    OfflineLeaseState.restarted => EmergencyText.offlineLockedRestarted,
+    OfflineLeaseState.expired => EmergencyText.offlineLockedExpired,
+    OfflineLeaseState.unavailable ||
+    OfflineLeaseState.valid => EmergencyText.offlineLockedUnavailable,
+  };
+
+  Widget _offlineSection() {
+    if (widget.scope.emergencyOffline == null) {
+      return const Text(EmergencyText.needsConnection);
+    }
+    if (_controller.showingOfflineCopy) return const SizedBox.shrink();
+    if (!_controller.offlineSupported) {
+      return const Text(EmergencyText.offlineUnsupported);
+    }
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SwitchListTile(
+            key: const Key('emergency-offline-switch'),
+            value: _controller.offlineEnabled,
+            onChanged: _controller.canChangeOfflineCopy
+                ? (value) => value ? _enableOffline() : _disableOffline()
+                : null,
+            title: const Text(EmergencyText.offlineTitle),
+            subtitle: Text(
+              _controller.offlineEnabled
+                  ? EmergencyText.offlineOnBody
+                  : EmergencyText.offlineOffBody,
+            ),
+          ),
+          if (_offlineAttempted && _controller.error != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Text(_controller.error!),
+            ),
+        ],
+      ),
+    );
   }
 
   Future<void> _editInformation() => Navigator.of(context).push<void>(
@@ -104,7 +190,32 @@ class _EmergencyPageState extends State<EmergencyPage> {
               ),
             ),
             const SizedBox(height: 16),
-            if (_controller.error != null) ...[
+            if (_controller.showingOfflineCopy &&
+                _controller.offlineSavedAt != null) ...[
+              Card(
+                key: const Key('emergency-offline-banner'),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    EmergencyText.offlineBanner(
+                      _savedAtLabel(context, _controller.offlineSavedAt!),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (_controller.offlineLock != null) ...[
+              Card(
+                key: const Key('emergency-offline-locked'),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(_lockText(_controller.offlineLock!)),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (_controller.error != null && !_offlineAttempted) ...[
               AppMessage(text: _controller.error!, onRetry: _controller.load),
               const SizedBox(height: 16),
             ],
@@ -226,7 +337,7 @@ class _EmergencyPageState extends State<EmergencyPage> {
               const SizedBox(height: 16),
               const Text(EmergencyText.noPhoneSync),
               const SizedBox(height: 8),
-              const Text(EmergencyText.needsConnection),
+              _offlineSection(),
             ],
           ],
         );

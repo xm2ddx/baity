@@ -1,4 +1,5 @@
 import 'package:bayti/app/home_scope.dart';
+import 'package:bayti/features/emergency/domain/emergency_offline.dart';
 import 'package:bayti/features/homes/domain/home.dart';
 
 import 'document_fake.dart';
@@ -31,6 +32,7 @@ HomeScope testScope({
   FakeEmergencyRepository? emergency,
   FakeInspectionRepository? inspections,
   FakeDocumentPicker? documentPicker,
+  EmergencyOfflineServices? emergencyOffline,
 }) {
   // One adapter serves the document port and the evidence port, exactly as the
   // Supabase adapter does in the app.
@@ -50,6 +52,7 @@ HomeScope testScope({
     emergency: emergency ?? FakeEmergencyRepository(),
     inspections: inspections ?? FakeInspectionRepository(),
     documentPicker: documentPicker ?? FakeDocumentPicker(),
+    emergencyOffline: emergencyOffline,
   ).scope(
     home ?? Home(id: 'home-1', name: 'فيلا الرياض', role: role, revision: 1),
   );

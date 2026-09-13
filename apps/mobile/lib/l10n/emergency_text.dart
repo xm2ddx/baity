@@ -54,7 +54,7 @@ abstract final class EmergencyText {
   static const noPhoneSync =
       'جهات الاتصال هنا ما تكتبه أنت فقط؛ لا تُستورد من هاتفك.';
   static const needsConnection =
-      'هذه الصفحة تحتاج اتصالًا بالإنترنت. النسخة المحفوظة دون اتصال لم تُفعّل بعد.';
+      'هذه الصفحة تحتاج اتصالًا بالإنترنت، ما لم تحفظ نسخة بدون إنترنت على هذا الجوال.';
 
   static const kindEmergencyService = 'جهة طوارئ';
   static const kindFamily = 'العائلة';
@@ -65,4 +65,31 @@ abstract final class EmergencyText {
   static const kindTechnician = 'فني';
   static const kindOther = 'أخرى';
   static const kindUnknown = 'نوع غير معروف';
+
+  // Offline copy
+  static const offlineTitle = 'نسخة بدون إنترنت على هذا الجوال';
+  static const offlineOffBody = 'احفظ نسخة مشفّرة تقرؤها وقت انقطاع الإنترنت.';
+  static const offlineOnBody =
+      'محفوظة ومشفّرة على هذا الجوال، وتُحدَّث كل مرة تفتح الصفحة وأنت متصل.';
+  static const offlineConsentTitle = 'حفظ نسخة بدون إنترنت؟';
+  static const offlineConsentBody =
+      'ستُحفظ نسخة مشفّرة من معلومات الطوارئ وجهات الاتصال على هذا الجوال فقط.\n\n'
+      '• تُقرأ دون إنترنت لمدة 24 ساعة من آخر تحديث.\n'
+      '• تُقفل إذا أُعيد تشغيل الجوال، حتى يتصل بالإنترنت.\n'
+      '• إذا سُحبت صلاحيتك، تبقى على الجوال حتى يتصل ثم تُحذف.\n'
+      '• تُحذف عند تسجيل الخروج أو إيقاف هذا الخيار.';
+  static const offlineConsentConfirm = 'حفظ النسخة';
+  static String offlineBanner(String savedAt) =>
+      'لا يوجد اتصال. تعرض نسخة محفوظة على جهازك من $savedAt، وقد تكون قديمة. التعديل غير متاح حتى تتصل.';
+  static const offlineLockedRestarted =
+      'توجد نسخة محفوظة، لكنها أُقفلت لأن الجوال أُعيد تشغيله. اتصل بالإنترنت لتحديثها.';
+  static const offlineLockedExpired =
+      'توجد نسخة محفوظة، لكن مضى أكثر من 24 ساعة على آخر تحديث لها فأُقفلت. اتصل بالإنترنت لتحديثها.';
+  static const offlineLockedUnavailable =
+      'توجد نسخة محفوظة، لكن تعذر التحقق من مدتها على هذا الجهاز.';
+  static const offlineUnsupported =
+      'النسخة بدون إنترنت متاحة حاليًا على أجهزة Android فقط.';
+  static const offlineSaveFailed = 'تعذر حفظ النسخة على هذا الجوال.';
+  static const offlineRemoveFailed =
+      'تعذر حذف النسخة من هذا الجوال. حاول مرة أخرى.';
 }

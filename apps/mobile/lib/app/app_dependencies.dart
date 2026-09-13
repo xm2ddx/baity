@@ -12,7 +12,10 @@ import 'app_config.dart';
 import '../features/documents/data/supabase_document_content_repository.dart';
 import '../features/documents/data/device_document_picker.dart';
 import '../features/documents/data/supabase_document_repository.dart';
+import '../features/emergency/data/android_monotonic_clock.dart';
+import '../features/emergency/data/secure_emergency_offline_store.dart';
 import '../features/emergency/data/supabase_emergency_repository.dart';
+import '../features/emergency/domain/emergency_offline.dart';
 import '../features/inspections/data/supabase_inspection_repository.dart';
 import '../features/inspections/data/supabase_inspection_export_repository.dart';
 import '../features/inspections/data/android_inspection_export_saver.dart';
@@ -59,6 +62,11 @@ class AppDependencies {
       inspectionExports: SupabaseInspectionExportRepository(client),
       exportSaver: AndroidInspectionExportSaver(),
       documentPicker: DeviceDocumentPicker(),
+      emergencyOffline: EmergencyOfflineServices(
+        store: SecureEmergencyOfflineStore(),
+        clock: const AndroidMonotonicClock(),
+        currentUserId: () => client.auth.currentUser?.id,
+      ),
       notificationPreferences: SupabaseNotificationPreferencesRepository(
         client,
       ),

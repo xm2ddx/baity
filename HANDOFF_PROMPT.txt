@@ -1,3 +1,14 @@
+تحديث أحدث — المرحلة 6g — 2026-09-13
+=====================================
+هذا التحديث يتقدم على كل ما قبله. التفاصيل: docs/PHASE_6G_REVIEW.md
+نسخة الطوارئ بدون إنترنت منجزة: lib/features/emergency/domain/emergency_offline.dart وdata/secure_emergency_offline_store.dart
+وdata/android_monotonic_clock.dart مع MonotonicClockChannel.kt. المدة 24 ساعة على elapsedRealtime، وBOOT_COUNT يقفلها بعد إعادة التشغيل.
+رفض الخادم يحذف النسخة؛ فشل الشبكة وحده يعرضها. تسجيل الخروج يحذف نسخ الطوارئ فقط (lib/app/sign_out.dart). iOS: غير متاح بعد.
+أُضيف أيضًا فحص بيانات الصور على الخادم (workers/media/image_metadata.mjs) ودليل النشر docs/DEPLOY_SUPABASE.md.
+Gradle: -Xmx2G وKotlin in-process بعد انهيار البناء بسبب الذاكرة مع المحاكي. المستخدم طلب إيقاف تشغيل المحاكي.
+التحقق: 367 اختبار Flutter و269 Node ناجحة. آخر رفع إلى GitHub كان 5e740af؛ ما بعده محلي حتى يطلب المستخدم الرفع صراحة.
+المتبقي: رفع Supabase (يشغّله المستخدم وفق الدليل)، عامل فحص الملفات المستضاف، Firebase، تصدير PDF للمعاينة، المراحل 8–11.
+
 تحديث أحدث — 4g عارض PDF — 2026-09-13
 =====================================
 هذا التحديث يتقدم على 4f وما قبله. اكتمل عارض PDF في الكود: PdfDocumentPreview داخل DocumentViewerPage.
