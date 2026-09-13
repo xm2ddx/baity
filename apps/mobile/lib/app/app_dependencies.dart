@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/account/data/supabase_account_repository.dart';
@@ -5,6 +6,8 @@ import '../features/alerts/data/secure_push_device_store.dart';
 import '../features/alerts/data/supabase_attention_repository.dart';
 import '../features/alerts/data/supabase_notification_preferences_repository.dart';
 import '../features/alerts/domain/push_registration.dart';
+import '../features/invoices/data/mlkit_invoice_services.dart';
+import '../features/invoices/domain/invoice_ports.dart';
 
 import '../features/assets/data/supabase_asset_repository.dart';
 import '../features/expenses/data/supabase_expense_repository.dart';
@@ -93,6 +96,14 @@ class AppDependencies {
               currentUserId: currentUserId,
             ),
       account: SupabaseAccountRepository(client),
+      // Android only for now: the iOS build of ML Kit has not been set up.
+      invoiceReading: !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+          ? InvoiceReadingServices(
+              photos: ImagePickerInvoiceSource(),
+              reader: MlKitInvoiceTextReader(),
+              translator: MlKitInvoiceTranslator(),
+            )
+          : null,
     );
   }
 }

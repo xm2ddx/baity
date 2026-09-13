@@ -97,3 +97,12 @@ Checked: **2026-09-12 (Asia/Riyadh)**. المصادر أدناه رسمية أو
 | [supabase/auth openapi.yaml](https://github.com/supabase/auth/blob/master/openapi.yaml) (فرع master، 2026-09-13) | المسار `/admin/users/{userId}` بعملية `delete` «Delete a user»، بأمان `APIKeyAuth` و`AdminAuth`، ويرد 404 إن لم يوجد المستخدم | عامل `workers/accounts/account_purge.mjs` يرسل `DELETE /auth/v1/admin/users/{id}`؛ 404 يُحسب محذوفًا |
 | [Supabase API keys](https://supabase.com/docs/guides/api/api-keys) | «Send publishable and secret keys on the apikey header, not on Authorization: Bearer»؛ مفاتيح `service_role` القديمة JWT | المفتاح السري في `apikey` فقط؛ القديم في الترويستين، كما في عامل التذكيرات |
 | قرار صاحب المشروع (2026-09-13) | حذف كامل بعد مهلة 30 يومًا؛ المنازل المملوكة وحده تُحذف؛ المشتركة تتطلب نقل الملكية | ترحيل `202609130030_account_deletion.sql` |
+
+## 8a — قراءة فاتورة إنجليزية وترجمتها على الجوال (2026-09-13)
+
+| المصدر | ما تحقق | القرار |
+| --- | --- | --- |
+| pub.dev API | google_mlkit_text_recognition **0.17.1**، google_mlkit_translation **0.15.1**، google_mlkit_commons **0.13.0** (نُشرت 2026-08-17)؛ الناشر الموثق flutter-ml.dev (مجتمع مستقل يغلّف ML Kit، ليس Google)؛ ترخيص MIT؛ Android وiOS؛ SDK `^3.12.0` وFlutter `>=3.44.0` | **مثبتة بالإصدار الدقيق بإذن صريح من صاحب المشروع** |
+| build.gradle للحزم المثبتة | التعرّف: `com.google.mlkit:text-recognition:16.0.1` (مضمّن في التطبيق)؛ الترجمة: `com.google.mlkit:translate:17.0.3`؛ minSdk 21 | القراءة لا تحتاج تنزيلًا ولا Google Play services |
+| [Text recognition v2](https://developers.google.com/ml-kit/vision/text-recognition/v2) و[Android guide](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) | يدعم Latin وChinese وDevanagari وJapanese وKorean — **لا عربي**؛ النسخة المضمّنة «About 4 MB size increase per script per architecture» | فواتير إنجليزية فقط، وهذا مكتوب في الشاشة |
+| [ML Kit Translation](https://developers.google.com/ml-kit/language/translation) و[supported languages](https://developers.google.com/ml-kit/language/translation/translation-language-support) و[Android guide](https://developers.google.com/ml-kit/language/translation/android) (آخر تحديث 2026-09-10) | الترجمة على الجهاز «don't require you to send users' text to a remote server»؛ العربية `ar` مدعومة؛ «Language models are around 30MB… only download them using Wi-Fi unless the user has specified otherwise»؛ «intended for casual and simple translations» | ملفات اللغة تُنزَّل بموافقة المستخدم **على الواي فاي فقط** (قرار صاحب المشروع)؛ الترجمة تُعرض للاطلاع والأصل هو المرجع |

@@ -6,6 +6,10 @@ import '../../../app/widgets/page_padding.dart';
 import '../../../app/widgets/section_intro.dart';
 import '../../../l10n/app_text.dart';
 import '../../../l10n/expense_text.dart';
+import '../../../l10n/invoice_text.dart';
+import '../../invoices/domain/invoice_ports.dart';
+import '../../invoices/domain/invoice_reading.dart';
+import '../../invoices/presentation/invoice_reading_page.dart';
 import '../domain/expense.dart';
 import 'expense_controller.dart';
 import 'expense_labels.dart';
@@ -50,7 +54,8 @@ class _ExpensesPageState extends State<ExpensesPage> {
   Future<void> _add() async {
     final draft = await showDialog<_ExpenseDraft>(
       context: context,
-      builder: (context) => const _ExpenseDialog(),
+      builder: (context) =>
+          _ExpenseDialog(invoices: widget.scope.invoiceReading),
     );
     if (draft == null) return;
     await _controller.save(
@@ -207,7 +212,10 @@ class _ExpenseDraft {
 }
 
 class _ExpenseDialog extends StatefulWidget {
-  const _ExpenseDialog();
+  const _ExpenseDialog({this.invoices});
+
+  /// Null when this build cannot read invoices; the button is then absent.
+  final InvoiceReadingServices? invoices;
 
   @override
   State<_ExpenseDialog> createState() => _ExpenseDialogState();
@@ -230,6 +238,22 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
 
   bool get _amountValid => _amountPattern.hasMatch(_amount.text.trim());
 
+  /// Suggestions only fill the form; the user still reviews and saves it.
+  Future<void> _readInvoice() async {
+    final result = await Navigator.of(context).push<InvoiceSuggestions>(
+      MaterialPageRoute(
+        builder: (_) => InvoiceReadingPage(services: widget.invoices!),
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      final amount = result.amount;
+      if (amount != null) _amount.text = amount.amount;
+      final date = result.date;
+      if (date != null) _occurredOn = date.date;
+    });
+  }
+
   Future<void> _pickDate() async {
     final now = DateTime.now();
     final picked = await showDatePicker(
@@ -250,6 +274,15 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (widget.invoices != null) ...[
+            OutlinedButton.icon(
+              key: const Key('expense-read-invoice'),
+              onPressed: _readInvoice,
+              icon: const Icon(Icons.document_scanner_outlined),
+              label: const Text(InvoiceText.readInvoice),
+            ),
+            const SizedBox(height: 12),
+          ],
           TextField(
             key: const Key('expense-amount'),
             controller: _amount,

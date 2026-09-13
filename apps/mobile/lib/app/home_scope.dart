@@ -10,6 +10,7 @@ import '../features/emergency/domain/emergency.dart';
 import '../features/emergency/domain/emergency_offline.dart';
 import '../features/inspections/domain/inspection.dart';
 import '../features/inspections/domain/inspection_export.dart';
+import '../features/invoices/domain/invoice_ports.dart';
 import '../features/expenses/domain/expense_repository.dart';
 import '../features/health/domain/health_repository.dart';
 import '../features/homes/domain/home.dart';
@@ -45,6 +46,7 @@ class HomePorts {
     this.inspectionPdf,
     this.pushRegistration,
     this.account,
+    this.invoiceReading,
   });
 
   final HomeRepository homes;
@@ -75,6 +77,9 @@ class HomePorts {
   /// Optional: without it the app offers no account deletion and skips the
   /// scheduled-deletion check after sign-in.
   final AccountRepository? account;
+
+  /// Optional: without it the expense form offers no invoice reading.
+  final InvoiceReadingServices? invoiceReading;
 
   HomeScope scope(Home home) => HomeScope(home: home, ports: this);
 }
@@ -108,4 +113,5 @@ class HomeScope {
   InspectionExportSaver? get exportSaver => ports.exportSaver;
   InspectionPdfRenderer? get inspectionPdf => ports.inspectionPdf;
   PushRegistration? get pushRegistration => ports.pushRegistration;
+  InvoiceReadingServices? get invoiceReading => ports.invoiceReading;
 }
