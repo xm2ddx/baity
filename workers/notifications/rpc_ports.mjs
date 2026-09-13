@@ -50,6 +50,10 @@ export function createReminderPorts({url,secretKey,send,fetchImpl=fetch,timeoutM
     begin:(id,lease,signal)=>rpc('begin_notification_send',{p_id:id,p_lease:lease},signal),
     finish:(id,lease,result,providerId,signal)=>rpc('finish_notification_send',{
       p_id:id,p_lease:lease,p_result:result,p_provider_id:providerId},signal),
+    // Encrypted device envelopes for an attempt in `sending` with a live lease.
+    resolveDevices:(id,lease,signal)=>rpc('resolve_notification_devices',{p_id:id,p_lease:lease},signal),
+    retireDevice:(id,lease,device,signal)=>rpc('retire_notification_device',{
+      p_id:id,p_lease:lease,p_device:device},signal),
     send:message=>{
       if(typeof send!=='function') throw new Error('provider_not_configured');
       return send(message);

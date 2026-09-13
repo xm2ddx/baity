@@ -1,4 +1,11 @@
-تحديث أحدث — 6h تسجيل الجوال لتنبيهات Firebase — 2026-09-13
+تحديث أحدث — 6i إرسال التذكيرات عبر FCM — 2026-09-13
+====================================================
+التفاصيل: docs/PHASE_6I_REVIEW.md. workers/notifications/fcm_sender.mjs (node:crypto + fetch، بلا مكتبات) وsend_once.mjs (npm run reminders:send).
+reminder_job يمرر id وlease إلى send؛ rpc_ports أضاف resolveDevices وretireDevice. ترحيل 0029: retire_notification_device لـservice_role فقط.
+الردود: 200=accepted، 404=يعطَّل الرمز، 400/403=failed، 429/503/401=retryable، 500/انقطاع=uncertain.
+الأسرار (المستخدم): FCM_SERVICE_ACCOUNT_FILE + مفاتيح الجهاز وSupabase — docs/DEPLOY_SUPABASE.md. لم تُرسل رسالة حقيقية.
+
+تحديث سابق — 6h تسجيل الجوال لتنبيهات Firebase — 2026-09-13
 ============================================================
 التفاصيل: docs/PHASE_6H_REVIEW.md وdocs/FIREBASE_SETUP.md. firebase_core 4.14.0 + firebase_messaging 16.6.0.
 Firebase يبدأ من FIREBASE_* في .env.mobile.json (lib/app/push_bootstrap.dart)، بدون Google Services Gradle plugin.

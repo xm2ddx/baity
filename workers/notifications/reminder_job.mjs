@@ -17,7 +17,8 @@ export async function runReminderJob(ports, {timeoutMs=20000, receiptTimeoutMs=5
     began=true;
     const message=await bounded(ports.begin(job.id,job.lease,abort.signal));
     if(!message) return 'cancelled_or_deferred';
-    const reply=await bounded(ports.send({recipient:message.recipient,
+    // id and lease let a real provider resolve this attempt's device tokens.
+    const reply=await bounded(ports.send({id:job.id,lease:job.lease,recipient:message.recipient,
       idempotencyKey:message.event_key,title:message.title,body:message.body,signal:abort.signal}));
     if(reply?.status==='accepted' && typeof reply.providerId==='string'
       && reply.providerId.trim() && reply.providerId.length<=200) {

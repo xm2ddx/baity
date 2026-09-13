@@ -83,3 +83,23 @@ Remove-Variable bytes
 ## بعد الانتهاء
 
 أخبر المطور بنتيجة كل خطوة، أو أرسل صورة لأي خطأ، ليشغّل التطبيق على الخادم الحقيقي ويتحقق من الدخول وإنشاء منزل.
+
+## إرسال التذكيرات عبر Firebase
+
+بعد رفع الترحيلات (حتى `202609130029`) وضبط `DEVICE_TOKEN_KEY_ID` و`DEVICE_TOKEN_ENCRYPTION_KEY` للبوابة كما أعلاه:
+
+1. في Firebase console ← ⚙️ Project settings ← **Service accounts** ← **Generate new private key**. يُنزَّل ملف JSON. **هذا سر**: لا تضعه داخل مجلد المستودع، ولا ترسله في المحادثة.
+2. على الجهاز الذي يشغّل العامل (PowerShell)، اضبط المتغيرات في الجلسة فقط:
+
+```powershell
+$env:SUPABASE_URL = 'https://nmrlhmpfnxxumyjebngc.supabase.co'
+$env:SUPABASE_SECRET_KEY = Read-Host 'Supabase secret key'
+$env:DEVICE_TOKEN_KEY_ID = 'v1'
+$env:DEVICE_TOKEN_ENCRYPTION_KEY = Read-Host 'Device token encryption key (same as the gateway)'
+$env:FCM_SERVICE_ACCOUNT_FILE = 'C:\secrets\bayti-fcm.json'
+Set-Location 'C:\dev\baity'
+npm run reminders:sync
+npm run reminders:send
+```
+
+`reminders:sync` يجهّز التذكيرات المستحقة، و`reminders:send` يرسل حتى 20 منها ثم يخرج ويطبع أعداد النتائج فقط. لا توجد جدولة تلقائية بعد.
