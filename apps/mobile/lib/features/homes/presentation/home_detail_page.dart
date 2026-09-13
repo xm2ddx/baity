@@ -10,6 +10,7 @@ import '../../../l10n/inspection_text.dart';
 import '../../documents/presentation/documents_page.dart';
 import '../../expenses/presentation/expenses_page.dart';
 import '../../health/presentation/health_page.dart';
+import '../../../app/device_copies.dart';
 import '../../../l10n/expense_text.dart';
 import '../../maintenance/presentation/maintenance_tasks_page.dart';
 import '../../../l10n/health_text.dart';
@@ -105,7 +106,9 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
       null,
       _controller.deleteHome,
     );
-    if (deleted && mounted) Navigator.of(context).pop();
+    if (!deleted) return;
+    await forgetHomeOnDevice(widget.scope.ports, widget.scope.home.id);
+    if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _transfer() async {

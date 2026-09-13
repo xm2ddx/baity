@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
+import '../../../app/widgets/page_padding.dart';
+import '../../../app/widgets/section_intro.dart';
 import '../../../l10n/app_text.dart';
 import '../../../l10n/expense_text.dart';
 import '../domain/expense.dart';
@@ -104,8 +106,16 @@ class _ExpensesPageState extends State<ExpensesPage> {
       builder: (context, _) {
         if (_controller.busy && !_controller.loaded) return const AppBusy();
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+          padding: pagePadding(context, bottom: 96),
           children: [
+            // The household ledger gets the intro; one appliance's list is
+            // opened from that appliance and already says whose it is.
+            if (widget.assetId == null)
+              const SectionIntro(
+                title: ExpenseText.title,
+                description: ExpenseText.overviewIntro,
+                icon: Icons.receipt_long_outlined,
+              ),
             if (widget.assetName != null) ...[
               Card(child: ListTile(title: Text(widget.assetName!))),
               const SizedBox(height: 16),

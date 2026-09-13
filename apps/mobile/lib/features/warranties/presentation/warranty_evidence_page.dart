@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
+import '../../../app/widgets/page_padding.dart';
 import '../../../l10n/app_text.dart';
 import '../../../l10n/warranty_text.dart';
 import '../../documents/domain/document.dart';
@@ -78,7 +79,7 @@ class _WarrantyEvidencePageState extends State<WarrantyEvidencePage> {
       builder: (context, _) {
         if (_controller.busy && !_controller.loaded) return const AppBusy();
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+          padding: pagePadding(context, bottom: 96),
           children: [
             Card(
               child: ListTile(

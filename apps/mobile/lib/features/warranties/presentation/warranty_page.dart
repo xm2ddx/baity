@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
+import '../../../app/widgets/page_padding.dart';
+import '../../../app/widgets/section_intro.dart';
 import '../../../l10n/app_text.dart';
 import '../../../l10n/warranty_text.dart';
 import '../domain/warranty.dart';
@@ -108,8 +110,13 @@ class _WarrantyPageState extends State<WarrantyPage> {
             )
           : null,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+        padding: pagePadding(context, bottom: 100),
         children: [
+          SectionIntro(
+            title: widget.assetName,
+            description: WarrantyText.overviewIntro,
+            icon: Icons.verified_outlined,
+          ),
           if (_controller.busy) const LinearProgressIndicator(),
           if (_controller.error != null)
             AppMessage(

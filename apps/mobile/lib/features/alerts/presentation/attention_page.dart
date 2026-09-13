@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
+import '../../../app/widgets/page_padding.dart';
+import '../../../app/widgets/section_intro.dart';
 import '../../../l10n/attention_text.dart';
 import '../../maintenance/presentation/maintenance_tasks_page.dart';
 import '../../warranties/presentation/warranty_page.dart';
@@ -92,8 +94,13 @@ class _AttentionPageState extends State<AttentionPage>
           onRefresh: _controller.load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: pagePadding(context),
             children: [
+              const SectionIntro(
+                title: AttentionText.title,
+                description: AttentionText.description,
+                icon: Icons.notifications_outlined,
+              ),
               const Text(AttentionText.scope),
               if (_controller.items.length >= 500)
                 const Text(AttentionText.limited),

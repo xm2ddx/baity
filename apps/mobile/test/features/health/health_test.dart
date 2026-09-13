@@ -154,6 +154,12 @@ void main() {
     testWidgets('a full mark on alerts carries its disclaimer', (tester) async {
       repository.report = fakeReport();
       await pumpHealth(tester);
+      // Component details sit below the intro and the score card.
+      await tester.scrollUntilVisible(
+        find.text(HealthText.reasonAlertingNotImplemented),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(
         find.text(HealthText.reasonAlertingNotImplemented),
         findsOneWidget,

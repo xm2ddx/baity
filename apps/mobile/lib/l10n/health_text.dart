@@ -5,6 +5,8 @@
 /// be one, because a score cannot certify safety (§8).
 abstract final class HealthText {
   static const title = 'صحة المنزل';
+  static const overviewIntro =
+      'رقم يشرح نفسه: كل جزء منه يوضح وزنه وما ينقصه من بيانات. ليس شهادة سلامة.';
   static const outOf = 'من 100';
 
   static const notComputed = 'لم تُحسب بعد';

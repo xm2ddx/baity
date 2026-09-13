@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
+import '../../../app/widgets/page_padding.dart';
+import '../../../app/widgets/section_intro.dart';
 import '../../../l10n/health_text.dart';
 import '../domain/health_score.dart';
 import 'health_controller.dart';
@@ -58,8 +60,13 @@ class _HealthPageState extends State<HealthPage> {
         if (_controller.busy && !_controller.loaded) return const AppBusy();
         final report = _controller.report;
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: pagePadding(context),
           children: [
+            const SectionIntro(
+              title: HealthText.title,
+              description: HealthText.overviewIntro,
+              icon: Icons.insights_outlined,
+            ),
             if (_controller.error != null) ...[
               AppMessage(text: _controller.error!, onRetry: _controller.load),
               const SizedBox(height: 16),

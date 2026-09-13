@@ -1,6 +1,8 @@
 /// Arabic copy for the household ledger.
 abstract final class ExpenseText {
   static const title = 'المصروفات';
+  static const overviewIntro =
+      'ما دفعته على منزلك وأجهزته، مع مجموع لكل عملة على حدة.';
   static const assetExpenses = 'مصروفات الجهاز';
   static const emptyTitle = 'لا توجد مصروفات مسجلة';
   static const emptyBody =

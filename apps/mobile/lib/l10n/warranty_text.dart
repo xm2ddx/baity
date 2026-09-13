@@ -1,5 +1,7 @@
 abstract final class WarrantyText {
   static const title = 'الضمانات';
+  static const overviewIntro =
+      'ما سجّلته عن ضمان هذا الجهاز والوثائق المرفقة به. السجل ليس تأكيدًا من الشركة المصنّعة.';
   static const add = 'إضافة ضمان';
   static const edit = 'تعديل الضمان';
   static const empty = 'لا توجد ضمانات مسجلة لهذا الجهاز.';

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
+import '../../../app/widgets/page_padding.dart';
+import '../../../app/widgets/section_intro.dart';
 import '../../../core/failure.dart';
 import '../domain/notification_preferences.dart';
 import '../domain/push_registration.dart';
@@ -219,8 +221,14 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
     body: _saved == null && _busy
         ? const AppBusy()
         : ListView(
-            padding: const EdgeInsets.all(16),
+            padding: pagePadding(context),
             children: [
+              const SectionIntro(
+                title: 'إعدادات التذكير',
+                description:
+                    'أوقات الهدوء وأيام التذكير وأجهزة التنبيه، لكل منازلك.',
+                icon: Icons.notifications_active_outlined,
+              ),
               const Text(
                 'هذه تفضيلات حسابك لجميع المنازل. يمكنك تسجيل هذا الجهاز للتنبيهات، لكن إرسال التذكيرات من الخادم لم يُشغَّل بعد؛ يمكنك حفظ الإعدادات ومعاينة المواعيد.',
               ),

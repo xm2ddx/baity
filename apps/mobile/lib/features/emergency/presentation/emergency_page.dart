@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
+import '../../../app/widgets/page_padding.dart';
 import '../../../l10n/app_text.dart';
 import '../../../l10n/emergency_text.dart';
 import '../domain/emergency.dart';
@@ -180,8 +181,10 @@ class _EmergencyPageState extends State<EmergencyPage> {
         if (_controller.busy && !_controller.loaded) return const AppBusy();
         final snapshot = _controller.snapshot;
         final info = snapshot?.information;
+        // No intro header here: in a power cut or a leak the danger notice and
+        // the locations must be the first things on screen.
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: pagePadding(context, bottom: 32),
           children: [
             const Card(
               child: Padding(

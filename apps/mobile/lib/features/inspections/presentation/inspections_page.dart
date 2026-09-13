@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/home_scope.dart';
 import '../../../app/widgets/app_states.dart';
+import '../../../app/widgets/page_padding.dart';
+import '../../../app/widgets/section_intro.dart';
 import '../../../l10n/app_text.dart';
 import '../../../l10n/inspection_text.dart';
 import '../domain/inspection.dart';
@@ -75,8 +77,13 @@ class _InspectionsPageState extends State<InspectionsPage> {
       body: _controller.busy && !_controller.loaded
           ? const AppBusy()
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              padding: pagePadding(context, bottom: 96),
               children: [
+                const SectionIntro(
+                  title: InspectionText.title,
+                  description: InspectionText.tileSubtitle,
+                  icon: Icons.fact_check_outlined,
+                ),
                 const Card(
                   child: Padding(
                     padding: EdgeInsets.all(16),

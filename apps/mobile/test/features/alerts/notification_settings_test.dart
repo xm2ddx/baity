@@ -51,6 +51,13 @@ void main() {
   }
 
   Future<void> tap(WidgetTester tester, String label) async {
+    // The screen's intro header pushes the buttons below the fold, where the
+    // list has not built them yet; scroll until built, then centre it.
+    await tester.scrollUntilVisible(
+      find.text(label),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await Scrollable.ensureVisible(
       tester.element(find.text(label)),
       alignment: 0.5,
