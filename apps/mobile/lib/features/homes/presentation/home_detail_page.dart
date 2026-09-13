@@ -4,6 +4,8 @@ import '../../alerts/presentation/attention_page.dart';
 import '../../../l10n/attention_text.dart';
 import '../../emergency/presentation/emergency_page.dart';
 import '../../../l10n/emergency_text.dart';
+import '../../inspections/presentation/inspections_page.dart';
+import '../../../l10n/inspection_text.dart';
 
 import '../../documents/presentation/documents_page.dart';
 import '../../expenses/presentation/expenses_page.dart';
@@ -272,6 +274,25 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
                     builder: (_) => ExpensesPage(scope: widget.scope),
                   ),
                 ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                key: const Key('home-inspections'),
+                leading: const Icon(Icons.fact_check_outlined),
+                title: const Text(InspectionText.title),
+                subtitle: const Text(InspectionText.tileSubtitle),
+                trailing: const Icon(Icons.chevron_left),
+                // A viewer is only ever given a selected report, and sharing
+                // one is not built yet.
+                onTap: widget.scope.home.role == HomeRole.viewer
+                    ? null
+                    : () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => InspectionsPage(scope: widget.scope),
+                        ),
+                      ),
               ),
             ),
             const SizedBox(height: 24),

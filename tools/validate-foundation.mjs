@@ -36,9 +36,8 @@ export const deliveredPhases = [0, 1, 2, 3];
 const deliveredSchemaPhases = new Set(['2', '3', '4', '5', '6']);
 // Reviewed vertical slices may ship without claiming their entire phase.
 // Explicit names AND phases keep this from permitting future tables wholesale.
-// Phases 4 through 6 now have every classified table, so no slice is outstanding.
-// A slice would be listed here as name plus phase, never as a whole phase.
-const deliveredSlices = new Map();
+// Phase 7a delivers reports and their checklist only; photos and exports stay future work.
+const deliveredSlices = new Map([['inspection_reports', '7'], ['inspection_items', '7']]);
 
 /**
  * Keeps the published schema and the design classification in step, in both

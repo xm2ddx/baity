@@ -118,6 +118,17 @@ OWNER مشتق من homes.owner_id، وبقية الأدوار في home_members
 
 لا صلاحية جدول لأي دور على `emergency_information` أو `emergency_contacts`. وثيقة التأمين يجب أن تكون من المنزل نفسه وقابلة للقراءة للمستدعي، والربط الذي لا يراه المستدعي لا يملك تغييره فلا يُسقطه حفظ العضو. [اختبارات الطوارئ](../tools/emergency.test.mjs) تثبت ذلك مع عبور المنازل وسحب العضوية.
 
+### المنفذ في 7a — تقارير المعاينة
+
+| الاستدعاء | من يُسمح له |
+| --- | --- |
+| `list_inspection_reports` / `get_inspection_report` | OWNER/ADMIN كل التقارير؛ MEMBER تقاريره فقط؛ VIEWER والغريب null |
+| `start_inspection` | OWNER/ADMIN/MEMBER مع مفتاح تكرار؛ المقارنة فقط مع تقرير مُغلق يقرؤه المستدعي من نفس المنزل |
+| `update_inspection_report` / `add_inspection_item` / `update_inspection_item` / `finalize_inspection` / `delete_inspection_draft` | مسودة يملكها المستدعي، أو أي مسودة لـOWNER/ADMIN |
+| `start_inspection_correction` | OWNER/ADMIN على تقرير مُغلق |
+
+تفسير «read المصرح» للعضو: تقاريره هو فقط. لا صلاحية جدول لأي دور على `inspection_reports` أو `inspection_items`، وtrigger يرفض تعديل التقرير المُغلق وعناصره حتى من مالك القاعدة، ويسمح فقط بمسح الروابط التي تُحذف مصادرها وبالحذف مع حذف المنزل. [اختبارات المعاينة](../tools/inspections.test.mjs) تثبت ذلك مع عبور المنازل وسحب العضوية.
+
 ## RLS patterns المطلوب إثباتها
 
 ### المنفذ في 4a — الضمانات اليدوية

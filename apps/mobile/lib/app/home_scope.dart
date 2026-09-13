@@ -3,6 +3,7 @@ import '../features/alerts/domain/attention.dart';
 import '../features/alerts/domain/notification_preferences.dart';
 import '../features/documents/domain/document_repository.dart';
 import '../features/emergency/domain/emergency.dart';
+import '../features/inspections/domain/inspection.dart';
 import '../features/expenses/domain/expense_repository.dart';
 import '../features/health/domain/health_repository.dart';
 import '../features/homes/domain/home.dart';
@@ -29,6 +30,7 @@ class HomePorts {
     required this.attention,
     required this.notificationPreferences,
     required this.emergency,
+    required this.inspections,
   });
 
   final HomeRepository homes;
@@ -42,6 +44,7 @@ class HomePorts {
   final AttentionRepository attention;
   final NotificationPreferencesRepository notificationPreferences;
   final EmergencyRepository emergency;
+  final InspectionRepository inspections;
 
   HomeScope scope(Home home) => HomeScope(home: home, ports: this);
 }
@@ -67,4 +70,5 @@ class HomeScope {
   NotificationPreferencesRepository get notificationPreferences =>
       ports.notificationPreferences;
   EmergencyRepository get emergency => ports.emergency;
+  InspectionRepository get inspections => ports.inspections;
 }

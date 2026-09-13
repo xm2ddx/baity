@@ -10,6 +10,7 @@ import '../features/maintenance/data/supabase_maintenance_repository.dart';
 import 'home_scope.dart';
 import '../features/documents/data/supabase_document_repository.dart';
 import '../features/emergency/data/supabase_emergency_repository.dart';
+import '../features/inspections/data/supabase_inspection_repository.dart';
 import '../features/warranties/data/supabase_warranty_repository.dart';
 import '../features/auth/data/supabase_auth_repository.dart';
 import '../features/auth/domain/auth_repository.dart';
@@ -45,6 +46,7 @@ class AppDependencies {
       expenses: SupabaseExpenseRepository(client),
       attention: SupabaseAttentionRepository(client),
       emergency: SupabaseEmergencyRepository(client),
+      inspections: SupabaseInspectionRepository(client),
       notificationPreferences: SupabaseNotificationPreferencesRepository(
         client,
       ),
