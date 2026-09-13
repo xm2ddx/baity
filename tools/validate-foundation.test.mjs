@@ -88,3 +88,12 @@ test('a delivered table cannot be reassigned to an undelivered phase', () => {
   assert.ok(validateSchemaDelivery(new Set(['warranties']),[{name:'warranties',phase:'6'}])
     .some(e => /future table: warranties/.test(e)));
 });
+
+test('device registration does not claim emergency data is delivered',()=>{
+  const tables=[{name:'notification_preferences',phase:'6'},{name:'notifications',phase:'6'},
+    {name:'alerts',phase:'6'},{name:'device_tokens',phase:'6'},{name:'emergency_information',phase:'6'}];
+  const created=new Set(['notification_preferences','notifications','alerts','device_tokens']);
+  assert.deepEqual(validateSchemaDelivery(created,tables),[]);
+  created.add('emergency_information');
+  assert.ok(validateSchemaDelivery(created,tables).some(e=>/future table: emergency_information/.test(e)));
+});

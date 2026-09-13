@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test tools/*.test.mjs",
-    "test:db": "node --test tools/database.test.mjs tools/rooms-assets.test.mjs tools/warranties.test.mjs tools/documents.test.mjs tools/documents-integration.test.mjs tools/asset-documents.test.mjs tools/maintenance.test.mjs tools/health-score.test.mjs tools/expenses.test.mjs"
+    "reminders:sync": "node workers/notifications/sync_once.mjs",
+    "test:db": "node --test tools/database.test.mjs tools/rooms-assets.test.mjs tools/warranties.test.mjs tools/documents.test.mjs tools/documents-integration.test.mjs tools/asset-documents.test.mjs tools/maintenance.test.mjs tools/health-score.test.mjs tools/expenses.test.mjs tools/attention.test.mjs tools/notification-preferences.test.mjs tools/notification-queue.test.mjs tools/reminder-runtime.test.mjs tools/notification-devices.test.mjs tools/function-privileges.test.mjs"
   },
   "devDependencies": { "@electric-sql/pglite": "0.5.8" }
 }

@@ -7,6 +7,8 @@ import 'expense_fake.dart';
 import 'health_fake.dart';
 import 'maintenance_fake.dart';
 import 'warranty_fake.dart';
+import 'attention_fake.dart';
+import 'notification_preferences_fake.dart';
 
 /// Builds the scope a home screen needs from in-memory ports. A test passes only
 /// the fakes it cares about; the rest are empty rather than null, so a screen
@@ -21,6 +23,8 @@ HomeScope testScope({
   FakeMaintenanceRepository? maintenance,
   FakeHealthRepository? health,
   FakeExpenseRepository? expenses,
+  FakeAttentionRepository? attention,
+  FakeNotificationPreferencesRepository? notificationPreferences,
 }) {
   // One adapter serves the document port and the evidence port, exactly as the
   // Supabase adapter does in the app.
@@ -34,6 +38,9 @@ HomeScope testScope({
     maintenance: maintenance ?? FakeMaintenanceRepository(),
     health: health ?? FakeHealthRepository(),
     expenses: expenses ?? FakeExpenseRepository(),
+    attention: attention ?? FakeAttentionRepository(),
+    notificationPreferences:
+        notificationPreferences ?? FakeNotificationPreferencesRepository(),
   ).scope(
     home ?? Home(id: 'home-1', name: 'فيلا الرياض', role: role, revision: 1),
   );

@@ -1,4 +1,6 @@
 import '../features/assets/domain/asset_repository.dart';
+import '../features/alerts/domain/attention.dart';
+import '../features/alerts/domain/notification_preferences.dart';
 import '../features/documents/domain/document_repository.dart';
 import '../features/expenses/domain/expense_repository.dart';
 import '../features/health/domain/health_repository.dart';
@@ -23,6 +25,8 @@ class HomePorts {
     required this.maintenance,
     required this.health,
     required this.expenses,
+    required this.attention,
+    required this.notificationPreferences,
   });
 
   final HomeRepository homes;
@@ -33,6 +37,8 @@ class HomePorts {
   final MaintenanceRepository maintenance;
   final HealthRepository health;
   final ExpenseRepository expenses;
+  final AttentionRepository attention;
+  final NotificationPreferencesRepository notificationPreferences;
 
   HomeScope scope(Home home) => HomeScope(home: home, ports: this);
 }
@@ -54,4 +60,7 @@ class HomeScope {
   MaintenanceRepository get maintenance => ports.maintenance;
   HealthRepository get health => ports.health;
   ExpenseRepository get expenses => ports.expenses;
+  AttentionRepository get attention => ports.attention;
+  NotificationPreferencesRepository get notificationPreferences =>
+      ports.notificationPreferences;
 }

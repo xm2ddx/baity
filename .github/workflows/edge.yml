@@ -20,6 +20,6 @@ jobs:
       - name: Type check Edge entrypoints with locked dependencies
         # Type checking is not a behaviour test: the function stays NOT_RUN until
         # a project exists to deploy it against (see docs/PHASE_2_REVIEW.md).
-        run: deno check --frozen --node-modules-dir=none supabase/functions/home-reauth/index.ts supabase/functions/documents-gateway/index.ts
+        run: deno check --frozen --node-modules-dir=none supabase/functions/home-reauth/index.ts supabase/functions/documents-gateway/index.ts supabase/functions/notification-device/index.ts
       - name: Lint
         run: deno lint supabase/functions

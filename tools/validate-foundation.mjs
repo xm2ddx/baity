@@ -36,9 +36,8 @@ export const deliveredPhases = [0, 1, 2, 3];
 const deliveredSchemaPhases = new Set(['2', '3', '4', '5']);
 // Reviewed vertical slices may ship without claiming their entire phase.
 // Explicit names AND phases keep this from permitting future tables wholesale.
-// Phases 4 and 5 now have every classified table, so no slice is outstanding.
-// A slice would be listed here as name plus phase, never as a whole phase.
-const deliveredSlices = new Map();
+// Reminder queue and encrypted device registration are delivered; emergency remains future work.
+const deliveredSlices = new Map([['notification_preferences', '6'], ['alerts', '6'], ['notifications', '6'], ['device_tokens', '6']]);
 
 /**
  * Keeps the published schema and the design classification in step, in both

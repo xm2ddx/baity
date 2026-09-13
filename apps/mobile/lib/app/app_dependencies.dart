@@ -1,5 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../features/alerts/data/supabase_attention_repository.dart';
+import '../features/alerts/data/supabase_notification_preferences_repository.dart';
+
 import '../features/assets/data/supabase_asset_repository.dart';
 import '../features/expenses/data/supabase_expense_repository.dart';
 import '../features/health/data/supabase_health_repository.dart';
@@ -39,6 +42,10 @@ class AppDependencies {
       maintenance: SupabaseMaintenanceRepository(client),
       health: SupabaseHealthRepository(client),
       expenses: SupabaseExpenseRepository(client),
+      attention: SupabaseAttentionRepository(client),
+      notificationPreferences: SupabaseNotificationPreferencesRepository(
+        client,
+      ),
     );
   }
 }

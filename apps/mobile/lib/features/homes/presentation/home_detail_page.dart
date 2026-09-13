@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../alerts/presentation/attention_page.dart';
+import '../../../l10n/attention_text.dart';
+
 import '../../documents/presentation/documents_page.dart';
 import '../../expenses/presentation/expenses_page.dart';
 import '../../health/presentation/health_page.dart';
@@ -163,6 +166,23 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
               ),
             ),
             const SizedBox(height: 16),
+            Card(
+              child: ListTile(
+                key: const Key('home-attention'),
+                leading: const Icon(Icons.notifications_outlined),
+                title: const Text(AttentionText.title),
+                subtitle: const Text(AttentionText.description),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: widget.scope.home.role == HomeRole.viewer
+                    ? null
+                    : () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => AttentionPage(scope: widget.scope),
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(height: 12),
             Card(
               child: ListTile(
                 key: const Key('home-health'),

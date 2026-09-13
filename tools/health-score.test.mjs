@@ -178,6 +178,26 @@ test('phase 5b home health score HHS-1', async t => {
     assert.equal(await value(1, 'get_home_health', [h2]), null);
   });
 
+  await t.test('calendar rollover invalidates an unchanged snapshot and refresh repairs it', async () => {
+    const fresh = await value(1, 'create_home', ['منزل اليوم', 'owner', key()]);
+    await db.query("update public.homes set timezone='Pacific/Kiritimati' where id=$1", [fresh]);
+    const snapshot = await value(1, 'compute_home_health', [fresh]);
+    assert.equal((await value(1, 'get_home_health', [fresh])).stale, false);
+    // Simulate the persisted previous-day snapshot, without changing home data.
+    await db.query('update public.health_score_snapshots set as_of=as_of-1 where id=$1', [snapshot]);
+    assert.equal((await value(1, 'get_home_health', [fresh])).stale, true);
+    const next = await value(1, 'compute_home_health', [fresh]);
+    assert.notEqual(next, snapshot);
+    assert.equal((await value(1, 'get_home_health', [fresh])).stale, false);
+  });
+
+  await t.test('a component cannot be assigned to another home even by a server writer', async () => {
+    const snapshot = await value(1, 'compute_home_health', [h1]);
+    await assert.rejects(db.query(
+      'update public.health_score_components set home_id=$1 where snapshot_id=$2',
+      [h2, snapshot]), error => error.code === '23503');
+  });
+
   await t.test('the stored version is the published contract version', async () => {
     const rows = (await db.query(
       'select distinct health_score_version from public.health_score_snapshots')).rows;
