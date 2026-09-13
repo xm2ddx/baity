@@ -2,7 +2,7 @@
 
 آخر تحديث: 2026-09-13. هذا الملف نقطة البداية لأي جلسة أو مطوّر جديد. التفاصيل الكاملة لكل شريحة في `docs/PHASE_*_REVIEW.md`.
 
-**أحدث حالة:** اكتمل تحديث التصميم للشاشات الرئيسية (المنازل، تفاصيل المنزل، المخزون، تفاصيل الجهاز، الصيانة، الوثائق) وصفحة «عن التطبيق والتراخيص» (11b). مشكلة «الحزم الناقصة» التي منعت الفحص العام حُلّت دون تنزيل: `flutter pub get --offline --enforce-lockfile` نجح من الذاكرة المحلية بنفس الإصدارات. بعدها أُعيد التحقق الكامل: **419/419 Flutter، 281/281 Node، التحليل والتنسيق نظيفان**. أُصلح اختبار واحد تأثر بالتصميم (رابط المصروفات صار أسفل مقدمة المنزل) ومعلومة تحليل واحدة. التفاصيل: `docs/DESIGN_HOMES_REVIEW.md` و`docs/PHASE_11B_REVIEW.md`.
+**أحدث حالة:** 11c — سجلات التطبيق صارت allowlist حرفيًا: `AppLog.failure` لم يعد يكتب نص الخطأ، وتفاصيل أخطاء Flutter تُطبع في debug فقط (release كان يطبع نص الاستثناء الخام). **420/420 Flutter، التحليل نظيف.** قبلها: اكتمل تصميم الشاشات الرئيسية وصفحة التراخيص (11b) وحُلّت مشكلة «الحزم الناقصة» بـ`flutter pub get --offline --enforce-lockfile` دون تنزيل. التفاصيل: `docs/PHASE_11C_REVIEW.md`، `docs/DESIGN_HOMES_REVIEW.md`، `docs/PHASE_11B_REVIEW.md`.
 
 ---
 
@@ -58,18 +58,19 @@ cd /c/dev/baity && node tools/validate-foundation.mjs
 7. التقارير بصيغة §63، وبلغة بسيطة للمستخدم (عربي).
 8. **لا تقل** «التطبيق خالٍ من الأخطاء». قل فقط: «لا توجد مشاكل معروفة ضمن نطاق الاختبارات المنفذة» حين يكون صحيحًا، واذكر NOT_RUN صراحة.
 9. قرار صاحب المشروع: **لقطات الشاشة مسموحة** (لا `FLAG_SECURE`).
+10. **السجلات:** استخدم `AppLog` بحقول الـallowlist فقط؛ لا تمرر نص خطأ أو مدخلات مستخدم أو معرّفات. لا `print`/`debugPrint` في `lib`.
 
 ## 4. الحالة الحالية
 
 ### Git
-- **آخر رفع إلى GitHub: `de09c09`.** الـcommits المحلية غير المرفوعة: `8fc11f4` (6h)، `d30f2ab` (6i)، وcommit التصميم و11b. بانتظار موافقة الرفع.
+- **آخر رفع إلى GitHub: `de09c09`.** الـcommits المحلية غير المرفوعة: `8fc11f4` (6h)، `d30f2ab` (6i)، `578d0a4` (التصميم و11b)، وcommit 11c. بانتظار موافقة الرفع.
 
 ### آخر تحقق كامل (2026-09-13)
 | الفحص | النتيجة |
 | --- | --- |
-| `flutter test` | 419/419 |
+| `flutter test` | 420/420 |
 | `flutter analyze` / `dart format` | نظيفان |
-| `npm test` | 281/281 |
+| `npm test` | 281/281 (لم يتغير الخادم منذ 6i) |
 | `validate-foundation` | PASS + 25/25 |
 | `aapt2 link` للـmanifest على android-36 | ناجح (6h) |
 
@@ -88,7 +89,7 @@ cd /c/dev/baity && node tools/validate-foundation.mjs
 | 7a–7b المعاينات وصورها | منجزة محليًا | 7a، 7b |
 | 7c1 تصدير JSON / 7c2 تقرير PDF عربي (Amiri) | منجزة | 7c1، 7c2 |
 | 8–10 OCR، التشخيص، الاستدعاءات | **لم تبدأ** — تحتاج اختيار مزودين وقرارات منتج | `docs/DISCOVERY.md` |
-| 11 تقوية الإنتاج | 11a منع النسخ الاحتياطي؛ 11b صفحة التراخيص | `PHASE_11A_REVIEW.md`، `PHASE_11B_REVIEW.md` |
+| 11 تقوية الإنتاج | 11a منع النسخ الاحتياطي؛ 11b صفحة التراخيص؛ 11c سجلات بلا بيانات شخصية | `PHASE_11A_REVIEW.md`، `PHASE_11B_REVIEW.md`، `PHASE_11C_REVIEW.md` |
 | تصميم الشاشات الرئيسية | منجز ومختبر (widget tests)، **لم يُراجع على جهاز** | `DESIGN_HOMES_REVIEW.md` |
 
 ## 5. ما ينتظر صاحب المشروع (مانع)
@@ -102,24 +103,25 @@ cd /c/dev/baity && node tools/validate-foundation.mjs
 
 بعد وصول ما سبق:
 1. تشغيل `node tools/firebase-env.mjs`، ثم بناء Android (`flutter build apk --debug`) **بدون محاكي** والتحقق من توافق إضافات Firebase مع AGP 9.1.
-2. تجربة على جوال حقيقي: تسجيل الدخول، التصميم الجديد، تفعيل التنبيهات، `reminders:sync` ثم `reminders:send`.
+2. تجربة على جوال حقيقي: تسجيل الدخول، التصميم الجديد، تفعيل التنبيهات، `reminders:sync` ثم `reminders:send`، وقراءة `adb logcat` للتأكد من خلوه من البيانات الشخصية.
 3. استضافة عامل فحص الملفات، ثم تفعيل علم رفع الوثائق (مطفأ عمدًا).
 4. جدولة دورية للمزامنة والإرسال على المضيف (لا يوجد cron).
 
 ممكن بدون حسابات:
 - استكمال التصميم لبقية الشاشات (الضمانات، الصحة، المصروفات، الطوارئ، المعاينات، إعدادات التذكير) بنفس `SectionIntro` وعرض أقصى 1008.
-- المرحلة 11: مراجعة مسارات تسجيل الأخطاء (`AppLog`)، حذف النسخ المحلية، أداء الشاشات.
+- المرحلة 11: حذف النسخ المحلية عند حذف الحساب/المنزل، مراجعة رسائل الخطأ المعروضة للمستخدم، أداء الشاشات.
 - عرض الإشعار والتطبيق مفتوح (يحتاج حزمة إضافية بعد التحقق وإذن التنزيل).
 - iOS: ساعة موثوقة لنسخة الطوارئ، APNs، حفظ التصدير.
 
 ## 7. حدود معروفة مفتوحة
 
-- **NOT_RUN عام:** بناء Android كامل حتى النهاية، جوال حقيقي، مراجعة بصرية للتصميم على جهاز، iOS، أي خدمة مستضافة.
+- **NOT_RUN عام:** بناء Android كامل حتى النهاية، جوال حقيقي، مراجعة بصرية للتصميم على جهاز، قراءة logcat لنسخة release، iOS، أي خدمة مستضافة.
 - PDF: حرف همزة يليه تشكيل تُرسم همزته منفصلة؛ ملاحظة تخلط اللغتين قد يختلف ترتيبها؛ الأوقات UTC؛ لا صور داخل PDF.
 - التنبيهات: Android فقط؛ لا عرض والتطبيق مفتوح؛ الإرسال متتابع داخل 20 ثانية.
 - `purge_expired_exports()` يحتاج تشغيلًا دوريًا على المضيف.
 - `cross-platform-transfer` (Android 16 QPR2) غير مضبوط؛ يُراجع مع iOS.
 - CMake غير مثبت (قد يلزم لبناء pdfrx الأصلي).
+- سجلات حزم الطرف الثالث في release لم تُراجع كلها.
 
 ## 8. دروس مثبتة بالتجربة (تجنّب تكرارها)
 
@@ -129,6 +131,8 @@ cd /c/dev/baity && node tools/validate-foundation.mjs
 - pdfium يستخرج اللاتيني المتصل بشرطة داخل سطر عربي بترتيب مختلف؛ علامات الاختبار كلمة واحدة (`NOTEITEM`).
 - **Google Services Gradle plugin** يُفشل البناء عند غياب `google-services.json`؛ لذلك Firebase يبدأ بـ`FirebaseOptions` من `.env.mobile.json`.
 - `allowBackup="false"` وحده لا يمنع النقل من جوال لجوال على Android 12+؛ يلزم `dataExtractionRules` و`fullBackupContent`.
+- **`FlutterError.presentError` في release يطبع نص الاستثناء الخام** في سجل الجهاز؛ استدعِه في debug فقط.
+- **redactor بأنماط regex لا يكفي** للسجلات: لا يلتقط رموز FCM ومفاتيح `sb_…` والهواتف بمسافات والنص العربي. استخدم allowlist.
 - ماسح `validate-foundation` يرفض أي نص بصيغة رأس PEM حتى في الاختبارات.
 - **«حزم ناقصة» ليست بالضرورة ناقصة:** جرّب `flutter pub get --offline --enforce-lockfile` قبل افتراض الحاجة لتنزيل.
 - `scrollUntilVisible(…, 200)` ينزل فقط؛ عنصر فوق الشاشة لا يُبنى ولا يُوجد. `find.byType(X).last` قد يلتقط عنصرًا غير المقصود قبل بناء الهدف — استخدم مفاتيح.
@@ -142,6 +146,7 @@ cd /c/dev/baity && node tools/validate-foundation.mjs
 
 | الغرض | الملف |
 | --- | --- |
+| السجلات | `lib/core/logging/app_log.dart`، `test/core/app_log_test.dart`، `docs/OBSERVABILITY.md` |
 | تصميم الشاشات | `lib/app/widgets/section_intro.dart`، `homes/presentation/homes_overview.dart`، `home_dashboard_layout.dart`، `assets/presentation/inventory_overview.dart`، `asset_summary_card.dart`، `maintenance/presentation/maintenance_task_card.dart` |
 | عن التطبيق والتراخيص | `lib/app/about_app_page.dart` |
 | تسجيل الجوال للتنبيهات | `apps/mobile/lib/features/alerts/domain/push_registration.dart`، `data/firebase_push_token_source.dart`، `data/secure_push_device_store.dart`، `lib/app/push_bootstrap.dart` |

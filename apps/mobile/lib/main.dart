@@ -18,7 +18,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterError.onError = (details) {
     AppLog.failure('flutter_error', details.exception);
-    FlutterError.presentError(details);
+    // Outside debug builds Flutter prints the raw exception text to the device
+    // log, and that text can carry what the user typed. Full detail stays in
+    // debug; release keeps only the allowlisted line above.
+    if (kDebugMode) FlutterError.presentError(details);
   };
   PlatformDispatcher.instance.onError = (error, _) {
     AppLog.failure('uncaught_error', error);

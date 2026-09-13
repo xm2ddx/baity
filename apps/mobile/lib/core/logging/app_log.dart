@@ -1,32 +1,84 @@
 import 'dart:developer' as developer;
 
-/// Structured, redacted logging. Emails, invitation tokens, verification codes,
-/// JWTs and document text must never reach a log sink: the brief treats them as
-/// sensitive (§46), and a crash reporter keeps whatever we hand it.
-abstract final class AppLog {
-  static final _jwt = RegExp(r'\beyJ[\w-]+\.[\w-]+\.[\w-]+\b');
-  static final _email = RegExp(r'[^\s@]+@[^\s@]+');
-  static final _longToken = RegExp('[0-9a-fA-F]{32,}');
-  static final _digits = RegExp(r'\d{4,}');
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
-  /// Replaces values that identify a person or grant access with fixed markers.
-  /// Order matters: JWTs before generic tokens, tokens before digit runs.
-  static String redact(String input) => input
-      .replaceAll(_jwt, '[token]')
-      .replaceAll(_email, '[email]')
-      .replaceAll(_longToken, '[token]')
-      .replaceAll(_digits, '[number]');
+import '../failure.dart';
+
+/// Structured logging on an allowlist (docs/OBSERVABILITY.md).
+///
+/// A log line carries fixed codes and small numbers only. Error text, provider
+/// payloads, emails, tokens, ids and anything a user typed never reach a sink:
+/// a regex redactor cannot recognise an FCM token, a phone number written with
+/// spaces or a home name, so nothing free-form is written at all.
+abstract final class AppLog {
+  /// The only field names a line may carry. Anything else is dropped.
+  static const allowedFields = {
+    'component',
+    'outcome',
+    'error_code',
+    'error_type',
+    'correlation_id',
+    'duration_ms',
+    'retry_count',
+    'app_version',
+    'rule_version',
+  };
+
+  static const redacted = '[redacted]';
+
+  static final _eventCode = RegExp(r'^[a-z][a-z0-9_]{0,63}$');
+  static final _codeValue = RegExp(r'^[A-Za-z][A-Za-z0-9_.]{0,47}$');
+  static final _digitRun = RegExp(r'\d{4,}');
+  static final _typeName = RegExp(r'^_?[A-Za-z][A-Za-z0-9_]{0,63}$');
+  static final _uuid = RegExp(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+  );
+
+  /// Where lines go. Replaced in tests to read what would have been logged.
+  @visibleForTesting
+  static void Function(String line) sink = _developerLog;
+
+  static void _developerLog(String line) => developer.log(line, name: 'bayti');
 
   static void event(String code, {Map<String, Object?> fields = const {}}) {
-    final rendered = fields.entries
-        .map((entry) => '${entry.key}=${redact('${entry.value}')}')
-        .join(' ');
-    developer.log(rendered.isEmpty ? code : '$code $rendered', name: 'bayti');
+    final parts = [_eventCode.hasMatch(code) ? code : 'invalid_event_code'];
+    var dropped = 0;
+    for (final entry in fields.entries) {
+      if (!allowedFields.contains(entry.key)) {
+        dropped++;
+        continue;
+      }
+      parts.add('${entry.key}=${_value(entry.key, entry.value)}');
+    }
+    if (dropped > 0) parts.add('fields_dropped=$dropped');
+    sink(parts.join(' '));
   }
 
-  /// Logs the error type and a redacted rendering; never the raw provider payload.
+  /// The error's type and, when it has one, its machine code. Never its text.
   static void failure(String code, Object error) => event(
     code,
-    fields: {'type': error.runtimeType.toString(), 'detail': '$error'},
+    fields: {
+      'error_type': error.runtimeType.toString(),
+      if (error is AppFailure) 'error_code': error.code.name,
+      if (error is PlatformException) 'error_code': error.code,
+    },
   );
+
+  static String _value(String key, Object? value) => switch (key) {
+    'duration_ms' ||
+    'retry_count' => value is int && value >= 0 ? '$value' : redacted,
+    // A class name such as `_Exception` or `PlatformException`, never content.
+    'error_type' =>
+      value is String && _typeName.hasMatch(value) ? value : redacted,
+    // Random per request by contract, so it identifies nobody.
+    'correlation_id' =>
+      value is String && _uuid.hasMatch(value) ? value : redacted,
+    _ =>
+      value is String &&
+              _codeValue.hasMatch(value) &&
+              !_digitRun.hasMatch(value)
+          ? value
+          : redacted,
+  };
 }

@@ -2,6 +2,8 @@
 
 لا collector مُفعّل الآن. structured events allowlist: event_code، component، outcome/error_code، correlation_id، duration_ms، retry_count، app_version، rule_version. no raw request/response، لا address/serial/invoice text/phone/email/tokens/signed URLs/document contents، ولا model prompts في crash breadcrumbs. request IDs عشوائية لا تحمل هوية.
 
+**المنفَّذ في التطبيق (11c):** `AppLog` يطبق الـallowlist حرفيًا بدل الاعتماد على redactor. الحقول المسموحة: component، outcome، error_code، error_type (اسم نوع الخطأ فقط)، correlation_id (UUID فقط)، duration_ms وretry_count (أعداد صحيحة ≥0)، app_version، rule_version. قيم النص رموز قصيرة فقط (حرف أول، أرقام وشرطة سفلية ونقطة، ≤48، بلا 4 أرقام متتالية)؛ غير ذلك `[redacted]`. الحقول غير المسموحة تُسقط ويُسجَّل عددها `fields_dropped`. `failure()` يسجل نوع الخطأ ورمزه (AppFailure/PlatformException) **ولا يسجل نص الخطأ أبدًا**. تفاصيل أخطاء Flutter الكاملة (`FlutterError.presentError`) تُطبع في نسخ debug فقط، لأن Flutter في release يطبع نص الاستثناء الخام في سجل الجهاز. الاختبارات تمرر canaries (بريد، JWT، رمز FCM، مفتاح Supabase، هاتف بمسافات، اسم منزل عربي، UUID، رمز تحقق) وتتحقق أنها لا تظهر.
+
 Redactor يُختبر بـcanary secrets/PII، لكنه دفاع إضافي؛ الأساس عدم جمع fields. SDK default logging يُخفض ويُراجع؛ access log query strings معطل للبوابات. logs retention 30d مقترح؛ audit 90d منفصل وصلاحية قراءة محدودة.
 
 | Metric | threshold مبدئي / evidence | Response |
