@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/home_scope.dart';
 import '../../../app/about_app_page.dart';
+import '../../account/presentation/account_deletion_page.dart';
+import '../../../l10n/account_text.dart';
 import 'homes_overview.dart';
 import '../../../l10n/app_text.dart';
 import '../domain/home.dart';
@@ -90,20 +92,34 @@ class _HomesPageState extends State<HomesPage> {
             _HomesMenuAction.about => Navigator.of(context).push<void>(
               MaterialPageRoute(builder: (_) => const AboutAppPage()),
             ),
+            _HomesMenuAction.deleteAccount => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => AccountDeletionPage(
+                  repository: widget.ports.account!,
+                  onScheduled: widget.onSignOut,
+                ),
+              ),
+            ),
           },
-          itemBuilder: (context) => const [
-            PopupMenuItem(
+          itemBuilder: (context) => [
+            const PopupMenuItem(
               value: _HomesMenuAction.join,
               child: Text(AppText.joinHome),
             ),
-            PopupMenuItem(
+            const PopupMenuItem(
               value: _HomesMenuAction.signOut,
               child: Text(AppText.signOut),
             ),
-            PopupMenuItem(
+            const PopupMenuItem(
               value: _HomesMenuAction.about,
               child: Text(AppText.aboutApp),
             ),
+            if (widget.ports.account != null)
+              const PopupMenuItem(
+                key: Key('homes-delete-account'),
+                value: _HomesMenuAction.deleteAccount,
+                child: Text(AccountText.deleteAccount),
+              ),
           ],
         ),
       ],
@@ -129,7 +145,7 @@ class _HomesPageState extends State<HomesPage> {
   );
 }
 
-enum _HomesMenuAction { join, signOut, about }
+enum _HomesMenuAction { join, signOut, about, deleteAccount }
 
 class _HomeDraft {
   const _HomeDraft(this.name, this.tenure);

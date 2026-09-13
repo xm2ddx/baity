@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import '../features/account/presentation/account_deletion_page.dart';
 import '../features/alerts/domain/push_registration.dart';
 import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/sign_in_page.dart';
@@ -62,16 +63,21 @@ class SessionGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: auth,
-    builder: (context, _) => auth.userId == null
-        ? SignInPage(controller: auth)
-        : _ResumePush(
-            key: ValueKey(auth.userId),
-            push: ports.pushRegistration,
-            child: HomesPage(
-              ports: ports,
-              onSignOut: () => signOutClearingDeviceCopies(ports, auth.signOut),
-            ),
-          ),
+    builder: (context, _) {
+      if (auth.userId == null) return SignInPage(controller: auth);
+      Future<void> signOut() =>
+          signOutClearingDeviceCopies(ports, auth.signOut);
+      return _ResumePush(
+        key: ValueKey(auth.userId),
+        push: ports.pushRegistration,
+        // An account scheduled for deletion sees only its pending screen.
+        child: AccountGate(
+          account: ports.account,
+          onSignOut: signOut,
+          child: HomesPage(ports: ports, onSignOut: signOut),
+        ),
+      );
+    },
   );
 }
 

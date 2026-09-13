@@ -89,3 +89,11 @@ Checked: **2026-09-12 (Asia/Riyadh)**. المصادر أدناه رسمية أو
 | flutter_local_notifications | [pub.dev API](https://pub.dev/api/packages/flutter_local_notifications): 22.3.1 (نُشر 2026-09-13)، الناشر dexterx.dev، وسوم الترخيص bsd-3-clause، SDK `^3.10.0` وFlutter `>=3.38.1`؛ README الحزمة المثبتة: desugaring مطلوب منذ 10+، AGP ≥8.11.1، compileSdk ≥35، التوافق مع firebase_messaging ≥6.0.13 | **22.3.1 مثبت** بإذن صريح من صاحب المشروع؛ تبعيات: timezone 0.11.1، platform_interface 12.2.0، linux 8.0.1، windows 3.1.1، web 1.0.0، dbus 0.7.15 |
 | desugar_jdk_libs | [Google Maven metadata](https://dl.google.com/android/maven2/com/android/tools/desugar_jdk_libs/maven-metadata.xml): الإصدارات حتى 2.1.5 | **2.1.5** في `app/build.gradle.kts` (README يذكر 2.1.4) |
 | ML Kit Text Recognition v2 | [developers.google.com/ml-kit/vision/text-recognition/v2](https://developers.google.com/ml-kit/vision/text-recognition/v2): «recognizes text in Chinese, Devanagari, Japanese, Korean, and Latin scripts» — **لا عربي**؛ google_mlkit_text_recognition 0.17.1 على pub.dev | لم يُثبت. قراءة فاتورة عربية على الجوال غير ممكنة بهذه الأداة؛ القرار معاد لصاحب المشروع |
+
+## 11e — حذف الحساب (2026-09-13)
+
+| المصدر | ما تحقق | القرار |
+| --- | --- | --- |
+| [supabase/auth openapi.yaml](https://github.com/supabase/auth/blob/master/openapi.yaml) (فرع master، 2026-09-13) | المسار `/admin/users/{userId}` بعملية `delete` «Delete a user»، بأمان `APIKeyAuth` و`AdminAuth`، ويرد 404 إن لم يوجد المستخدم | عامل `workers/accounts/account_purge.mjs` يرسل `DELETE /auth/v1/admin/users/{id}`؛ 404 يُحسب محذوفًا |
+| [Supabase API keys](https://supabase.com/docs/guides/api/api-keys) | «Send publishable and secret keys on the apikey header, not on Authorization: Bearer»؛ مفاتيح `service_role` القديمة JWT | المفتاح السري في `apikey` فقط؛ القديم في الترويستين، كما في عامل التذكيرات |
+| قرار صاحب المشروع (2026-09-13) | حذف كامل بعد مهلة 30 يومًا؛ المنازل المملوكة وحده تُحذف؛ المشتركة تتطلب نقل الملكية | ترحيل `202609130030_account_deletion.sql` |

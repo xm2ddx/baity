@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../features/account/data/supabase_account_repository.dart';
 import '../features/alerts/data/secure_push_device_store.dart';
 import '../features/alerts/data/supabase_attention_repository.dart';
 import '../features/alerts/data/supabase_notification_preferences_repository.dart';
@@ -91,6 +92,7 @@ class AppDependencies {
               store: SecurePushDeviceStore(),
               currentUserId: currentUserId,
             ),
+      account: SupabaseAccountRepository(client),
     );
   }
 }

@@ -81,7 +81,8 @@ test('phase 2 migrations and authorization in PostgreSQL', async (t) => {
     assert.equal((await as(6, 'select * from public.list_my_homes()')).length, 0);
   });
   await t.test('A08 deleting account and removed session cannot access', async () => {
-    await db.query("update public.profiles set status='deleting' where id=$1", [uid(4)]);
+    // A scheduled deletion always carries its dates (profiles_deletion_schedule, 0030).
+    await db.query("update public.profiles set status='deleting',deletion_requested_at=now(),deletion_due_at=now()+interval '30 days' where id=$1", [uid(4)]);
     assert.equal((await as(4, 'select * from public.homes')).length, 0);
     await denies(4, 'select public.create_home($1,$2,$3)', ['bad', 'owner', uid(304)]);
     await db.query('delete from auth.sessions where user_id=$1', [uid(7)]);

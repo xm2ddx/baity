@@ -103,3 +103,16 @@ npm run reminders:send
 ```
 
 `reminders:sync` يجهّز التذكيرات المستحقة، و`reminders:send` يرسل حتى 20 منها ثم يخرج ويطبع أعداد النتائج فقط. لا توجد جدولة تلقائية بعد.
+
+## حذف الحسابات بعد المهلة
+
+بعد رفع الترحيلات حتى `202609130030` يستطيع المستخدم طلب حذف حسابه من التطبيق. الحذف النهائي بعد 30 يومًا ينفذه أمر على الخادم، ويُشغَّل دوريًا (مرة يوميًا تكفي):
+
+```powershell
+$env:SUPABASE_URL = 'https://nmrlhmpfnxxumyjebngc.supabase.co'
+$env:SUPABASE_SECRET_KEY = Read-Host 'Supabase secret key'
+Set-Location 'C:\dev\baity'
+npm run accounts:purge
+```
+
+يطبع أعدادًا فقط: `deleted` حُذف نهائيًا، `waiting_for_homes` منازل الحساب قيد الحذف (أعد التشغيل لاحقًا)، `blocked` منزل اكتسب أعضاء خلال المهلة ويحتاج نقل ملكية، `failed` تعذر. **حذف المنزل نفسه يحتاج إكمال مهام حذف المنازل** (`finish_empty_home_deletion` بعد إزالة ملفاته من التخزين)؛ لا يوجد عامل مستضاف لذلك بعد.

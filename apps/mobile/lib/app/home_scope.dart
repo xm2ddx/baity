@@ -1,3 +1,4 @@
+import '../features/account/domain/account.dart';
 import '../features/assets/domain/asset_repository.dart';
 import '../features/alerts/domain/attention.dart';
 import '../features/alerts/domain/notification_preferences.dart';
@@ -43,6 +44,7 @@ class HomePorts {
     this.exportSaver,
     this.inspectionPdf,
     this.pushRegistration,
+    this.account,
   });
 
   final HomeRepository homes;
@@ -69,6 +71,10 @@ class HomePorts {
   /// Optional: without it (no Firebase settings, or no adapter for this
   /// platform) the app offers no phone alerts.
   final PushRegistration? pushRegistration;
+
+  /// Optional: without it the app offers no account deletion and skips the
+  /// scheduled-deletion check after sign-in.
+  final AccountRepository? account;
 
   HomeScope scope(Home home) => HomeScope(home: home, ports: this);
 }
