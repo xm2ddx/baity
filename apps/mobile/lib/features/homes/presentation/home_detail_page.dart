@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../alerts/presentation/attention_page.dart';
 import '../../../l10n/attention_text.dart';
+import '../../emergency/presentation/emergency_page.dart';
+import '../../../l10n/emergency_text.dart';
 
 import '../../documents/presentation/documents_page.dart';
 import '../../expenses/presentation/expenses_page.dart';
@@ -166,6 +168,25 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
               ),
             ),
             const SizedBox(height: 16),
+            // First on purpose: in a power cut or a leak this is what someone
+            // opens the app for, so it must not sit below the fold.
+            Card(
+              child: ListTile(
+                key: const Key('home-emergency'),
+                leading: const Icon(Icons.health_and_safety_outlined),
+                title: const Text(EmergencyText.title),
+                subtitle: const Text(EmergencyText.tileSubtitle),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: widget.scope.home.role == HomeRole.viewer
+                    ? null
+                    : () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => EmergencyPage(scope: widget.scope),
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(height: 12),
             Card(
               child: ListTile(
                 key: const Key('home-attention'),

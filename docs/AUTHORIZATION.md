@@ -107,6 +107,17 @@ OWNER مشتق من homes.owner_id، وبقية الأدوار في home_members
 
 **قاعدة عامة مثبتة باختبار دائم:** لا دالة في `public` أو `private` قابلة للتنفيذ من anon أو PUBLIC. [الحارس](../tools/function-privileges.test.mjs) يسأل PostgreSQL بعد تطبيق كل الترحيلات، لا نص الترحيلات.
 
+### المنفذ في 6f — معلومات الطوارئ
+
+| الاستدعاء | من يُسمح له |
+| --- | --- |
+| `get_home_emergency` | OWNER/ADMIN/MEMBER؛ المشاهد والغريب يحصلان على null دون كشف وجود المنزل |
+| `save_emergency_information` | OWNER/ADMIN/MEMBER مع revision |
+| `save_emergency_contact` | إضافة: OWNER/ADMIN مع مفتاح تكرار؛ تعديل: OWNER/ADMIN/MEMBER مع revision |
+| `delete_emergency_contact` | OWNER/ADMIN مع revision |
+
+لا صلاحية جدول لأي دور على `emergency_information` أو `emergency_contacts`. وثيقة التأمين يجب أن تكون من المنزل نفسه وقابلة للقراءة للمستدعي، والربط الذي لا يراه المستدعي لا يملك تغييره فلا يُسقطه حفظ العضو. [اختبارات الطوارئ](../tools/emergency.test.mjs) تثبت ذلك مع عبور المنازل وسحب العضوية.
+
 ## RLS patterns المطلوب إثباتها
 
 ### المنفذ في 4a — الضمانات اليدوية

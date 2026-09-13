@@ -33,11 +33,12 @@ export function parseRequirements(csv) {
 
 /** Phases whose schema and code are delivered and verified in this repository. */
 export const deliveredPhases = [0, 1, 2, 3];
-const deliveredSchemaPhases = new Set(['2', '3', '4', '5']);
+const deliveredSchemaPhases = new Set(['2', '3', '4', '5', '6']);
 // Reviewed vertical slices may ship without claiming their entire phase.
 // Explicit names AND phases keep this from permitting future tables wholesale.
-// Reminder queue and encrypted device registration are delivered; emergency remains future work.
-const deliveredSlices = new Map([['notification_preferences', '6'], ['alerts', '6'], ['notifications', '6'], ['device_tokens', '6']]);
+// Phases 4 through 6 now have every classified table, so no slice is outstanding.
+// A slice would be listed here as name plus phase, never as a whole phase.
+const deliveredSlices = new Map();
 
 /**
  * Keeps the published schema and the design classification in step, in both
@@ -63,7 +64,7 @@ export function validateSchemaDelivery(createdTables, tables) {
 export function validateContracts(foundation, health, requirements) {
   const errors = [];
   const check = (condition, message) => { if (!condition) errors.push(message); };
-  check(foundation.status === 'phase_5_schema_complete', 'Unexpected delivery status');
+  check(foundation.status === 'phase_6_schema_complete', 'Unexpected delivery status');
   check(JSON.stringify(foundation.scope) === JSON.stringify(deliveredPhases),
     'Scope must remain the delivered phases 0 through 3');
   // Phases 4 and 5 ship their full schema, but phase 4 still lacks file capture

@@ -83,17 +83,20 @@ test('document control plane permits its exact schema without claiming future fe
 });
 
 test('a delivered table cannot be reassigned to an undelivered phase', () => {
-  // Phases 2 through 5 are delivered; moving a shipped table to 6 must fail
+  // Phases 2 through 6 are delivered; moving a shipped table to 7 must fail
   // rather than quietly excuse a table nobody reviewed for that phase.
-  assert.ok(validateSchemaDelivery(new Set(['warranties']),[{name:'warranties',phase:'6'}])
+  assert.ok(validateSchemaDelivery(new Set(['warranties']),[{name:'warranties',phase:'7'}])
     .some(e => /future table: warranties/.test(e)));
 });
 
-test('device registration does not claim emergency data is delivered',()=>{
-  const tables=[{name:'notification_preferences',phase:'6'},{name:'notifications',phase:'6'},
-    {name:'alerts',phase:'6'},{name:'device_tokens',phase:'6'},{name:'emergency_information',phase:'6'}];
-  const created=new Set(['notification_preferences','notifications','alerts','device_tokens']);
+test('phase 6 schema is delivered without claiming phase 7 inspections',()=>{
+  const tables=[{name:'alerts',phase:'6'},{name:'emergency_information',phase:'6'},
+    {name:'emergency_contacts',phase:'6'},{name:'inspection_reports',phase:'7'}];
+  const created=new Set(['alerts','emergency_information','emergency_contacts']);
   assert.deepEqual(validateSchemaDelivery(created,tables),[]);
-  created.add('emergency_information');
-  assert.ok(validateSchemaDelivery(created,tables).some(e=>/future table: emergency_information/.test(e)));
+  created.delete('emergency_contacts');
+  assert.ok(validateSchemaDelivery(created,tables).some(e=>/never created: emergency_contacts/.test(e)));
+  created.add('emergency_contacts');
+  created.add('inspection_reports');
+  assert.ok(validateSchemaDelivery(created,tables).some(e=>/future table: inspection_reports/.test(e)));
 });
