@@ -28,10 +28,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CODE = /^\d{6,8}$/;
 
 const url = Deno.env.get('SUPABASE_URL') ?? '';
-const publishableKey =
-  Deno.env.get('SUPABASE_ANON_KEY') ?? Deno.env.get('SB_PUBLISHABLE_KEY') ?? '';
-const secretKey =
-  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('SB_SECRET_KEY') ?? '';
+// The deploy guide sets SUPABASE_SECRET_KEY; the legacy injected names stay as fallbacks.
+const publishableKey = Deno.env.get('SB_PUBLISHABLE_KEY') ??
+  Deno.env.get('SUPABASE_PUBLISHABLE_KEY') ?? Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+const secretKey = Deno.env.get('SUPABASE_SECRET_KEY') ?? Deno.env.get('SB_SECRET_KEY') ??
+  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 
 /** Structured, redacted logging: no code, no address, no token, ever. */
 function log(event: string, fields: Record<string, string | number> = {}): void {
@@ -110,8 +111,26 @@ async function handle(request: Request): Promise<Response> {
   const verifier = createClient(url, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
+  const service = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  // Every send and guess is counted on the challenge before it reaches Auth: the
+  // provider's own limits see only this function's address, not the user.
+  const noteStep = async (step: Action): Promise<Response | null> => {
+    const { data, error } = await service.rpc('note_reauth_step', {
+      p_actor: user.id,
+      p_session: sessionId,
+      p_challenge: challenge,
+      p_step: step,
+    });
+    if (error) return fail(503, 'unavailable', correlationId);
+    return data === true ? null : fail(429, 'rate_limited', correlationId);
+  };
 
   if (action === 'request') {
+    const refused = await noteStep('request');
+    if (refused) return refused;
     const { error } = await verifier.auth.signInWithOtp({
       email: user.email,
       options: { shouldCreateUser: false },
@@ -128,6 +147,8 @@ async function handle(request: Request): Promise<Response> {
   if (typeof code !== 'string' || !CODE.test(code)) {
     return fail(400, 'invalid_request', correlationId);
   }
+  const refused = await noteStep('verify');
+  if (refused) return refused;
 
   const { data: verified, error: verifyError } = await verifier.auth.verifyOtp({
     email: user.email,
@@ -147,10 +168,7 @@ async function handle(request: Request): Promise<Response> {
     log('reauth_throwaway_signout_failed', { correlation_id: correlationId });
   }
 
-  const attestor = createClient(url, secretKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { error: attestError } = await attestor.rpc('attest_home_reauth', {
+  const { error: attestError } = await service.rpc('attest_home_reauth', {
     p_actor: user.id,
     p_session: sessionId,
     p_challenge: challenge,

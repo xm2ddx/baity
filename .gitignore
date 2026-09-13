@@ -14,7 +14,11 @@ build/
 coverage/
 node_modules/
 .idea/
-.vscode/
+# Shared editor setup is committed; settings.json holds machine paths and stays local.
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
 supabase/.temp/
 supabase/.branches/
 local-data/

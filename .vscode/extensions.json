@@ -1,0 +1,8 @@
+{
+  // Opening the folder in VS Code offers these. Nothing installs without a click.
+  "recommendations": [
+    "dart-code.flutter",
+    "dart-code.dart-code",
+    "denoland.vscode-deno"
+  ]
+}

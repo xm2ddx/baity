@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // The real app. Needs ../../.env.mobile.json (gitignored, never committed).
+      "name": "بيتي — التطبيق",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "apps/mobile",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=../../.env.mobile.json"]
+    },
+    {
+      // In-memory sample data, no sign-in and no server. Debug builds only.
+      "name": "بيتي — نسخة تجريبية",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "apps/mobile",
+      "program": "demo/main_demo.dart"
+    },
+    {
+      "name": "اختبارات Flutter",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "apps/mobile",
+      "program": "test/"
+    }
+  ]
+}

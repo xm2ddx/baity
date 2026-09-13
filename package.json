@@ -7,7 +7,10 @@
     "reminders:sync": "node workers/notifications/sync_once.mjs",
     "reminders:send": "node workers/notifications/send_once.mjs",
     "accounts:purge": "node workers/accounts/purge_once.mjs",
-    "test:db": "node --test tools/database.test.mjs tools/rooms-assets.test.mjs tools/warranties.test.mjs tools/documents.test.mjs tools/documents-integration.test.mjs tools/asset-documents.test.mjs tools/maintenance.test.mjs tools/health-score.test.mjs tools/expenses.test.mjs tools/attention.test.mjs tools/notification-preferences.test.mjs tools/notification-queue.test.mjs tools/reminder-runtime.test.mjs tools/notification-devices.test.mjs tools/notification-device-retire.test.mjs tools/account-deletion.test.mjs tools/function-privileges.test.mjs tools/emergency.test.mjs tools/inspections.test.mjs tools/inspection-media.test.mjs tools/inspection-exports.test.mjs"
+    "test:db": "node --test tools/database.test.mjs tools/rooms-assets.test.mjs tools/warranties.test.mjs tools/documents.test.mjs tools/documents-integration.test.mjs tools/asset-documents.test.mjs tools/maintenance.test.mjs tools/health-score.test.mjs tools/expenses.test.mjs tools/attention.test.mjs tools/notification-preferences.test.mjs tools/notification-queue.test.mjs tools/reminder-runtime.test.mjs tools/notification-devices.test.mjs tools/notification-device-retire.test.mjs tools/account-deletion.test.mjs tools/function-privileges.test.mjs tools/emergency.test.mjs tools/inspections.test.mjs tools/inspection-media.test.mjs tools/inspection-exports.test.mjs tools/reauth-attempts.test.mjs tools/fk-indexes.test.mjs",
+    "api:catalogue": "node tools/api-catalogue.mjs",
+    "check:docs": "node tools/blueprint-check.mjs",
+    "audit:fk": "node tools/fk-indexes.audit.mjs"
   },
   "devDependencies": { "@electric-sql/pglite": "0.5.8" }
 }

@@ -1,15 +1,28 @@
 import { createDocumentHandler, GatewayError } from './handler.mjs';
 
 const url = Deno.env.get('SUPABASE_URL') ?? '';
-const publicKey = Deno.env.get('SUPABASE_ANON_KEY') ?? Deno.env.get('SB_PUBLISHABLE_KEY') ?? '';
-const secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('SB_SECRET_KEY') ?? '';
+// The deploy guide sets SUPABASE_SECRET_KEY; the legacy injected names stay as fallbacks.
+const publicKey = Deno.env.get('SB_PUBLISHABLE_KEY') ?? Deno.env.get('SUPABASE_PUBLISHABLE_KEY') ??
+  Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+const secret = Deno.env.get('SUPABASE_SECRET_KEY') ?? Deno.env.get('SB_SECRET_KEY') ??
+  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 type Identity = {actor: string; session: string};
 type Context = {document: string; bucket: string; key: string; bytes: number; mime: string; sha256: string};
+
+/**
+ * A secret key (sb_secret_…) is not a JWT and is refused on Authorization, so it
+ * travels on apikey alone; a legacy service_role JWT goes on both, as in the workers.
+ */
+function serviceHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const headers: Record<string, string> = {apikey: secret, ...extra};
+  if (!secret.startsWith('sb_secret_')) headers.Authorization = `Bearer ${secret}`;
+  return headers;
+}
 
 async function rpc(name: string, body: Record<string, unknown>, signal: AbortSignal) {
   const response = await fetch(`${url}/rest/v1/rpc/${name}`, {
     method: 'POST', signal,
-    headers: {apikey: secret, Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json'},
+    headers: serviceHeaders({'Content-Type': 'application/json'}),
     body: JSON.stringify(body),
   });
   if (!response.ok) {
@@ -51,13 +64,13 @@ const handler = createDocumentHandler({
   },
   async put(context: Context, bytes: Uint8Array, signal: AbortSignal) {
     const response = await fetch(storagePath(context), {method: 'POST', signal,
-      headers: {apikey: secret, Authorization: `Bearer ${secret}`, 'Content-Type': context.mime, 'x-upsert': 'false'},
+      headers: serviceHeaders({'Content-Type': context.mime, 'x-upsert': 'false'}),
       body: bytes.slice().buffer,
     });
     if (!response.ok) throw new GatewayError();
   },
   async get(context: Context, signal: AbortSignal) {
-    const response = await fetch(storagePath(context), {signal, headers: {apikey: secret, Authorization: `Bearer ${secret}`}});
+    const response = await fetch(storagePath(context), {signal, headers: serviceHeaders()});
     if (!response.ok) throw new GatewayError(503, 'content_unavailable');
     return response.body;
   },

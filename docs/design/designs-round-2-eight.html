@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تصاميم بيتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@300;400;500;600;700&family=Rubik:wght@400;500;700;800&family=Noto+Kufi+Arabic:wght@500;700;800&family=Noto+Sans+Arabic:wght@400;500;600&family=Almarai:wght@400;700;800&family=Alexandria:wght@400;500;600;700&family=Tajawal:wght@400;500;700&family=Doto:wght@700;900&display=swap">
+<style>
+:root{
+  --bg:#F1F3F2; --ink:#161B19; --muted:#5A635F; --line:#D6DBD8; --card:#FFFFFF; --accent:#1F5F52; --accent-ink:#FFFFFF; --frame:#17191C;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#111513; --ink:#E6EBE8; --muted:#99A39E; --line:#29302C; --card:#191F1C; --accent:#8CC9B4; --accent-ink:#0E1A15; --frame:#030405; }
+}
+:root[data-theme="dark"]{ --bg:#111513; --ink:#E6EBE8; --muted:#99A39E; --line:#29302C; --card:#191F1C; --accent:#8CC9B4; --accent-ink:#0E1A15; --frame:#030405; }
+*{box-sizing:border-box}
+body{background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; font-size:15px; line-height:1.7}
+.page{direction:rtl; max-width:1180px; margin:0 auto; padding-inline:20px; padding-block:40px 120px}
+.lead h1{font-size:clamp(28px,5vw,40px); line-height:1.3; margin:0 0 10px; text-wrap:balance}
+.lead p{margin:0 0 8px; color:var(--muted); max-width:66ch}
+.learned{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; margin:22px 0 0; padding:0; list-style:none}
+.learned li{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:14px}
+.learned b{display:block; font-size:15px}
+.jump{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px}
+.jump a{color:var(--ink); text-decoration:none; border:1px solid var(--line); background:var(--card); padding:6px 14px; border-radius:999px; font-weight:500}
+.jump a:hover{border-color:var(--accent)}
+a:focus-visible,.pick:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+
+.option{padding-block:44px 8px; border-top:1px solid var(--line); margin-top:44px}
+.ohead{display:flex; flex-wrap:wrap; gap:16px 32px; align-items:end; justify-content:space-between; margin-bottom:24px}
+.ohead h2{font-size:30px; margin:0; line-height:1.25}
+.ohead .from{color:var(--muted); margin:4px 0 0; max-width:62ch}
+.ohead .from b{color:var(--ink); font-weight:600}
+.pick{font:inherit; font-weight:600; cursor:pointer; border:1.5px solid var(--accent); color:var(--accent); background:transparent; padding:9px 22px; border-radius:10px}
+.pick[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+.phones{display:flex; flex-wrap:wrap; gap:22px; justify-content:center}
+.cap{font-size:13px; color:var(--muted); text-align:center; margin-top:8px}
+.note{font-size:12.5px; color:var(--muted); text-align:center; margin-top:14px}
+.chosen{position:fixed; inset-inline:0; bottom:0; direction:rtl; background:var(--ink); color:var(--bg); padding:14px 20px; text-align:center; font-weight:500; z-index:5}
+.sources{margin-top:56px; font-size:13px; color:var(--muted)}
+.sources a{color:var(--accent)}
+
+/* phone */
+.phone{width:300px; max-width:100%; height:640px; border-radius:42px; padding:9px; background:var(--frame); box-shadow:0 24px 44px -26px rgba(0,0,0,.5)}
+.scr{height:100%; border-radius:34px; overflow:hidden; display:flex; flex-direction:column; position:relative}
+.sb{display:flex; justify-content:space-between; align-items:center; padding:11px 24px 4px; font-size:12px; font-weight:600; direction:ltr}
+.sb i{display:inline-block; width:22px; height:10px; border-radius:3px; background:currentColor; opacity:.85}
+.body{flex:1; overflow-y:auto; scrollbar-width:none; padding:4px 16px 18px}
+.body::-webkit-scrollbar{display:none}
+.ic{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none}
+.row{display:flex; align-items:center; gap:10px}
+.grow{flex:1; min-width:0}
+.num{font-variant-numeric:tabular-nums}
+.nav{display:flex; justify-content:space-around; padding:8px 6px 16px; font-size:10.5px}
+.nav span{display:flex; flex-direction:column; align-items:center; gap:3px}
+.hscroll{display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; margin-inline:-16px; padding-inline:16px}
+.hscroll::-webkit-scrollbar{display:none}
+
+/* ===================== A — اليوم (Oura) ===================== */
+.A{--g:#EDF2F0; --i:#0F1F1B; --m:#5C6B66; --p:#0F6B5C; --soft:#D9E8E3; --card:#FFFFFF; --amber:#E39B32; --red:#C8553D; --l:#DDE5E2}
+.A .scr{background:var(--g); color:var(--i); font-family:"Readex Pro",Tahoma,sans-serif}
+.A .top{display:flex; align-items:center; gap:10px; padding:6px 16px 10px}
+.A .av{width:34px; height:34px; border-radius:50%; background:var(--p); color:#fff; display:grid; place-items:center; font-size:13px; font-weight:600}
+.A .hi{font-size:12px; color:var(--m); line-height:1.2}
+.A .homesel{font-weight:600; font-size:16px; line-height:1.3}
+.A .one{background:var(--i); color:#EAF2EF; border-radius:24px; padding:16px; position:relative; overflow:hidden}
+.A .one::before{content:""; position:absolute; inset-inline-start:-40px; top:-60px; width:180px; height:180px; border-radius:50%; background:radial-gradient(circle, rgba(227,155,50,.35), transparent 70%)}
+.A .eyebrow{font-size:11px; letter-spacing:.03em; color:#F2C27B; font-weight:500; position:relative}
+.A .one h5{font-size:19px; line-height:1.4; margin:4px 0 6px; font-weight:600; position:relative}
+.A .one p{margin:0 0 12px; font-size:12.5px; color:#B9C9C3; position:relative}
+.A .btns{display:flex; gap:8px; position:relative}
+.A .btn{flex:1; text-align:center; border-radius:12px; padding:9px; font-size:13px; font-weight:600}
+.A .btn.pri{background:#F2C27B; color:#1D1507}
+.A .btn.sec{background:rgba(255,255,255,.1); color:#EAF2EF}
+.A .scard{background:var(--card); border-radius:22px; padding:14px; margin-top:12px}
+.A .ring{width:92px; height:92px; border-radius:50%; background:conic-gradient(var(--p) 0 87%, var(--soft) 0); display:grid; place-items:center; flex:none}
+.A .ring div{width:74px; height:74px; border-radius:50%; background:var(--card); display:grid; place-items:center; text-align:center; line-height:1.1}
+.A .ring b{font-size:26px; font-weight:600}
+.A .ring small{font-size:10px; color:var(--m)}
+.A .mini{font-size:12px}
+.A .mini + .mini{margin-top:7px}
+.A .mini .t{display:flex; justify-content:space-between}
+.A .track{height:5px; border-radius:5px; background:var(--soft); margin-top:3px; overflow:hidden}
+.A .track b{display:block; height:100%; border-radius:5px; background:var(--p)}
+.A .track b.y{background:var(--amber)}
+.A .hd{font-size:14px; font-weight:600; margin:16px 2px 8px; display:flex; justify-content:space-between}
+.A .hd span{font-weight:400; font-size:12px; color:var(--p)}
+.A .week{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; background:var(--card); border-radius:18px; padding:10px 8px; text-align:center; font-size:10.5px; color:var(--m)}
+.A .week b{display:block; font-size:14px; color:var(--i); font-weight:500; margin:2px auto; width:28px; height:28px; line-height:28px; border-radius:50%}
+.A .week .today b{background:var(--p); color:#fff}
+.A .week i{display:block; width:5px; height:5px; border-radius:50%; margin:0 auto; background:transparent}
+.A .week i.on{background:var(--amber)}
+.A .nav{background:var(--card); color:var(--m); border-top:1px solid var(--l)}
+.A .nav .on{color:var(--p); font-weight:600}
+.A .seg{display:flex; background:var(--soft); border-radius:12px; padding:3px; font-size:13px; margin-bottom:12px}
+.A .seg span{flex:1; text-align:center; padding:6px; border-radius:9px; color:var(--m)}
+.A .seg .on{background:var(--card); color:var(--i); font-weight:600}
+.A .room{border-radius:22px; padding:14px; margin-bottom:10px; background:var(--card)}
+.A .room .nm{font-weight:600; font-size:16px}
+.A .room .sub{font-size:12px; color:var(--m)}
+.A .dev{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap}
+.A .dev span{display:flex; align-items:center; gap:5px; font-size:11.5px; background:var(--g); border-radius:999px; padding:4px 10px 4px 8px}
+.A .dev .ic{width:15px; height:15px}
+.A .dev .warn{background:#FBEBD3; color:#7A4A0B}
+.A .big{font-size:34px; font-weight:600; line-height:1.1}
+.A .bars{display:flex; align-items:flex-end; gap:10px; height:92px; margin-top:12px}
+.A .bars div{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:10px; color:var(--m); height:100%; justify-content:flex-end}
+.A .bars i{display:block; width:100%; border-radius:7px 7px 3px 3px; background:var(--soft)}
+.A .bars .cur i{background:var(--p)}
+.A .ev{display:flex; gap:12px; padding:11px 0; border-top:1px solid var(--l); font-size:13px}
+.A .ev:first-child{border-top:0}
+.A .ev .d{width:40px; text-align:center; color:var(--m); font-size:11px; line-height:1.2}
+.A .ev .d b{display:block; font-size:17px; color:var(--i); font-weight:600}
+
+/* ===================== B — مؤشرات (WHOOP) ===================== */
+.B{--g:#07090C; --c:#12161B; --c2:#1A2027; --l:#232A33; --i:#F2F5F8; --m:#8793A1; --green:#35D07F; --yellow:#F5C443; --red:#F0625A; --blue:#58A6FF}
+.B .scr{background:var(--g); color:var(--i); font-family:"Rubik","IBM Plex Sans Arabic",Tahoma,sans-serif}
+.B .date{display:flex; justify-content:space-between; align-items:center; padding:6px 16px 12px; font-size:13px; color:var(--m)}
+.B .date b{color:var(--i); font-weight:500; font-size:14px}
+.B .dials{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center}
+.B .dial{--v:50; --col:var(--green); width:80px; height:80px; margin:0 auto 6px; border-radius:50%; background:conic-gradient(var(--col) calc(var(--v)*1%), var(--c2) 0); display:grid; place-items:center}
+.B .dial div{width:68px; height:68px; border-radius:50%; background:var(--g); display:grid; place-items:center}
+.B .dial b{font-size:24px; font-weight:700}
+.B .dl{font-size:11px; color:var(--m); letter-spacing:.02em}
+.B .coach{background:var(--c); border-radius:16px; padding:12px 14px; margin-top:16px; font-size:13px; line-height:1.6}
+.B .coach b{color:var(--yellow); font-weight:500}
+.B .hd{font-size:12px; color:var(--m); margin:18px 2px 8px; letter-spacing:.02em; display:flex; justify-content:space-between}
+.B .tiles{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.B .tile{background:var(--c); border-radius:14px; padding:12px; min-height:88px; display:flex; flex-direction:column; justify-content:space-between}
+.B .tile .k{font-size:11px; color:var(--m); display:flex; justify-content:space-between; align-items:center}
+.B .tile .v{font-size:26px; font-weight:700; line-height:1}
+.B .tile .v small{font-size:12px; color:var(--m); font-weight:400}
+.B .red{color:var(--red)} .B .green{color:var(--green)} .B .yellow{color:var(--yellow)}
+.B .alrt{display:flex; align-items:center; gap:10px; background:var(--c); border-radius:14px; padding:12px; margin-bottom:8px; font-size:13px}
+.B .bar4{width:4px; align-self:stretch; border-radius:4px; background:var(--red)}
+.B .nav{background:var(--c); color:var(--m)}
+.B .nav .on{color:var(--i)}
+.B .deep{text-align:center; padding-top:6px}
+.B .deep .huge{font-size:72px; font-weight:800; line-height:1; color:var(--yellow)}
+.B .chart{background:var(--c); border-radius:16px; padding:12px 12px 6px; margin-top:14px}
+.B .chart svg{width:100%; height:auto; display:block}
+.B .chart text{fill:var(--m); font-size:9px; font-family:"Rubik",sans-serif}
+.B .comp{display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--l); font-size:13px}
+.B .comp:first-child{border-top:0}
+.B .comp .tr{flex:1; height:6px; border-radius:6px; background:var(--c2); overflow:hidden}
+.B .comp .tr i{display:block; height:100%; border-radius:6px}
+.B .card{background:var(--c); border-radius:16px; padding:4px 14px; margin-top:12px}
+.B .seg3{display:flex; gap:3px; margin-top:6px}
+.B .seg3 i{flex:1; height:5px; border-radius:3px; background:var(--c2)}
+
+/* ===================== C — أجهزتي (Google Home / M3 Expressive) ===================== */
+.C{--g:#F4F6FB; --s1:#E8EDF7; --s2:#DCE4F4; --i:#191C24; --m:#5A6072; --p:#3155CE; --pc:#DAE2FF; --onpc:#0E2A78; --tc:#FFD9E2; --ontc:#6B1330; --gc:#C9F0D8; --ongc:#0D4D2A; --yc:#FFE8B0; --onyc:#5A4000; --ec:#FFDAD4; --onec:#8C1D10}
+.C .scr{background:var(--g); color:var(--i); font-family:"Noto Sans Arabic",Tahoma,sans-serif}
+.C .kufi{font-family:"Noto Kufi Arabic","Noto Sans Arabic",sans-serif}
+.C .search{display:flex; align-items:center; gap:10px; background:var(--s1); border-radius:999px; padding:10px 14px; margin:6px 16px 10px; font-size:13.5px; color:var(--m)}
+.C .search .av{width:26px; height:26px; border-radius:50%; background:var(--p); color:#fff; font-size:11px; display:grid; place-items:center; margin-inline-start:auto}
+.C .pills{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:0 16px 10px}
+.C .pills::-webkit-scrollbar{display:none}
+.C .pills span{flex:none; padding:7px 14px; border-radius:999px; background:var(--s1); font-size:12.5px; font-weight:500}
+.C .pills .on{background:var(--p); color:#fff; border-radius:12px}
+.C h4{font-size:24px; font-weight:800; margin:2px 0 10px; line-height:1.3}
+.C .hero{background:var(--pc); color:var(--onpc); border-radius:32px 32px 32px 8px; padding:16px; display:flex; gap:14px; align-items:center}
+.C .cookie{width:84px; height:84px; flex:none; background:var(--p); color:#fff; display:grid; place-items:center; clip-path:polygon(50% 0%,61% 11%,76% 5%,80% 20%,95% 24%,89% 39%,100% 50%,89% 61%,95% 76%,80% 80%,76% 95%,61% 89%,50% 100%,39% 89%,24% 95%,20% 80%,5% 76%,11% 61%,0% 50%,11% 39%,5% 24%,20% 20%,24% 5%,39% 11%)}
+.C .cookie b{font-size:28px; font-weight:800}
+.C .hero .t{font-weight:700; font-size:17px; line-height:1.35}
+.C .hero small{font-size:12px; opacity:.8}
+.C .grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+.C .tile{background:var(--s1); border-radius:24px; padding:12px; min-height:96px; display:flex; flex-direction:column; justify-content:space-between}
+.C .tile .shape{width:40px; height:40px; border-radius:14px; display:grid; place-items:center}
+.C .tile .nm{font-weight:600; font-size:13.5px; line-height:1.3}
+.C .tile .st{font-size:11.5px; color:var(--m)}
+.C .tile.wide{grid-column:1/-1; flex-direction:row; align-items:center; gap:12px; min-height:auto; background:var(--ec); color:var(--onec)}
+.C .tile.wide .st{color:var(--onec); opacity:.85}
+.C .chipbtn{margin-inline-start:auto; background:var(--onec); color:#fff; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600}
+.C .nav{background:var(--s1); color:var(--m)}
+.C .nav span i{display:grid; place-items:center; width:56px; height:30px; border-radius:999px}
+.C .nav .on{color:var(--i); font-weight:600}
+.C .nav .on i{background:var(--pc); color:var(--onpc)}
+.C .dhead{background:var(--gc); color:var(--ongc); border-radius:0 0 36px 36px; padding:6px 16px 18px; margin:0 -16px}
+.C .bigshape{width:76px; height:76px; border-radius:28px 28px 28px 8px; background:#fff; display:grid; place-items:center; color:var(--ongc)}
+.C .bigshape .ic{width:36px; height:36px}
+.C .chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+.C .chips span{background:rgba(255,255,255,.6); border-radius:8px; padding:3px 9px; font-size:11.5px}
+.C .lh{font-size:13px; font-weight:700; margin:16px 4px 6px; color:var(--m)}
+.C .list{display:flex; flex-direction:column; gap:3px}
+.C .li{background:var(--s1); padding:12px 14px; display:flex; align-items:center; gap:12px; font-size:13.5px}
+.C .li:first-child{border-radius:20px 20px 6px 6px}
+.C .li:last-child{border-radius:6px 6px 20px 20px}
+.C .li:only-child{border-radius:20px}
+.C .li small{display:block; font-size:11.5px; color:var(--m)}
+.C .fab{position:absolute; bottom:18px; inset-inline-start:16px; background:var(--p); color:#fff; border-radius:20px; padding:14px 18px; font-weight:700; font-size:14px; display:flex; gap:8px; align-items:center; box-shadow:0 8px 20px -8px rgba(49,85,206,.6)}
+.C .rooms{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.C .rm{padding:14px; min-height:120px; display:flex; flex-direction:column; justify-content:space-between; font-weight:700}
+.C .rm small{font-weight:400; font-size:12px; display:block}
+
+/* ===================== D — سجل (Homer) ===================== */
+.D{--g:#FFFFFF; --s:#F5F5F3; --i:#141414; --m:#6E6E6A; --o:#EA5B2A; --osoft:#FDE9E0; --l:#ECECE8; --teal:#1F8A70; --blue:#2F6FDB}
+.D .scr{background:var(--g); color:var(--i); font-family:"Almarai",Tahoma,sans-serif}
+.D .top{padding:6px 16px 4px; display:flex; align-items:center; justify-content:space-between}
+.D h4{font-size:30px; font-weight:800; margin:0; line-height:1.2}
+.D .sel{font-size:12.5px; color:var(--m); display:flex; align-items:center; gap:4px}
+.D .sum{display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:12px -16px 0; padding:0 16px}
+.D .sum::-webkit-scrollbar{display:none}
+.D .sc{flex:none; width:118px; border-radius:18px; padding:12px; background:var(--s)}
+.D .sc .k{font-size:11.5px; color:var(--m)}
+.D .sc .v{font-size:26px; font-weight:800; line-height:1.2}
+.D .sc.o{background:var(--o); color:#fff}
+.D .sc.o .k{color:#FFE2D6}
+.D .hd{display:flex; justify-content:space-between; align-items:baseline; margin:18px 0 8px}
+.D .hd b{font-size:17px; font-weight:800}
+.D .hd span{font-size:12px; color:var(--o); font-weight:700}
+.D .up{display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--l)}
+.D .cal{width:46px; border-radius:12px; overflow:hidden; text-align:center; flex:none; border:1px solid var(--l)}
+.D .cal i{display:block; font-style:normal; background:var(--o); color:#fff; font-size:10px; padding:1px 0}
+.D .cal b{display:block; font-size:18px; font-weight:800; padding:2px 0}
+.D .cal.g i{background:var(--i)}
+.D .up .t{font-weight:700; font-size:14px}
+.D .up small{display:block; color:var(--m); font-size:12px}
+.D .tagl{font-size:11px; font-weight:700; color:var(--o); background:var(--osoft); padding:2px 8px; border-radius:6px}
+.D .inv{flex:none; width:128px}
+.D .pic{height:96px; border-radius:18px; display:grid; place-items:center; position:relative}
+.D .pic .ic{width:40px; height:40px; stroke-width:1.4}
+.D .pic em{position:absolute; top:8px; inset-inline-start:8px; font-style:normal; font-size:10px; font-weight:700; background:#fff; padding:1px 7px; border-radius:6px}
+.D .inv .t{font-weight:700; font-size:13.5px; margin-top:6px}
+.D .inv small{color:var(--m); font-size:11.5px}
+.D .nav{border-top:1px solid var(--l); color:var(--m); background:var(--g)}
+.D .nav .on{color:var(--o); font-weight:700}
+.D .tl{position:relative; padding-inline-start:26px}
+.D .tl::before{content:""; position:absolute; inset-inline-start:8px; top:6px; bottom:6px; width:2px; background:var(--l)}
+.D .tli{position:relative; padding-bottom:16px}
+.D .tli::before{content:""; position:absolute; inset-inline-start:-23px; top:5px; width:12px; height:12px; border-radius:50%; background:#fff; border:3px solid var(--o)}
+.D .tli.g::before{border-color:var(--teal)}
+.D .tli.b::before{border-color:var(--blue)}
+.D .tli .when{font-size:11.5px; color:var(--m)}
+.D .tli .t{font-weight:700; font-size:14px}
+.D .tli .box{background:var(--s); border-radius:14px; padding:10px 12px; margin-top:6px; font-size:12.5px; display:flex; justify-content:space-between; gap:8px}
+.D .month{font-size:12px; font-weight:800; color:var(--m); margin:4px 0 12px; letter-spacing:.02em}
+.D .donut{width:150px; height:150px; border-radius:50%; margin:10px auto; background:conic-gradient(var(--o) 0 73.5%, var(--teal) 0 100%); display:grid; place-items:center}
+.D .donut div{width:104px; height:104px; border-radius:50%; background:var(--g); display:grid; place-items:center; text-align:center; line-height:1.2}
+.D .donut b{font-size:24px; font-weight:800}
+.D .legend{display:flex; flex-direction:column; gap:8px; margin-top:6px}
+.D .lg{display:flex; align-items:center; gap:10px; background:var(--s); border-radius:14px; padding:10px 12px; font-size:13.5px}
+.D .lg i{width:12px; height:12px; border-radius:4px}
+.D .scan{display:flex; align-items:center; gap:12px; background:var(--i); color:#fff; border-radius:18px; padding:14px; margin-top:14px}
+.D .scan .sq{width:40px; height:40px; border-radius:12px; background:var(--o); display:grid; place-items:center}
+body{margin:0}
+
+/* ===================== E — زجاج (Apple Liquid Glass) ===================== */
+.E .scr{color:#fff; font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif; background:radial-gradient(120% 70% at 85% 8%, #F4AE6A 0%, transparent 55%), radial-gradient(90% 60% at 5% 40%, #3D7DD8 0%, transparent 60%), radial-gradient(110% 80% at 60% 105%, #0C5A52 0%, transparent 60%), #1A3553; text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.E .glass{background:rgba(255,255,255,.16); -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%); border:1px solid rgba(255,255,255,.34); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 10px 24px -14px rgba(0,0,0,.4); border-radius:26px}
+.E .body{padding-bottom:90px}
+.E h4{font-size:28px; font-weight:700; margin:0; line-height:1.25}
+.E .sm{font-size:12px; color:rgba(255,255,255,.78)}
+.E .gbtn{width:40px; height:40px; border-radius:50%; display:grid; place-items:center}
+.E .wgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.E .w{padding:13px; min-height:112px; display:flex; flex-direction:column; justify-content:space-between}
+.E .w.big{grid-column:1/-1; min-height:auto; flex-direction:row; align-items:center; gap:14px; justify-content:flex-start}
+.E .wt{font-weight:600; font-size:15px}
+.E .bn{font-size:26px; font-weight:700; line-height:1.1}
+.E .ring{position:relative; width:86px; height:86px; display:grid; place-items:center; flex:none}
+.E .ring::before{content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(#fff 0 87%, rgba(255,255,255,.22) 0); -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); mask:radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px))}
+.E .ring b{font-size:28px; font-weight:700}
+.E .gl{display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid rgba(255,255,255,.2); font-size:13.5px}
+.E .gl:first-of-type{border-top:0}
+.E .gl .ci{width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.2); display:grid; place-items:center; flex:none}
+.E .gl .ci.warn{background:rgba(255,170,90,.55)}
+.E .tabbar{position:absolute; bottom:16px; inset-inline:18px; display:flex; justify-content:space-around; align-items:center; padding:6px; border-radius:999px; font-size:11px}
+.E .tabbar span{display:flex; flex-direction:column; align-items:center; gap:1px; padding:5px 14px; border-radius:999px}
+.E .tabbar .on{background:rgba(255,255,255,.3)}
+.E .thumbs{display:flex; gap:6px; margin-top:8px}
+.E .thumbs i{flex:1; height:58px; border-radius:14px; background:linear-gradient(135deg, rgba(255,255,255,.45), rgba(255,255,255,.08))}
+.E .dim{position:absolute; inset:0; background:rgba(8,16,28,.35)}
+.E .sheet{position:absolute; inset-inline:0; bottom:0; border-radius:30px 30px 0 0; padding:10px 16px 22px; background:rgba(30,45,65,.4)}
+.E .handle{width:40px; height:5px; border-radius:5px; background:rgba(255,255,255,.5); margin:0 auto 12px}
+.E .chipsg{display:flex; gap:6px; margin:6px 0 12px}
+.E .chipsg span{padding:6px 14px; border-radius:999px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); font-size:12.5px}
+.E .chipsg .on{background:#fff; color:#1A3553; text-shadow:none; font-weight:600}
+.E .field{border-radius:16px; padding:10px 14px; margin-bottom:8px; font-size:14px}
+.E .field small{display:block; font-size:11px; color:rgba(255,255,255,.7)}
+.E .solid{background:#fff; color:#15304C; text-shadow:none; border-radius:16px; padding:12px; text-align:center; font-weight:700}
+
+/* ===================== F — رصيد البيت (Revolut) ===================== */
+.F{--g:#F3F4F8; --i:#0F1222; --m:#6B7085; --b:#2B6DF6; --l:#E8EAF1; --ok:#1E9E6A; --bad:#E0473A}
+.F .scr{background:var(--g); color:var(--i); font-family:"Alexandria",Tahoma,sans-serif}
+.F .body{padding-top:0}
+.F .hero{margin:0 -16px; padding:0 16px 20px; color:#fff; border-radius:0 0 30px 30px; background:radial-gradient(120% 90% at 15% 0%, #3346C9 0%, transparent 60%), radial-gradient(100% 80% at 105% 35%, #0E8793 0%, transparent 55%), #0A0F24}
+.F .hero .sb{padding-inline:8px}
+.F .topb{display:flex; align-items:center; gap:8px; margin-top:4px}
+.F .avatar{width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,.22); display:grid; place-items:center; font-size:13px}
+.F .srch{flex:1; display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.14); border-radius:999px; padding:7px 12px; font-size:12.5px; color:rgba(255,255,255,.75)}
+.F .bal{text-align:center; margin-top:18px}
+.F .bal small{display:block; font-size:12px; color:rgba(255,255,255,.72)}
+.F .bal b{font-size:42px; font-weight:600; line-height:1.2}
+.F .bal sup{font-size:15px; font-weight:400; vertical-align:super; margin-inline-start:4px}
+.F .acct{display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,.16); border-radius:999px; padding:4px 12px; font-size:12px; margin-top:6px}
+.F .acts{display:flex; justify-content:space-around; margin-top:18px}
+.F .act{display:flex; flex-direction:column; align-items:center; gap:5px; font-size:10.5px; width:64px; text-align:center; line-height:1.3}
+.F .act i{width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.16); display:grid; place-items:center}
+.F .panel{background:#fff; border-radius:22px; padding:8px 14px; margin-top:12px}
+.F .ph{display:flex; justify-content:space-between; align-items:center; padding:6px 0 2px; font-weight:600; font-size:14px}
+.F .ph span{color:var(--b); font-weight:500; font-size:12px}
+.F .tx{display:flex; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--l); font-size:13.5px}
+.F .tx:first-of-type{border-top:0}
+.F .tx .lg{width:38px; height:38px; border-radius:50%; display:grid; place-items:center; flex:none}
+.F .tx small{display:block; color:var(--m); font-size:11.5px}
+.F .duo{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.F .duo .panel{padding:12px 14px}
+.F .k{font-size:11.5px; color:var(--m)}
+.F .v{font-size:24px; font-weight:600; line-height:1.2}
+.F .up{color:var(--ok); font-size:11.5px}
+.F .seg{display:flex; background:#E6E8F0; border-radius:12px; padding:3px; font-size:12.5px; margin:8px 0 14px}
+.F .seg span{flex:1; text-align:center; padding:6px; border-radius:9px; color:var(--m)}
+.F .seg .on{background:#fff; color:var(--i); font-weight:600}
+.F .plain{padding:4px 16px 0}
+.F .plain h4{font-size:22px; margin:4px 0 0; font-weight:600}
+.F .chart svg{width:100%; height:auto; display:block}
+.F .chart text{fill:#8A8FA3; font-size:9px; font-family:"Alexandria",sans-serif}
+.F .stack{position:relative; height:250px; margin-top:8px}
+.F .pc{position:absolute; inset-inline:0; height:172px; border-radius:20px; padding:16px; color:#fff; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 14px 26px -16px rgba(10,15,36,.7)}
+.F .pc .chip{width:34px; height:24px; border-radius:6px; background:linear-gradient(135deg,#F6D98C,#C9A24B)}
+.F .pc .nm{font-size:17px; font-weight:600}
+.F .pc .mask{direction:ltr; text-align:right; letter-spacing:.12em; font-size:13px; opacity:.9}
+.F .pc .ft{display:flex; justify-content:space-between; font-size:11px; opacity:.85}
+
+/* ===================== G — قائمة (Things 3) ===================== */
+.G{--i:#1C1C1E; --m:#8A8A8E; --l:#EFEFF2; --blue:#2F7BF5; --yel:#F2B705; --red:#F2415A; --teal:#17A398; --green:#34A853}
+.G .scr{background:#fff; color:var(--i); font-family:"Tajawal",Tahoma,sans-serif}
+.G .srch{background:#F2F2F5; border-radius:10px; padding:7px 10px; color:var(--m); font-size:14px; margin:6px 16px 8px; display:flex; gap:6px; align-items:center}
+.G .nl{display:flex; align-items:center; gap:12px; padding:8px 4px; font-size:17px; font-weight:500}
+.G .nl .c{margin-inline-start:auto; color:var(--m); font-size:15px}
+.G .nl .c.r{background:var(--red); color:#fff; border-radius:999px; padding:0 8px; font-size:13px; font-weight:700}
+.G .gap{height:12px}
+.G .area{font-weight:700; font-size:17px; margin:10px 4px 2px; display:flex; gap:10px; align-items:center}
+.G .proj{display:flex; align-items:center; gap:12px; padding:7px 4px 7px 4px; font-size:16px}
+.G .pie{width:18px; height:18px; border-radius:50%; border:2px solid var(--blue); box-shadow:inset 0 0 0 1.5px #fff; background:conic-gradient(var(--blue) 0 var(--p), #fff 0); flex:none}
+.G h4{font-size:30px; font-weight:700; margin:10px 0 8px; display:flex; gap:10px; align-items:center; line-height:1.2}
+.G h4 .ic{width:28px; height:28px}
+.G .task{display:flex; gap:12px; padding:9px 2px; align-items:flex-start}
+.G .cb{width:20px; height:20px; border:1.7px solid #C7C7CC; border-radius:6px; flex:none; margin-top:2px; display:grid; place-items:center; color:#fff}
+.G .cb.done{background:var(--blue); border-color:var(--blue)}
+.G .cb .ic{width:14px; height:14px; stroke-width:2.6}
+.G .task .t{font-size:16px; line-height:1.4}
+.G .task.dn .t{color:var(--m)}
+.G .task small{color:var(--m); font-size:13px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:2px}
+.G .tag{font-size:12px; border-radius:6px; padding:0 7px; background:#F0F0F3; color:#55555A}
+.G .flag{color:var(--red); font-weight:700}
+.G .sep{font-weight:700; font-size:15px; color:var(--blue); border-bottom:1px solid var(--l); padding:14px 2px 6px; margin-bottom:4px; display:flex; gap:6px; align-items:center}
+.G .day{display:flex; gap:10px; align-items:baseline; border-top:1px solid var(--l); padding-top:10px; margin-top:14px}
+.G .day b{font-size:28px; font-weight:700; line-height:1}
+.G .day span{color:var(--m); font-weight:500; font-size:15px}
+.G .fab{position:absolute; bottom:22px; inset-inline-start:18px; width:54px; height:54px; border-radius:50%; background:var(--blue); color:#fff; display:grid; place-items:center; box-shadow:0 8px 18px -6px rgba(47,123,245,.6)}
+.G .fab .ic{width:26px; height:26px; stroke-width:2.4}
+.G .notes{font-size:13px; color:var(--m); margin:0 34px 0 0}
+
+/* ===================== H — نقاط (Nothing OS) ===================== */
+.H{--g:#E9E9E9; --blk:#0E0E0E; --wht:#FAFAFA; --red:#D71921; --m:#7A7A7A}
+.H .scr{background:var(--g); color:var(--blk); font-family:"Noto Kufi Arabic",Tahoma,sans-serif}
+.H .dot{font-family:"Doto","IBM Plex Mono",monospace; font-weight:900; letter-spacing:.02em; direction:ltr; unicode-bidi:isolate}
+.H .body{padding-bottom:84px}
+.H h4{font-size:22px; font-weight:800; margin:4px 2px 12px; display:flex; justify-content:space-between; align-items:baseline}
+.H h4 .dot{font-size:18px; color:var(--m)}
+.H .bento{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.H .wd{border-radius:26px; padding:14px; min-height:128px; background:var(--wht); display:flex; flex-direction:column; justify-content:space-between; position:relative; overflow:hidden}
+.H .wd.k{background:var(--blk); color:var(--wht)}
+.H .wd.full{grid-column:1/-1; min-height:auto}
+.H .wd.round{border-radius:50%; aspect-ratio:1/1; min-height:0; justify-content:center; align-items:center; text-align:center; padding:0}
+.H .lab{font-size:10.5px; letter-spacing:.04em; color:var(--m)}
+.H .wd.k .lab{color:#9B9B9B}
+.H .redd{width:10px; height:10px; border-radius:50%; background:var(--red); display:inline-block}
+.H .bigd{font-size:46px; line-height:1}
+.H .midd{font-size:30px; line-height:1.1}
+.H .matrix{display:flex; gap:5px; align-items:flex-end; margin-top:10px; direction:ltr}
+.H .matrix .col{display:flex; flex-direction:column-reverse; gap:3px}
+.H .matrix i{width:6px; height:6px; border-radius:50%; background:#3A3A3A}
+.H .matrix i.on{background:var(--wht)}
+.H .matrix .col.last i.on{background:var(--red)}
+.H .dotbg{background-color:var(--wht); background-image:radial-gradient(circle, rgba(0,0,0,.16) 1px, transparent 1.5px); background-size:7px 7px}
+.H .pillnav{position:absolute; bottom:16px; inset-inline:44px; background:var(--blk); color:#8E8E8E; border-radius:999px; display:flex; justify-content:space-around; padding:11px}
+.H .pillnav .on{color:var(--wht)}
+.H .pillnav .on::after{content:""; display:block; width:4px; height:4px; border-radius:50%; background:var(--red); margin:3px auto 0}
+.H .dv{display:flex; align-items:center; gap:12px; background:var(--wht); border-radius:22px; padding:12px 14px; margin-bottom:8px}
+.H .dv .ci{width:40px; height:40px; border-radius:50%; background:var(--blk); color:#fff; display:grid; place-items:center; flex:none}
+.H .dv small{display:block; color:var(--m); font-size:11.5px}
+.H .cond{font-size:16px; letter-spacing:.05em}
+.H .cond .off{color:#CFCFCF}
+.H .cond .r{color:var(--red)}
+.H .sos{background:var(--red); color:#fff; border-radius:28px; padding:18px; text-align:center}
+.H .sos .dot{font-size:54px; line-height:1}
+.H .ct{display:flex; align-items:center; background:var(--wht); border-radius:22px; padding:10px 16px; margin-top:8px}
+.H .ct .dot{font-size:28px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM12 9v6M9 12h6"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H3zM3 7V5a2 2 0 0 1 2-2h11M16 13.5h2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 3.5l3 2 3-2M9 20.5l3-2 3 2"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><path d="M3 6h18v11H3zM8 21h8M12 17v4"/></symbol>
+  <symbol id="i-fridge" viewBox="0 0 24 24"><path d="M6 2h12v20H6zM6 10h12M9 5v2M9 13v3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5zM3 13l9 5 9-5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 1h12v-3"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></symbol>
+</svg>
+
+<div class="page" dir="rtl" lang="ar">
+  <header class="lead">
+    <h1>ثمانية تصاميم لتطبيق «بيتي»</h1>
+    <p>«بيتي» تطبيق سجل رقمي للمنزل: أجهزة البيت، والصيانة، والضمانات، والمصروفات، والطوارئ. كل تصميم هنا مستوحى من تطبيق مشهور، ويعرض ثلاث شاشات بنفس البيانات التجريبية. الشاشات تتمرر من داخلها.</p>
+    <p>اضغط «أختار هذا التصميم» تحت اللي يعجبك، وأرسل اسمه لصاحب المشروع.</p>
+    <ul class="learned">
+      <li><b>اليوم ← Oura</b>يبدأ بأهم شي تحتاجه الحين، وثلاث تبويبات بس.</li>
+      <li><b>مؤشرات ← WHOOP</b>أرقام كبيرة وثلاثة ألوان لها معنى ثابت.</li>
+      <li><b>أجهزتي ← Google Home</b>بحث، تبويبات كبسولة، وبطاقات بأشكال معبّرة.</li>
+      <li><b>دفتر البيت ← Homer</b>مواعيد بشكل تقويم، أجهزة بصور، وسجل زمني.</li>
+      <li><b>زجاج ← Apple Liquid Glass</b>بطاقات زجاجية شفافة فوق خلفية ملوّنة.</li>
+      <li><b>رصيد البيت ← Revolut</b>رقم كبير في الأعلى، أزرار سريعة، وأجهزة مثل البطاقات البنكية.</li>
+      <li><b>قائمة ← Things 3</b>بسيط جدًا: اليوم، القادم، وكل غرفة مشروع بنسبة إنجاز.</li>
+      <li><b>نقاط ← Nothing</b>أبيض وأسود وأحمر، أرقام بخط النقاط، وودجتات بأحجام مختلفة.</li>
+    </ul>
+    <nav class="jump" aria-label="التصاميم">
+      <a href="#A">اليوم</a><a href="#B">مؤشرات</a><a href="#C">أجهزتي</a><a href="#D">دفتر البيت</a><a href="#E">زجاج</a><a href="#F">رصيد البيت</a><a href="#G">قائمة</a><a href="#H">نقاط</a>
+    </nav>
+  </header>
+
+  <!-- ===================== A ===================== -->
+  <section class="option" id="A">
+    <div class="ohead">
+      <div>
+        <h2>اليوم</h2>
+        <p class="from">مستوحى من <b>Oura</b>. تفتح التطبيق فيقول لك أهم شي تسويه اليوم، وتحته صحة المنزل وأسبوعك. هادئ وفاتح، وثلاث تبويبات بس.</p>
+      </div>
+      <button class="pick" id="pick-A" data-name="اليوم" aria-pressed="false">أختار هذا التصميم</button>
+    </div>
+    <div class="phones">
+      <div>
+        <div class="phone A"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="top"><div class="av">م</div><div class="grow"><div class="hi">صباح الخير</div><div class="homesel row" style="gap:2px">فيلا الرياض <svg class="ic" style="width:16px;height:16px"><use href="#i-down"/></svg></div></div><svg class="ic" style="color:var(--m)"><use href="#i-bell"/></svg></div>
+          <div class="body">
+            <div class="one">
+              <div class="eyebrow">أهم شي اليوم</div>
+              <h5>فلتر مكيف الصالة متأخر 3 أيام</h5>
+              <p>إذا نظّفته سجّله هنا، وتتحدث درجة الصيانة في صحة المنزل.</p>
+              <div class="btns"><span class="btn pri">سجّلته</span><span class="btn sec">ذكّرني بكرة</span></div>
+            </div>
+            <div class="scard row" style="gap:14px">
+              <div class="ring"><div><span><b class="num">87</b><br><small>صحة المنزل</small></span></div></div>
+              <div class="grow">
+                <div class="mini"><div class="t"><span>الأجهزة</span><span class="num">92</span></div><div class="track"><b style="width:92%"></b></div></div>
+                <div class="mini"><div class="t"><span>الصيانة</span><span class="num">76</span></div><div class="track"><b class="y" style="width:76%"></b></div></div>
+                <div class="mini"><div class="t"><span>الضمانات</span><span class="num">94</span></div><div class="track"><b style="width:94%"></b></div></div>
+              </div>
+            </div>
+            <div class="hd">أسبوعك <span>التقويم</span></div>
+            <div class="week">
+              <div>سبت<b>13</b><i></i></div><div class="today">أحد<b>14</b><i></i></div><div>اثنين<b>15</b><i></i></div><div>ثلاثاء<b>16</b><i class="on"></i></div><div>أربعاء<b>17</b><i></i></div><div>خميس<b>18</b><i></i></div><div>جمعة<b>19</b><i></i></div>
+            </div>
+            <div class="hd">قريبًا</div>
+            <div class="scard" style="margin-top:0">
+              <div class="ev"><div class="d"><b>5</b>أكتوبر</div><div class="grow">فحص غاز مكيف غرفة النوم<br><span style="font-size:11.5px;color:var(--m)">صيانة دورية</span></div></div>
+              <div class="ev"><div class="d"><b>20</b>نوفمبر</div><div class="grow">ينتهي ضمان الثلاجة<br><span style="font-size:11.5px;color:var(--m)">راجع الفاتورة قبلها</span></div></div>
+            </div>
+          </div>
+          <div class="nav"><span class="on"><svg class="ic"><use href="#i-check"/></svg>اليوم</span><span><svg class="ic"><use href="#i-home"/></svg>المنزل</span><span><svg class="ic"><use href="#i-list"/></svg>السجل</span></div>
+        </div></div>
+        <div class="cap">اليوم</div>
+      </div>
+      <div>
+        <div class="phone A"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="top"><div class="grow"><div class="homesel" style="font-size:22px">المنزل</div></div><svg class="ic" style="color:var(--p)"><use href="#i-plus"/></svg></div>
+          <div class="body">
+            <div class="seg"><span class="on">الغرف</span><span>الأجهزة</span><span>الوثائق</span></div>
+            <div class="room" style="background:linear-gradient(160deg,#FFFFFF 40%,#E4EFEB)">
+              <div class="row"><div class="grow"><div class="nm">الصالة</div><div class="sub">الدور الأرضي · جهازان</div></div><svg class="ic" style="color:var(--m)"><use href="#i-chev"/></svg></div>
+              <div class="dev"><span class="warn"><svg class="ic"><use href="#i-snow"/></svg>مكيف · صيانة متأخرة</span><span><svg class="ic"><use href="#i-tv"/></svg>تلفزيون</span></div>
+            </div>
+            <div class="room" style="background:linear-gradient(160deg,#FFFFFF 40%,#EAF0EA)">
+              <div class="row"><div class="grow"><div class="nm">المطبخ</div><div class="sub">الدور الأرضي · جهاز واحد</div></div><svg class="ic" style="color:var(--m)"><use href="#i-chev"/></svg></div>
+              <div class="dev"><span><svg class="ic"><use href="#i-fridge"/></svg>ثلاجة · حالة متوسطة</span></div>
+            </div>
+            <div class="room" style="background:linear-gradient(160deg,#FFFFFF 40%,#E6EBF0)">
+              <div class="row"><div class="grow"><div class="nm">غرفة النوم الرئيسية</div><div class="sub">الدور الأول · جهاز واحد</div></div><svg class="ic" style="color:var(--m)"><use href="#i-chev"/></svg></div>
+              <div class="dev"><span class="warn"><svg class="ic"><use href="#i-snow"/></svg>مكيف · حالة ضعيفة</span></div>
+            </div>
+            <div class="room row" style="background:transparent; border:1.5px dashed #B9CBC5; justify-content:center; color:var(--p); font-weight:600; font-size:14px"><svg class="ic"><use href="#i-plus"/></svg>إضافة غرفة</div>
+            <div class="hd">الطوارئ</div>
+            <div class="room row" style="background:#FBEAE5"><svg class="ic" style="color:var(--red)"><use href="#i-shield"/></svg><div class="grow" style="font-size:13px">القاطع خلف باب المطبخ · المحبس بجانب خزان السطح</div></div>
+          </div>
+          <div class="nav"><span><svg class="ic"><use href="#i-check"/></svg>اليوم</span><span class="on"><svg class="ic"><use href="#i-home"/></svg>المنزل</span><span><svg class="ic"><use href="#i-list"/></svg>السجل</span></div>
+        </div></div>
+        <div class="cap">المنزل</div>
+      </div>
+      <div>
+        <div class="phone A"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="top"><div class="grow"><div class="homesel" style="font-size:22px">السجل</div></div></div>
+          <div class="body">
+            <div class="seg"><span class="on">المصروفات</span><span>الصيانة</span></div>
+            <div class="scard" style="margin-top:0">
+              <div style="font-size:12px;color:var(--m)">سبتمبر 2026</div>
+              <div class="big num">1,700 <span style="font-size:14px;color:var(--m);font-weight:400">ر.س</span></div>
+              <div style="font-size:12px;color:var(--m)">مصروفان · صيانة وشراء</div>
+              <div class="bars">
+                <div><i style="height:14%"></i>أبريل</div><div><i style="height:22%"></i>مايو</div><div><i style="height:6%"></i>يونيو</div><div><i style="height:52%"></i>يوليو</div><div><i style="height:18%"></i>أغسطس</div><div class="cur"><i style="height:100%"></i>سبتمبر</div>
+              </div>
+            </div>
+            <div class="hd">سبتمبر</div>
+            <div class="scard" style="margin-top:0">
+              <div class="ev"><div class="d"><b>1</b>سبتمبر</div><div class="grow">شراء ثلاجة<br><span style="font-size:11.5px;color:var(--m)">المطبخ</span></div><b class="num">1,250</b></div>
+              <div class="ev"><div class="d"><b>1</b>سبتمبر</div><div class="grow">صيانة المكيف<br><span style="font-size:11.5px;color:var(--m)">مكيف الصالة</span></div><b class="num">450</b></div>
+            </div>
+          </div>
+          <div class="nav"><span><svg class="ic"><use href="#i-check"/></svg>اليوم</span><span><svg class="ic"><use href="#i-home"/></svg>المنزل</span><span class="on"><svg class="ic"><use href="#i-list"/></svg>السجل</span></div>
+        </div></div>
+        <div class="cap">السجل</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== B ===================== -->
+  <section class="option" id="B">
+    <div class="ohead">
+      <div>
+        <h2>مؤشرات</h2>
+        <p class="from">مستوحى من <b>WHOOP</b>. خلفية سوداء، وثلاثة عدّادات كبيرة، وكل لون له معنى: أخضر ممتاز، أصفر انتبه، أحمر متأخر. تضغط أي رقم وتدخل لتفاصيله.</p>
+      </div>
+      <button class="pick" id="pick-B" data-name="مؤشرات" aria-pressed="false">أختار هذا التصميم</button>
+    </div>
+    <div class="phones">
+      <div>
+        <div class="phone B"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="date"><svg class="ic"><use href="#i-back"/></svg><b>السبت، 13 سبتمبر</b><svg class="ic" style="opacity:.3"><use href="#i-chev"/></svg></div>
+          <div class="body">
+            <div class="dials">
+              <div><div class="dial" style="--v:87;--col:var(--green)"><div><b class="num">87</b></div></div><div class="dl">صحة المنزل</div></div>
+              <div><div class="dial" style="--v:76;--col:var(--yellow)"><div><b class="num">76</b></div></div><div class="dl">الصيانة</div></div>
+              <div><div class="dial" style="--v:94;--col:var(--green)"><div><b class="num">94</b></div></div><div class="dl">الضمانات</div></div>
+            </div>
+            <div class="coach"><b>الصيانة نزلت إلى 76</b> بسبب فلتر مكيف الصالة المتأخر. سجّل تنظيفه لترجع للأخضر.</div>
+            <div class="hd"><span>نظرة سريعة</span><span>تعديل</span></div>
+            <div class="tiles">
+              <div class="tile"><div class="k">مهام متأخرة <svg class="ic red" style="width:16px;height:16px"><use href="#i-wrench"/></svg></div><div class="v red num">1</div></div>
+              <div class="tile"><div class="k">مصروفات الشهر <svg class="ic" style="width:16px;height:16px"><use href="#i-wallet"/></svg></div><div class="v num">1,700 <small>ر.س</small></div></div>
+              <div class="tile"><div class="k">الأجهزة <svg class="ic" style="width:16px;height:16px"><use href="#i-grid"/></svg></div><div class="v num">4 <small>في 3 غرف</small></div></div>
+              <div class="tile"><div class="k">السلامة <svg class="ic green" style="width:16px;height:16px"><use href="#i-shield"/></svg></div><div class="v green num">88</div></div>
+            </div>
+            <div class="hd"><span>التنبيهات</span></div>
+            <div class="alrt"><span class="bar4"></span><div class="grow">تنظيف فلتر مكيف الصالة<br><span style="font-size:11.5px;color:var(--m)">متأخرة 3 أيام</span></div><svg class="ic" style="color:var(--m)"><use href="#i-chev"/></svg></div>
+            <div class="alrt"><span class="bar4" style="background:var(--yellow)"></span><div class="grow">فحص غاز مكيف غرفة النوم<br><span style="font-size:11.5px;color:var(--m)">بعد 22 يوم</span></div><svg class="ic" style="color:var(--m)"><use href="#i-chev"/></svg></div>
+          </div>
+          <div class="nav"><span class="on"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</span><span><svg class="ic"><use href="#i-grid"/></svg>الأجهزة</span><span><svg class="ic"><use href="#i-wallet"/></svg>المصروفات</span><span><svg class="ic"><use href="#i-shield"/></svg>الطوارئ</span></div>
+        </div></div>
+        <div class="cap">الرئيسية</div>
+      </div>
+      <div>
+        <div class="phone B"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="date"><svg class="ic"><use href="#i-back"/></svg><b>الصيانة</b><span style="width:20px"></span></div>
+          <div class="body">
+            <div class="deep"><div class="huge num">76</div><div class="dl">من 100 · تحتاج انتباه</div></div>
+            <div class="chart">
+              <svg viewBox="0 0 260 110" role="img" aria-label="درجة الصيانة آخر 8 أسابيع">
+                <line x1="0" y1="20" x2="260" y2="20" stroke="#232A33" stroke-width="1"/>
+                <line x1="0" y1="55" x2="260" y2="55" stroke="#232A33" stroke-width="1"/>
+                <line x1="0" y1="90" x2="260" y2="90" stroke="#232A33" stroke-width="1"/>
+                <text x="258" y="17" text-anchor="end">100</text>
+                <text x="258" y="52" text-anchor="end">75</text>
+                <text x="258" y="87" text-anchor="end">50</text>
+                <polygon points="10,90 10,34 45,31 80,27 115,29 150,24 185,27 220,38 250,52 250,90" fill="rgba(245,196,67,.12)"/>
+                <polyline points="10,34 45,31 80,27 115,29 150,24 185,27 220,38 250,52" fill="none" stroke="#F5C443" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <circle cx="250" cy="52" r="4.5" fill="#F5C443" stroke="#12161B" stroke-width="2"/>
+                <text x="10" y="106">قبل 8 أسابيع</text>
+                <text x="250" y="106" text-anchor="end">اليوم</text>
+              </svg>
+            </div>
+            <div class="card">
+              <div class="comp"><span class="grow">مهام في وقتها</span><span class="tr"><i style="width:67%;background:var(--yellow)"></i></span><b class="num">2/3</b></div>
+              <div class="comp"><span class="grow">خطط دورية</span><span class="tr"><i style="width:100%;background:var(--green)"></i></span><b class="num">1</b></div>
+              <div class="comp"><span class="grow">مهام متأخرة</span><span class="tr"><i style="width:34%;background:var(--red)"></i></span><b class="num red">1</b></div>
+            </div>
+            <div class="hd"><span>كيف ترفعها</span></div>
+            <div class="alrt"><svg class="ic green"><use href="#i-check"/></svg><div class="grow">سجّل تنظيف فلتر مكيف الصالة</div></div>
+          </div>
+        </div></div>
+        <div class="cap">تفاصيل مؤشر</div>
+      </div>
+      <div>
+        <div class="phone B"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="date"><b style="font-size:20px">الأجهزة</b><svg class="ic"><use href="#i-plus"/></svg></div>
+          <div class="body">
+            <div class="alrt"><svg class="ic"><use href="#i-snow"/></svg><div class="grow">مكيف الصالة<br><span style="font-size:11.5px;color:var(--m)">Gree · الصالة</span><div class="seg3"><i style="background:var(--green)"></i><i style="background:var(--green)"></i><i style="background:var(--green)"></i></div></div><span class="green" style="font-size:12px">جيدة</span></div>
+            <div class="alrt"><svg class="ic"><use href="#i-tv"/></svg><div class="grow">تلفزيون<br><span style="font-size:11.5px;color:var(--m)">Samsung · الصالة</span><div class="seg3"><i style="background:var(--green)"></i><i style="background:var(--green)"></i><i style="background:var(--green)"></i></div></div><span class="green" style="font-size:12px">جيدة</span></div>
+            <div class="alrt"><svg class="ic"><use href="#i-fridge"/></svg><div class="grow">ثلاجة<br><span style="font-size:11.5px;color:var(--m)">المطبخ</span><div class="seg3"><i style="background:var(--yellow)"></i><i style="background:var(--yellow)"></i><i></i></div></div><span class="yellow" style="font-size:12px">متوسطة</span></div>
+            <div class="alrt"><svg class="ic"><use href="#i-snow"/></svg><div class="grow">مكيف غرفة النوم<br><span style="font-size:11.5px;color:var(--m)">غرفة النوم الرئيسية</span><div class="seg3"><i style="background:var(--red)"></i><i></i><i></i></div></div><span class="red" style="font-size:12px">ضعيفة</span></div>
+          </div>
+          <div class="nav"><span><svg class="ic"><use href="#i-home"/></svg>الرئيسية</span><span class="on"><svg class="ic"><use href="#i-grid"/></svg>الأجهزة</span><span><svg class="ic"><use href="#i-wallet"/></svg>المصروفات</span><span><svg class="ic"><use href="#i-shield"/></svg>الطوارئ</span></div>
+        </div></div>
+        <div class="cap">الأجهزة</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== C ===================== -->
+  <section class="option" id="C">
+    <div class="ohead">
+      <div>
+        <h2>أجهزتي</h2>
+        <p class="from">مستوحى من <b>Google Home</b> وتصميم Android الجديد. بحث في الأعلى، تبويبات كبسولة، بطاقات بألوان وأشكال مختلفة، وزر كبير للإجراء الأهم. يحس إنه تطبيق Android أصلي.</p>
+      </div>
+      <button class="pick" id="pick-C" data-name="أجهزتي" aria-pressed="false">أختار هذا التصميم</button>
+    </div>
+    <div class="phones">
+      <div>
+        <div class="phone C"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="search"><svg class="ic"><use href="#i-search"/></svg>ابحث في فيلا الرياض<span class="av">م</span></div>
+          <div class="pills"><span class="on">المفضلة</span><span>الأجهزة</span><span>الغرف</span><span>الوثائق</span><span>الطوارئ</span></div>
+          <div class="body">
+            <div class="hero">
+              <div class="cookie"><b class="num">87</b></div>
+              <div><div class="t kufi">بيتك بصحة جيدة جدًا</div><small>مهمة وحدة متأخرة تنزّل درجة الصيانة</small></div>
+            </div>
+            <div class="grid">
+              <div class="tile wide"><svg class="ic"><use href="#i-snow"/></svg><div><div class="nm">مكيف الصالة</div><div class="st">تنظيف الفلتر متأخر</div></div><span class="chipbtn">سجّل</span></div>
+              <div class="tile"><div class="shape" style="background:var(--gc);color:var(--ongc);border-radius:50%"><svg class="ic"><use href="#i-tv"/></svg></div><div><div class="nm">تلفزيون</div><div class="st">حالة جيدة</div></div></div>
+              <div class="tile"><div class="shape" style="background:var(--yc);color:var(--onyc)"><svg class="ic"><use href="#i-fridge"/></svg></div><div><div class="nm">ثلاجة</div><div class="st">الضمان ينتهي نوفمبر</div></div></div>
+              <div class="tile"><div class="shape" style="background:var(--tc);color:var(--ontc);border-radius:14px 14px 14px 4px"><svg class="ic"><use href="#i-snow"/></svg></div><div><div class="nm">مكيف غرفة النوم</div><div class="st">فحص 5 أكتوبر</div></div></div>
+              <div class="tile"><div class="shape" style="background:var(--pc);color:var(--onpc);border-radius:50% 50% 14px 14px"><svg class="ic"><use href="#i-wallet"/></svg></div><div><div class="nm num">1,700 ر.س</div><div class="st">مصروفات سبتمبر</div></div></div>
+            </div>
+          </div>
+          <div class="nav"><span class="on"><i><svg class="ic"><use href="#i-home"/></svg></i>المنزل</span><span><i><svg class="ic"><use href="#i-cal"/></svg></i>المواعيد</span><span><i><svg class="ic"><use href="#i-list"/></svg></i>السجل</span></div>
+        </div></div>
+        <div class="cap">المنزل</div>
+      </div>
+      <div>
+        <div class="phone C"><div class="scr">
+          <div class="body" style="padding-top:0">
+            <div class="dhead">
+              <div class="sb" style="padding-inline:8px"><span>9:41</span><i></i></div>
+              <div class="row" style="margin:4px 0 12px"><svg class="ic"><use href="#i-back"/></svg><span class="grow"></span><svg class="ic"><use href="#i-doc"/></svg></div>
+              <div class="row" style="gap:14px"><div class="bigshape"><svg class="ic"><use href="#i-snow"/></svg></div><div><h4 class="kufi" style="margin:0">مكيف الصالة</h4><div style="font-size:13px">حالة جيدة · يعمل</div></div></div>
+              <div class="chips"><span>Gree</span><span>الصالة</span><span>شراء مايو 2024</span><span>رقم تسلسلي محفوظ</span></div>
+            </div>
+            <div class="lh">الصيانة</div>
+            <div class="list">
+              <div class="li" style="background:var(--ec);color:var(--onec)"><svg class="ic"><use href="#i-wrench"/></svg><div class="grow">تنظيف الفلتر<small style="color:var(--onec)">متأخرة 3 أيام · كل 3 أشهر</small></div></div>
+              <div class="li"><svg class="ic"><use href="#i-check"/></svg><div class="grow">آخر صيانة<small>1 سبتمبر · 450 ر.س</small></div></div>
+            </div>
+            <div class="lh">الضمان</div>
+            <div class="list"><div class="li"><svg class="ic"><use href="#i-shield"/></svg><div class="grow">ضمان الوكيل<small>ينتهي مايو 2027 · موثّق بفاتورة</small></div><svg class="ic" style="color:var(--m)"><use href="#i-chev"/></svg></div></div>
+            <div class="lh">الوثائق</div>
+            <div class="list"><div class="li"><svg class="ic"><use href="#i-doc"/></svg><div class="grow">فاتورة المكيف<small>PDF · 2 ك.ب</small></div></div></div>
+            <div style="height:70px"></div>
+          </div>
+          <div class="fab"><svg class="ic"><use href="#i-check"/></svg>تسجيل صيانة</div>
+        </div></div>
+        <div class="cap">صفحة جهاز</div>
+      </div>
+      <div>
+        <div class="phone C"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="search"><svg class="ic"><use href="#i-search"/></svg>ابحث في فيلا الرياض<span class="av">م</span></div>
+          <div class="pills"><span>المفضلة</span><span>الأجهزة</span><span class="on">الغرف</span><span>الوثائق</span><span>الطوارئ</span></div>
+          <div class="body">
+            <h4 class="kufi">3 غرف · 4 أجهزة</h4>
+            <div class="rooms">
+              <div class="rm" style="background:var(--pc);color:var(--onpc);border-radius:32px 32px 32px 10px">الصالة<small>جهازان · تنبيه واحد</small></div>
+              <div class="rm" style="background:var(--yc);color:var(--onyc);border-radius:50% 50% 24px 24px">المطبخ<small>جهاز واحد</small></div>
+              <div class="rm" style="background:var(--tc);color:var(--ontc);border-radius:24px">غرفة النوم<small>جهاز واحد</small></div>
+              <div class="rm" style="background:transparent;border:2px dashed #BAC4DA;color:var(--p);border-radius:24px;align-items:center;justify-content:center">+ غرفة</div>
+            </div>
+            <div class="lh">الطوارئ</div>
+            <div class="list">
+              <div class="li"><svg class="ic"><use href="#i-shield"/></svg><div class="grow">القاطع الرئيسي<small>خلف باب المطبخ</small></div></div>
+              <div class="li"><svg class="ic"><use href="#i-shield"/></svg><div class="grow">محبس الماء<small>بجانب خزان السطح</small></div></div>
+            </div>
+          </div>
+          <div class="nav"><span class="on"><i><svg class="ic"><use href="#i-home"/></svg></i>المنزل</span><span><i><svg class="ic"><use href="#i-cal"/></svg></i>المواعيد</span><span><i><svg class="ic"><use href="#i-list"/></svg></i>السجل</span></div>
+        </div></div>
+        <div class="cap">الغرف</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== D ===================== -->
+  <section class="option" id="D">
+    <div class="ohead">
+      <div>
+        <h2>دفتر البيت</h2>
+        <p class="from">مستوحى من <b>Homer</b>. أبيض ونظيف مع لون برتقالي واحد. المواعيد القادمة بشكل تقويم، وأجهزة البيت كبطاقات بصور، وسجل زمني لكل ما صار في البيت.</p>
+      </div>
+      <button class="pick" id="pick-D" data-name="دفتر البيت" aria-pressed="false">أختار هذا التصميم</button>
+    </div>
+    <div class="phones">
+      <div>
+        <div class="phone D"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="top"><div><div class="sel">فيلا الرياض <svg class="ic" style="width:14px;height:14px"><use href="#i-down"/></svg></div><h4>بيتي</h4></div><svg class="ic"><use href="#i-bell"/></svg></div>
+          <div class="body">
+            <div class="sum">
+              <div class="sc o"><div class="k">صحة المنزل</div><div class="v num">87</div><div class="k">جيد جدًا</div></div>
+              <div class="sc"><div class="k">مهام قادمة</div><div class="v num">2</div><div class="k">وحدة متأخرة</div></div>
+              <div class="sc"><div class="k">مصروفات سبتمبر</div><div class="v num">1,700</div><div class="k">ر.س</div></div>
+            </div>
+            <div class="hd"><b>القادم</b><span>الكل</span></div>
+            <div class="up"><div class="cal"><i>سبتمبر</i><b>10</b></div><div class="grow"><div class="t">تنظيف فلتر مكيف الصالة</div><small>الصالة</small></div><span class="tagl">متأخرة</span></div>
+            <div class="up"><div class="cal g"><i>أكتوبر</i><b>5</b></div><div class="grow"><div class="t">فحص غاز مكيف غرفة النوم</div><small>غرفة النوم الرئيسية</small></div></div>
+            <div class="hd"><b>أجهزة البيت</b><span>4 أجهزة</span></div>
+            <div class="hscroll">
+              <div class="inv"><div class="pic" style="background:#E4F1EC;color:var(--teal)"><em>الصالة</em><svg class="ic"><use href="#i-snow"/></svg></div><div class="t">مكيف الصالة</div><small>Gree · ضمان حتى 2027</small></div>
+              <div class="inv"><div class="pic" style="background:#E6EDFB;color:var(--blue)"><em>الصالة</em><svg class="ic"><use href="#i-tv"/></svg></div><div class="t">تلفزيون</div><small>Samsung</small></div>
+              <div class="inv"><div class="pic" style="background:var(--osoft);color:var(--o)"><em>المطبخ</em><svg class="ic"><use href="#i-fridge"/></svg></div><div class="t">ثلاجة</div><small>حالة متوسطة</small></div>
+            </div>
+            <div class="scan"><div class="sq"><svg class="ic"><use href="#i-scan"/></svg></div><div class="grow"><b style="font-size:14px">صوّر فاتورة</b><div style="font-size:12px;opacity:.75">نقرأ المبلغ والتاريخ ونترجمها</div></div><svg class="ic"><use href="#i-chev"/></svg></div>
+          </div>
+          <div class="nav"><span class="on"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</span><span><svg class="ic"><use href="#i-grid"/></svg>الأجهزة</span><span><svg class="ic"><use href="#i-list"/></svg>السجل</span><span><svg class="ic"><use href="#i-wallet"/></svg>المصروفات</span></div>
+        </div></div>
+        <div class="cap">الرئيسية</div>
+      </div>
+      <div>
+        <div class="phone D"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="top"><h4 style="font-size:26px">سجل البيت</h4><svg class="ic"><use href="#i-search"/></svg></div>
+          <div class="body">
+            <div class="month">سبتمبر 2026</div>
+            <div class="tl">
+              <div class="tli"><div class="when">اليوم</div><div class="t">تأخرت مهمة تنظيف الفلتر</div><div class="box"><span>مكيف الصالة</span><span style="color:var(--o);font-weight:700">سجّل الآن</span></div></div>
+              <div class="tli g"><div class="when">1 سبتمبر</div><div class="t">صيانة المكيف</div><div class="box"><span>مكيف الصالة</span><b class="num">450 ر.س</b></div></div>
+              <div class="tli b"><div class="when">1 سبتمبر</div><div class="t">شراء ثلاجة</div><div class="box"><span>المطبخ · فاتورة مرفقة</span><b class="num">1,250 ر.س</b></div></div>
+            </div>
+            <div class="month">أغسطس 2026</div>
+            <div class="tl">
+              <div class="tli b"><div class="when">22 أغسطس</div><div class="t">أُضيفت معلومات الطوارئ</div><div class="box"><span>القاطع · المحبس · طفاية</span></div></div>
+              <div class="tli g"><div class="when">3 أغسطس</div><div class="t">معاينة المنزل</div><div class="box"><span>3 غرف · 12 صورة</span></div></div>
+            </div>
+          </div>
+          <div class="nav"><span><svg class="ic"><use href="#i-home"/></svg>الرئيسية</span><span><svg class="ic"><use href="#i-grid"/></svg>الأجهزة</span><span class="on"><svg class="ic"><use href="#i-list"/></svg>السجل</span><span><svg class="ic"><use href="#i-wallet"/></svg>المصروفات</span></div>
+        </div></div>
+        <div class="cap">السجل الزمني</div>
+      </div>
+      <div>
+        <div class="phone D"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="top"><h4 style="font-size:26px">المصروفات</h4><svg class="ic" style="color:var(--o)"><use href="#i-plus"/></svg></div>
+          <div class="body">
+            <div class="sel" style="justify-content:center;margin-top:6px"><svg class="ic" style="width:16px;height:16px"><use href="#i-back"/></svg> سبتمبر 2026 <svg class="ic" style="width:16px;height:16px"><use href="#i-chev"/></svg></div>
+            <div class="donut"><div><span><b class="num">1,700</b><br><span style="font-size:12px;color:var(--m)">ر.س</span></span></div></div>
+            <div class="legend">
+              <div class="lg"><i style="background:var(--o)"></i><span class="grow">شراء</span><b class="num">1,250</b></div>
+              <div class="lg"><i style="background:var(--teal)"></i><span class="grow">صيانة</span><b class="num">450</b></div>
+            </div>
+            <div class="hd"><b>العمليات</b><span>تصدير</span></div>
+            <div class="up"><div class="cal g"><i>سبتمبر</i><b>1</b></div><div class="grow"><div class="t">شراء ثلاجة</div><small>المطبخ</small></div><b class="num">1,250</b></div>
+            <div class="up"><div class="cal g"><i>سبتمبر</i><b>1</b></div><div class="grow"><div class="t">صيانة المكيف</div><small>مكيف الصالة</small></div><b class="num">450</b></div>
+            <div class="scan"><div class="sq"><svg class="ic"><use href="#i-scan"/></svg></div><div class="grow"><b style="font-size:14px">أضف من فاتورة</b></div><svg class="ic"><use href="#i-chev"/></svg></div>
+          </div>
+          <div class="nav"><span><svg class="ic"><use href="#i-home"/></svg>الرئيسية</span><span><svg class="ic"><use href="#i-grid"/></svg>الأجهزة</span><span><svg class="ic"><use href="#i-list"/></svg>السجل</span><span class="on"><svg class="ic"><use href="#i-wallet"/></svg>المصروفات</span></div>
+        </div></div>
+        <div class="cap">المصروفات</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== E ===================== -->
+  <section class="option" id="E">
+    <div class="ohead">
+      <div>
+        <h2>زجاج</h2>
+        <p class="from">مستوحى من <b>تصميم Apple الجديد (Liquid Glass)</b>. خلفية ملوّنة، وفوقها بطاقات زجاجية شفافة، وشريط تبويبات عائم. فخم ويحس إنه جزء من نظام الجوال.</p>
+      </div>
+      <button class="pick" id="pick-E" data-name="زجاج" aria-pressed="false">أختار هذا التصميم</button>
+    </div>
+    <div class="phones">
+      <div>
+        <div class="phone E"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="body">
+            <div class="row" style="margin:6px 2px 14px"><div class="grow"><div class="sm">السبت 13 سبتمبر</div><h4>فيلا الرياض</h4></div><span class="gbtn glass"><svg class="ic"><use href="#i-bell"/></svg></span></div>
+            <div class="wgrid">
+              <div class="w big glass"><div class="ring"><b class="num">87</b></div><div><div class="wt">صحة المنزل</div><div class="sm">جيد جدًا · مهمة وحدة متأخرة</div></div></div>
+              <div class="w glass"><svg class="ic"><use href="#i-wrench"/></svg><div><div class="bn num">1</div><div class="sm">مهمة متأخرة</div></div></div>
+              <div class="w glass"><svg class="ic"><use href="#i-wallet"/></svg><div><div class="bn num">1,700</div><div class="sm">ر.س في سبتمبر</div></div></div>
+              <div class="w big glass" style="display:block">
+                <div class="wt" style="margin-bottom:2px">القادم</div>
+                <div class="gl"><span class="ci warn"><svg class="ic"><use href="#i-snow"/></svg></span><div class="grow">تنظيف فلتر مكيف الصالة<div class="sm">متأخرة 3 أيام</div></div></div>
+                <div class="gl"><span class="ci"><svg class="ic"><use href="#i-snow"/></svg></span><div class="grow">فحص غاز مكيف غرفة النوم<div class="sm">5 أكتوبر</div></div></div>
+              </div>
+              <div class="w glass"><svg class="ic"><use href="#i-shield"/></svg><div><div class="wt">الطوارئ</div><div class="sm">متاحة بدون إنترنت</div></div></div>
+              <div class="w glass"><svg class="ic"><use href="#i-doc"/></svg><div><div class="bn num">1</div><div class="sm">وثيقة محفوظة</div></div></div>
+            </div>
+          </div>
+          <div class="tabbar glass"><span class="on"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</span><span><svg class="ic"><use href="#i-grid"/></svg>الغرف</span><span><svg class="ic"><use href="#i-list"/></svg>السجل</span></div>
+        </div></div>
+        <div class="cap">الرئيسية</div>
+      </div>
+      <div>
+        <div class="phone E"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="body">
+            <div class="row" style="margin:6px 2px 14px"><span class="gbtn glass"><svg class="ic"><use href="#i-back"/></svg></span><div class="grow"><div class="sm">الدور الأرضي</div><h4>الصالة</h4></div></div>
+            <div class="glass" style="padding:4px 14px">
+              <div class="gl"><span class="ci warn"><svg class="ic"><use href="#i-snow"/></svg></span><div class="grow">مكيف الصالة<div class="sm">Gree · تنظيف الفلتر متأخر</div></div><svg class="ic"><use href="#i-chev"/></svg></div>
+              <div class="gl"><span class="ci"><svg class="ic"><use href="#i-tv"/></svg></span><div class="grow">تلفزيون<div class="sm">Samsung · حالة جيدة</div></div><svg class="ic"><use href="#i-chev"/></svg></div>
+            </div>
+            <div class="glass" style="padding:14px; margin-top:10px">
+              <div class="row"><div class="wt grow">آخر معاينة</div><span class="sm">3 أغسطس</span></div>
+              <div class="thumbs"><i></i><i></i><i></i></div>
+            </div>
+            <div class="wgrid" style="margin-top:10px">
+              <div class="w glass"><svg class="ic"><use href="#i-wallet"/></svg><div><div class="bn num">450</div><div class="sm">ر.س صيانة هذا الشهر</div></div></div>
+              <div class="w glass"><svg class="ic"><use href="#i-shield"/></svg><div><div class="wt">ضمان المكيف</div><div class="sm">حتى مايو 2027</div></div></div>
+            </div>
+          </div>
+          <div class="tabbar glass"><span><svg class="ic"><use href="#i-home"/></svg>الرئيسية</span><span class="on"><svg class="ic"><use href="#i-grid"/></svg>الغرف</span><span><svg class="ic"><use href="#i-list"/></svg>السجل</span></div>
+        </div></div>
+        <div class="cap">غرفة</div>
+      </div>
+      <div>
+        <div class="phone E"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="body" style="opacity:.55">
+            <div class="row" style="margin:6px 2px 14px"><div class="grow"><div class="sm">السبت 13 سبتمبر</div><h4>فيلا الرياض</h4></div></div>
+            <div class="w big glass"><div class="ring"><b class="num">87</b></div><div><div class="wt">صحة المنزل</div></div></div>
+          </div>
+          <div class="dim"></div>
+          <div class="sheet glass">
+            <div class="handle"></div>
+            <div class="wt" style="font-size:19px">تسجيل صيانة</div>
+            <div class="sm">مكيف الصالة · تنظيف الفلتر</div>
+            <div class="chipsg"><span class="on">اليوم</span><span>أمس</span><span>تاريخ آخر</span></div>
+            <div class="field glass"><small>المبلغ (اختياري)</small><span class="num">150</span> ر.س</div>
+            <div class="field glass"><small>مَن نفّذها</small>فني الوكيل</div>
+            <div class="field glass row"><svg class="ic"><use href="#i-camera"/></svg><span class="grow">صوّر الفاتورة</span><span class="sm">نقرأ المبلغ</span></div>
+            <div class="solid">حفظ</div>
+          </div>
+        </div></div>
+        <div class="cap">نافذة تسجيل</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== F ===================== -->
+  <section class="option" id="F">
+    <div class="ohead">
+      <div>
+        <h2>رصيد البيت</h2>
+        <p class="from">مستوحى من <b>Revolut</b> (تطبيق بنكي). مصروفات البيت رقم كبير في الأعلى مثل الرصيد، وتحته أزرار سريعة. كل جهاز له «بطاقة» مثل البطاقة البنكية فيها رقمه التسلسلي وضمانه.</p>
+      </div>
+      <button class="pick" id="pick-F" data-name="رصيد البيت" aria-pressed="false">أختار هذا التصميم</button>
+    </div>
+    <div class="phones">
+      <div>
+        <div class="phone F"><div class="scr">
+          <div class="body">
+            <div class="hero">
+              <div class="sb"><span>9:41</span><i></i></div>
+              <div class="topb"><span class="avatar">م</span><span class="srch"><svg class="ic" style="width:16px;height:16px"><use href="#i-search"/></svg>ابحث</span><svg class="ic"><use href="#i-bell"/></svg></div>
+              <div class="bal"><small>مصروفات فيلا الرياض · سبتمبر</small><b class="num">1,700<sup>ر.س</sup></b><br><span class="acct">فيلا الرياض <svg class="ic" style="width:14px;height:14px"><use href="#i-down"/></svg></span></div>
+              <div class="acts">
+                <span class="act"><i><svg class="ic"><use href="#i-plus"/></svg></i>مصروف</span>
+                <span class="act"><i><svg class="ic"><use href="#i-scan"/></svg></i>صوّر فاتورة</span>
+                <span class="act"><i><svg class="ic"><use href="#i-wrench"/></svg></i>صيانة</span>
+                <span class="act"><i><svg class="ic"><use href="#i-shield"/></svg></i>الطوارئ</span>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="ph">العمليات<span>الكل</span></div>
+              <div class="tx"><span class="lg" style="background:#E7EEFF;color:#2B6DF6"><svg class="ic"><use href="#i-fridge"/></svg></span><div class="grow">شراء ثلاجة<small>المطبخ · 1 سبتمبر</small></div><b class="num">1,250</b></div>
+              <div class="tx"><span class="lg" style="background:#E3F5EE;color:#1E9E6A"><svg class="ic"><use href="#i-snow"/></svg></span><div class="grow">صيانة المكيف<small>مكيف الصالة · 1 سبتمبر</small></div><b class="num">450</b></div>
+            </div>
+            <div class="duo">
+              <div class="panel"><div class="k">صحة المنزل</div><div class="v num">87</div><div class="up">+3 عن أغسطس</div></div>
+              <div class="panel"><div class="k">مهام</div><div class="v num">2</div><div class="up" style="color:var(--bad)">1 متأخرة</div></div>
+            </div>
+          </div>
+        </div></div>
+        <div class="cap">الرئيسية</div>
+      </div>
+      <div>
+        <div class="phone F"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="plain"><div class="row"><svg class="ic"><use href="#i-back"/></svg><h4>صحة المنزل</h4></div></div>
+          <div class="body">
+            <div class="seg"><span>أسبوع</span><span class="on">شهر</span><span>سنة</span></div>
+            <div class="v num" style="font-size:44px">87</div>
+            <div class="up">+3 نقاط عن أغسطس</div>
+            <div class="chart" style="margin-top:10px">
+              <svg viewBox="0 0 260 120" role="img" aria-label="صحة المنزل آخر 6 أشهر">
+                <defs><linearGradient id="fgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B6DF6" stop-opacity=".25"/><stop offset="1" stop-color="#2B6DF6" stop-opacity="0"/></linearGradient></defs>
+                <line x1="0" y1="20" x2="260" y2="20" stroke="#E8EAF1"/><line x1="0" y1="56" x2="260" y2="56" stroke="#E8EAF1"/><line x1="0" y1="92" x2="260" y2="92" stroke="#E8EAF1"/>
+                <text x="258" y="16" text-anchor="end">100</text><text x="258" y="52" text-anchor="end">80</text><text x="258" y="88" text-anchor="end">60</text>
+                <path d="M12 74 C40 70 50 62 60 63 S100 58 108 56 S150 52 156 49 S196 50 204 47 S236 42 244 38 L244 104 L12 104 Z" fill="url(#fgrad)"/>
+                <path d="M12 74 C40 70 50 62 60 63 S100 58 108 56 S150 52 156 49 S196 50 204 47 S236 42 244 38" fill="none" stroke="#2B6DF6" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="244" cy="38" r="5" fill="#2B6DF6" stroke="#F3F4F8" stroke-width="2.5"/>
+                <text x="12" y="116">أبريل</text><text x="108" y="116" text-anchor="middle">يونيو</text><text x="244" y="116" text-anchor="end">سبتمبر</text>
+              </svg>
+            </div>
+            <div class="panel">
+              <div class="tx"><div class="grow">حالة الأجهزة</div><b class="num">92</b><span class="up" style="width:34px;text-align:left">+2</span></div>
+              <div class="tx"><div class="grow">الصيانة</div><b class="num">76</b><span class="up" style="width:34px;text-align:left;color:var(--bad)">−4</span></div>
+              <div class="tx"><div class="grow">الضمانات</div><b class="num">94</b><span class="up" style="width:34px;text-align:left">+6</span></div>
+              <div class="tx"><div class="grow">السلامة</div><b class="num">88</b><span class="up" style="width:34px;text-align:left;color:var(--m)">0</span></div>
+            </div>
+          </div>
+        </div></div>
+        <div class="cap">تفاصيل الصحة</div>
+      </div>
+      <div>
+        <div class="phone F"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="plain"><div class="row"><h4 class="grow">الأجهزة</h4><svg class="ic" style="color:var(--b)"><use href="#i-plus"/></svg></div></div>
+          <div class="body">
+            <div class="stack">
+              <div class="pc" style="top:0; background:linear-gradient(135deg,#6B7280,#374151)"><div class="row"><span class="nm grow">ثلاجة</span><svg class="ic"><use href="#i-fridge"/></svg></div></div>
+              <div class="pc" style="top:40px; background:linear-gradient(135deg,#0E8793,#0B4F6C)"><div class="row"><span class="nm grow">تلفزيون</span><svg class="ic"><use href="#i-tv"/></svg></div></div>
+              <div class="pc" style="top:80px; background:linear-gradient(135deg,#3346C9,#0A0F24)">
+                <div class="row"><span class="chip"></span><span class="grow"></span><svg class="ic"><use href="#i-snow"/></svg></div>
+                <div><div class="nm">مكيف الصالة</div><div class="mask">•••• •••• 4821</div></div>
+                <div class="ft"><span>Gree · الصالة</span><span>ضمان حتى 05/27</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="ph">سجل الجهاز<span>الكل</span></div>
+              <div class="tx"><span class="lg" style="background:#FDECEA;color:#E0473A"><svg class="ic"><use href="#i-wrench"/></svg></span><div class="grow">تنظيف الفلتر<small>متأخرة 3 أيام</small></div><span style="color:var(--b);font-size:12px">سجّل</span></div>
+              <div class="tx"><span class="lg" style="background:#E3F5EE;color:#1E9E6A"><svg class="ic"><use href="#i-check"/></svg></span><div class="grow">صيانة<small>1 سبتمبر</small></div><b class="num">450</b></div>
+            </div>
+          </div>
+        </div></div>
+        <div class="cap">بطاقات الأجهزة</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== G ===================== -->
+  <section class="option" id="G">
+    <div class="ohead">
+      <div>
+        <h2>قائمة</h2>
+        <p class="from">مستوحى من <b>Things 3</b> (تطبيق مهام). أبيض وبسيط جدًا: «اليوم» و«القادم»، وكل غرفة كأنها مشروع بدائرة إنجاز. تشطب المهمة بلمسة، وخط كبير مريح.</p>
+      </div>
+      <button class="pick" id="pick-G" data-name="قائمة" aria-pressed="false">أختار هذا التصميم</button>
+    </div>
+    <div class="phones">
+      <div>
+        <div class="phone G"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="srch"><svg class="ic" style="width:16px;height:16px"><use href="#i-search"/></svg>بحث سريع</div>
+          <div class="body">
+            <div class="nl"><svg class="ic" style="color:var(--yel)"><use href="#i-star"/></svg>اليوم<span class="c r num">1</span></div>
+            <div class="nl"><svg class="ic" style="color:var(--red)"><use href="#i-cal"/></svg>القادم<span class="c num">2</span></div>
+            <div class="nl"><svg class="ic" style="color:var(--teal)"><use href="#i-layers"/></svg>كل الأجهزة<span class="c num">4</span></div>
+            <div class="nl"><svg class="ic" style="color:#8E6CEF"><use href="#i-doc"/></svg>الوثائق<span class="c num">1</span></div>
+            <div class="nl"><svg class="ic" style="color:var(--green)"><use href="#i-book"/></svg>السجل</div>
+            <div class="gap"></div>
+            <div class="area"><svg class="ic" style="color:var(--m)"><use href="#i-home"/></svg>فيلا الرياض</div>
+            <div class="proj"><span class="pie" style="--p:50%"></span>الصالة</div>
+            <div class="proj"><span class="pie" style="--p:100%"></span>المطبخ</div>
+            <div class="proj"><span class="pie" style="--p:0%"></span>غرفة النوم الرئيسية</div>
+            <div class="proj"><svg class="ic" style="color:var(--red);width:18px;height:18px"><use href="#i-shield"/></svg>الطوارئ</div>
+            <div class="area"><svg class="ic" style="color:var(--m)"><use href="#i-building"/></svg>شقة جدة</div>
+            <div class="proj" style="color:var(--m)">ما فيه غرف بعد</div>
+          </div>
+          <div class="fab"><svg class="ic"><use href="#i-plus"/></svg></div>
+        </div></div>
+        <div class="cap">الرئيسية</div>
+      </div>
+      <div>
+        <div class="phone G"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="body">
+            <h4><svg class="ic" style="color:var(--yel)"><use href="#i-star"/></svg>اليوم</h4>
+            <div class="task"><span class="cb"></span><div class="grow"><div class="t">تنظيف فلتر مكيف الصالة</div><small><span class="flag">متأخرة 3 أيام</span><span class="tag">الصالة</span><svg class="ic" style="width:14px;height:14px"><use href="#i-repeat"/></svg></small></div></div>
+            <div class="task"><span class="cb"></span><div class="grow"><div class="t">أضف ضمان الثلاجة من الفاتورة</div><small><span class="tag">المطبخ</span><svg class="ic" style="width:14px;height:14px"><use href="#i-doc"/></svg></small></div></div>
+            <div class="sep"><svg class="ic" style="width:16px;height:16px"><use href="#i-moon"/></svg>هذا المساء</div>
+            <div class="task"><span class="cb"></span><div class="grow"><div class="t">تأكد من طفاية المطبخ</div><small><span class="tag">الطوارئ</span></small></div></div>
+            <div class="sep" style="color:var(--m)"><svg class="ic" style="width:16px;height:16px"><use href="#i-check"/></svg>تم</div>
+            <div class="task dn"><span class="cb done"><svg class="ic"><use href="#i-check"/></svg></span><div class="grow"><div class="t">صيانة المكيف</div><small>1 سبتمبر · 450 ر.س</small></div></div>
+          </div>
+          <div class="fab"><svg class="ic"><use href="#i-plus"/></svg></div>
+        </div></div>
+        <div class="cap">اليوم</div>
+      </div>
+      <div>
+        <div class="phone G"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="body">
+            <h4><svg class="ic" style="color:var(--red)"><use href="#i-cal"/></svg>القادم</h4>
+            <div class="day"><b class="num">5</b><span>الأحد · أكتوبر</span></div>
+            <div class="task"><span class="cb"></span><div class="grow"><div class="t">فحص غاز مكيف غرفة النوم</div><small><span class="tag">غرفة النوم</span></small></div></div>
+            <div class="day"><b class="num">20</b><span>الجمعة · نوفمبر</span></div>
+            <div class="task"><span class="cb"></span><div class="grow"><div class="t">ينتهي ضمان الثلاجة</div><small><span class="tag">المطبخ</span><span>راجع الفاتورة قبلها</span></small></div></div>
+            <div class="day"><b>ديسمبر</b></div>
+            <div class="task"><span class="cb"></span><div class="grow"><div class="t">تنظيف فلتر مكيف الصالة</div><small><svg class="ic" style="width:14px;height:14px"><use href="#i-repeat"/></svg>كل 3 أشهر</small></div></div>
+            <div class="day"><b>2027</b></div>
+            <div class="task"><span class="cb"></span><div class="grow"><div class="t">ينتهي ضمان مكيف الصالة</div><small>مايو</small></div></div>
+          </div>
+          <div class="fab"><svg class="ic"><use href="#i-plus"/></svg></div>
+        </div></div>
+        <div class="cap">القادم</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== H ===================== -->
+  <section class="option" id="H">
+    <div class="ohead">
+      <div>
+        <h2>نقاط</h2>
+        <p class="from">مستوحى من <b>Nothing</b> (شركة جوالات). أبيض وأسود مع أحمر للمهم فقط، وأرقام بخط النقاط، وودجتات بأحجام مختلفة مثل صندوق بنتو. جريء ومختلف عن أي تطبيق منزل.</p>
+      </div>
+      <button class="pick" id="pick-H" data-name="نقاط" aria-pressed="false">أختار هذا التصميم</button>
+    </div>
+    <div class="phones">
+      <div>
+        <div class="phone H"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="body">
+            <h4>فيلا الرياض <span class="dot">13.09</span></h4>
+            <div class="bento">
+              <div class="wd k round"><div><div class="dot bigd">87</div><div class="lab">صحة المنزل</div></div></div>
+              <div class="wd"><div class="lab row" style="gap:6px"><span class="redd"></span>متأخرة</div><div><div class="dot bigd">01</div><div style="font-size:12px;font-weight:700">فلتر مكيف الصالة</div></div></div>
+              <div class="wd k full"><div class="row"><div class="grow"><div class="lab">مصروفات آخر 6 أشهر</div><div><span class="dot midd">1,700</span> <span style="font-size:12px">ر.س سبتمبر</span></div></div></div><div class="matrix" data-v="1,2,1,4,2,7"></div></div>
+              <div class="wd"><div class="lab">الأجهزة</div><div><div class="dot bigd">04</div><div style="font-size:12px">في 3 غرف</div></div></div>
+              <div class="wd dotbg"><div class="lab">القادم</div><div><div class="dot midd">05.10</div><div style="font-size:12px;font-weight:700">فحص غاز المكيف</div></div></div>
+            </div>
+          </div>
+          <div class="pillnav"><span class="on"><svg class="ic"><use href="#i-home"/></svg></span><span><svg class="ic"><use href="#i-grid"/></svg></span><span><svg class="ic"><use href="#i-wallet"/></svg></span><span><svg class="ic"><use href="#i-shield"/></svg></span></div>
+        </div></div>
+        <div class="cap">الرئيسية</div>
+      </div>
+      <div>
+        <div class="phone H"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="body">
+            <h4>الأجهزة <span class="dot">04</span></h4>
+            <div class="dv"><span class="ci"><svg class="ic"><use href="#i-snow"/></svg></span><div class="grow" style="font-weight:700;font-size:14px">مكيف الصالة<small>الصالة · Gree</small></div><span class="cond dot">●●●</span></div>
+            <div class="dv"><span class="ci"><svg class="ic"><use href="#i-tv"/></svg></span><div class="grow" style="font-weight:700;font-size:14px">تلفزيون<small>الصالة · Samsung</small></div><span class="cond dot">●●●</span></div>
+            <div class="dv"><span class="ci"><svg class="ic"><use href="#i-fridge"/></svg></span><div class="grow" style="font-weight:700;font-size:14px">ثلاجة<small>المطبخ</small></div><span class="cond dot">●●<span class="off">●</span></span></div>
+            <div class="dv"><span class="ci" style="background:var(--red)"><svg class="ic"><use href="#i-snow"/></svg></span><div class="grow" style="font-weight:700;font-size:14px">مكيف غرفة النوم<small>غرفة النوم الرئيسية</small></div><span class="cond dot"><span class="r">●</span><span class="off">●●</span></span></div>
+            <div class="bento" style="margin-top:12px">
+              <div class="wd dotbg" style="min-height:96px"><div class="lab">حالة جيدة</div><div class="dot midd">02</div></div>
+              <div class="wd k" style="min-height:96px"><div class="lab">تحتاج انتباه</div><div class="dot midd" style="color:#FF4D55">02</div></div>
+            </div>
+          </div>
+          <div class="pillnav"><span><svg class="ic"><use href="#i-home"/></svg></span><span class="on"><svg class="ic"><use href="#i-grid"/></svg></span><span><svg class="ic"><use href="#i-wallet"/></svg></span><span><svg class="ic"><use href="#i-shield"/></svg></span></div>
+        </div></div>
+        <div class="cap">الأجهزة</div>
+      </div>
+      <div>
+        <div class="phone H"><div class="scr">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="body">
+            <h4>الطوارئ <span class="lab" style="font-size:11px">بدون إنترنت</span></h4>
+            <div class="sos"><div style="font-size:13px">الدفاع المدني</div><div class="dot">998</div><div class="row" style="justify-content:center;gap:6px;font-size:13px;margin-top:4px"><svg class="ic" style="width:16px;height:16px"><use href="#i-phone"/></svg>اضغط للاتصال</div></div>
+            <div class="ct"><div class="grow" style="font-weight:700">الإسعاف</div><span class="dot">997</span></div>
+            <div class="bento" style="margin-top:10px">
+              <div class="wd k"><div class="lab">القاطع الرئيسي</div><div style="font-weight:700;font-size:14px;line-height:1.5">خلف باب المطبخ</div></div>
+              <div class="wd"><div class="lab">محبس الماء</div><div style="font-weight:700;font-size:14px;line-height:1.5">بجانب خزان السطح</div></div>
+              <div class="wd dotbg full" style="min-height:auto"><div class="row"><div class="grow"><div class="lab">طفاية الحريق</div><div style="font-weight:700;font-size:14px">المطبخ</div></div><div class="grow"><div class="lab">كاشف الدخان</div><div style="font-weight:700;font-size:14px">الممر</div></div></div></div>
+            </div>
+          </div>
+          <div class="pillnav"><span><svg class="ic"><use href="#i-home"/></svg></span><span><svg class="ic"><use href="#i-grid"/></svg></span><span><svg class="ic"><use href="#i-wallet"/></svg></span><span class="on"><svg class="ic"><use href="#i-shield"/></svg></span></div>
+        </div></div>
+        <div class="cap">الطوارئ</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+  document.querySelectorAll('.matrix').forEach(function (m) {
+    var values = m.dataset.v.split(',');
+    values.forEach(function (v, index) {
+      var col = document.createElement('span');
+      col.className = 'col' + (index === values.length - 1 ? ' last' : '');
+      for (var k = 0; k < 7; k++) {
+        var dot = document.createElement('i');
+        if (k < Number(v)) dot.className = 'on';
+        col.appendChild(dot);
+      }
+      m.appendChild(col);
+    });
+  });
+  </script>
+
+  <p class="note">البيانات تجريبية. بعض الأشياء في الشاشات (مثل ضمان الثلاجة وتاريخ المعاينة وأشهر الرسم البياني) للعرض فقط.</p>
+
+  <div class="sources">مصادر الإلهام:
+    <a href="https://www.925studios.co/blog/whoop-design-breakdown">تحليل تصميم WHOOP</a> ·
+    <a href="https://ouraring.com/blog/new-app-design/">تصميم Oura الجديد</a> ·
+    <a href="https://9to5google.com/2025/09/27/google-home-ask-redesign-iphone/">تصميم Google Home الجديد</a> ·
+    <a href="https://apps.apple.com/us/app/homer-the-home-management-app/id1250049341">تطبيق Homer</a> ·
+    <a href="https://supercharge.design/blog/material-3-expressive">Material 3 Expressive</a> ·
+    <a href="https://www.macrumors.com/guide/ios-26-liquid-glass/">Apple Liquid Glass</a> ·
+    <a href="https://www.revolut.com/news/revolut_launches_revolut_10_as_it_targets_primary_accounts_and_passes_35m_customers_worldwide/">Revolut 10</a> ·
+    <a href="https://ixd.prattsi.org/2020/02/design-critique-things-3-ios-app/">تحليل تصميم Things 3</a> ·
+    <a href="https://www.pocket-lint.com/something-os-widgets-for-android/">ودجتات Nothing</a>
+  </div>
+</div>
+
+<div class="chosen" id="chosen" hidden></div>
+
+<script>
+(function () {
+  var buttons = document.querySelectorAll('.pick');
+  var bar = document.getElementById('chosen');
+  var key = 'baity-design-round-3';
+  function choose(name) {
+    buttons.forEach(function (b) {
+      var on = b.dataset.name === name;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = on ? 'تم اختياره' : 'أختار هذا التصميم';
+    });
+    bar.textContent = 'اخترت «' + name + '». أرسل اسم التصميم لصاحب المشروع.';
+    bar.hidden = false;
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      choose(b.dataset.name);
+      try { localStorage.setItem(key, b.dataset.name); } catch (e) {}
+    });
+  });
+  try { var saved = localStorage.getItem(key); if (saved) choose(saved); } catch (e) {}
+})();
+</script>
+
+</html>

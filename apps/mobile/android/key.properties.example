@@ -1,0 +1,8 @@
+# Copy to key.properties (gitignored) next to this file to sign release builds.
+# Keep the keystore outside the repository and back it up: losing it means the
+# published app can never be updated under the same identity.
+# Use forward slashes: in a .properties file "\t" in C:\temp is read as a tab.
+storeFile=C:/secrets/bayti-release.jks
+storePassword=CHANGE_ME
+keyAlias=bayti
+keyPassword=CHANGE_ME

@@ -1,3 +1,11 @@
+تحديث أحدث — مراجعة الأمن والبيانات + المخطط الكامل — 2026-09-14
+===================================================================
+اقرأ HANDOFF.md أولًا، ثم docs/BLUEPRINT.md (سير العمل، البراند، المكونات، الحالات، الأخطاء، الـAPI، الأنميشن، التحليل، خطة 1000+ مستخدم) وdocs/SECURITY_REVIEW_2026-09-14.md.
+إصلاحات: (1) documents-gateway يرسل sb_secret في apikey فقط، وترتيب متغيرات المفتاح السري SUPABASE_SECRET_KEY ثم SB_SECRET_KEY ثم SUPABASE_SERVICE_ROLE_KEY في الدالتين. (2) ترحيل 0031 note_reauth_step: 3 إرسالات و5 محاولات لكل تحدٍ، وhome-reauth يسأله قبل كل خطوة. (3) build.gradle.kts: توقيع release من android/key.properties فقط. (4) ترحيل 0032: فهارس 61 مفتاحًا أجنبيًا + tools/fk-indexes.test.mjs دائم.
+أدوات جديدة: npm run api:catalogue، npm run check:docs (يطابق BLUEPRINT مع القاعدة والكود ويفشل عند أي انحراف)، npm run audit:fk.
+أيضًا: .vscode (launch/tasks/extensions؛ settings محلي)، apps/mobile/demo/main_demo.dart (نسخة بلا دخول، debug فقط)، docs/design (8 و10 تصاميم). VS Code غير مثبت على الجهاز.
+NOT_RUN: release build، Deno check، npm audit، الخادم المستضاف، جوال حقيقي.
+
 تحديث أحدث — 8a قراءة فاتورة إنجليزية وترجمتها على الجوال — 2026-09-13
 ===================================================================
 اقرأ HANDOFF.md أولًا. التفاصيل: docs/PHASE_8A_REVIEW.md.
