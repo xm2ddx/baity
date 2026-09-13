@@ -10,6 +10,9 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications 10+ needs core library desugaring even
+        // without scheduled notifications (its README, Gradle setup).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -46,4 +49,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Latest on Google Maven (maven-metadata.xml, 2026-09-13); the plugin's
+    // README shows 2.1.4. See docs/SOURCES.md, 6j.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
