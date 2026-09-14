@@ -54,6 +54,7 @@
     {"name":"reauth_challenges","scope":"server","rls":true,"phase":"2"},
     {"name":"outbox_jobs","scope":"server","rls":true,"phase":"4"},
     {"name":"deletion_jobs","scope":"server","rls":true,"phase":"2"},
-    {"name":"consent_events","scope":"self","rls":true,"phase":"4"}
+    {"name":"consent_events","scope":"self","rls":true,"phase":"4"},
+    {"name":"client_error_reports","scope":"server","rls":true,"phase":"11","client_write":false}
   ]
 }

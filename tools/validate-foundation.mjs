@@ -37,7 +37,7 @@ const deliveredSchemaPhases = new Set(['2', '3', '4', '5', '6']);
 // Reviewed vertical slices may ship without claiming their entire phase.
 // Explicit names AND phases keep this from permitting future tables wholesale.
 // Phase 7 JSON exports are delivered; PDF generation remains a separate slice.
-const deliveredSlices = new Map([['inspection_reports', '7'], ['inspection_items', '7'], ['inspection_media', '7'], ['export_jobs', '7']]);
+const deliveredSlices = new Map([['inspection_reports', '7'], ['inspection_items', '7'], ['inspection_media', '7'], ['export_jobs', '7'], ['client_error_reports', '11']]);
 
 /**
  * Keeps the published schema and the design classification in step, in both
