@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 
 import '../domain/emergency_offline.dart';
 
-/// Reads Android's time since boot and boot count over `com.bayti/monotonic`
-/// (MonotonicClockChannel.kt). Other platforms return null, and the offline
-/// copy says it is unavailable rather than trusting a clock the user can move.
+/// Reads boot-bound time over `com.bayti/monotonic`: on Android the boot count
+/// and elapsed realtime (MonotonicClockChannel.kt); on iOS the kernel boot time
+/// and CLOCK_MONOTONIC (AppDelegate.swift). Other platforms return null, and the
+/// offline copy says it is unavailable rather than trusting a clock the user
+/// can move.
 class AndroidMonotonicClock implements MonotonicClock {
   const AndroidMonotonicClock();
 
@@ -13,7 +15,11 @@ class AndroidMonotonicClock implements MonotonicClock {
 
   @override
   Future<BootClock?> now() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+    if (kIsWeb ||
+        (defaultTargetPlatform != TargetPlatform.android &&
+            defaultTargetPlatform != TargetPlatform.iOS)) {
+      return null;
+    }
     try {
       final value = await _channel.invokeMapMethod<String, Object?>('now');
       final bootCount = value?['bootCount'];

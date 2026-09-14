@@ -97,8 +97,11 @@ class AppDependencies {
               currentUserId: currentUserId,
             ),
       account: SupabaseAccountRepository(client),
-      // Android only for now: the iOS build of ML Kit has not been set up.
-      invoiceReading: !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+      // ML Kit runs on Android and on iOS 15.5+ (ios/Podfile, docs/IOS.md).
+      invoiceReading:
+          !kIsWeb &&
+              (defaultTargetPlatform == TargetPlatform.android ||
+                  defaultTargetPlatform == TargetPlatform.iOS)
           ? InvoiceReadingServices(
               photos: ImagePickerInvoiceSource(),
               reader: MlKitInvoiceTextReader(),
