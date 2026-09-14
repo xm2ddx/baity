@@ -106,3 +106,18 @@ Checked: **2026-09-12 (Asia/Riyadh)**. المصادر أدناه رسمية أو
 | build.gradle للحزم المثبتة | التعرّف: `com.google.mlkit:text-recognition:16.0.1` (مضمّن في التطبيق)؛ الترجمة: `com.google.mlkit:translate:17.0.3`؛ minSdk 21 | القراءة لا تحتاج تنزيلًا ولا Google Play services |
 | [Text recognition v2](https://developers.google.com/ml-kit/vision/text-recognition/v2) و[Android guide](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) | يدعم Latin وChinese وDevanagari وJapanese وKorean — **لا عربي**؛ النسخة المضمّنة «About 4 MB size increase per script per architecture» | فواتير إنجليزية فقط، وهذا مكتوب في الشاشة |
 | [ML Kit Translation](https://developers.google.com/ml-kit/language/translation) و[supported languages](https://developers.google.com/ml-kit/language/translation/translation-language-support) و[Android guide](https://developers.google.com/ml-kit/language/translation/android) (آخر تحديث 2026-09-10) | الترجمة على الجهاز «don't require you to send users' text to a remote server»؛ العربية `ar` مدعومة؛ «Language models are around 30MB… only download them using Wi-Fi unless the user has specified otherwise»؛ «intended for casual and simple translations» | ملفات اللغة تُنزَّل بموافقة المستخدم **على الواي فاي فقط** (قرار صاحب المشروع)؛ الترجمة تُعرض للاطلاع والأصل هو المرجع |
+
+## تصميم «دفتر البيت» والعمّال وCI — 2026-09-14
+
+| الشيء | الإصدار المثبت | الدليل |
+| --- | --- | --- |
+| خط Almarai (عادي، عريض، عريض جدًا) + OFL.txt | 1.000 | [github.com/google/fonts/tree/main/ofl/almarai](https://github.com/google/fonts/tree/main/ofl/almarai)، رخصة SIL Open Font License 1.1. نُزّل بطلب صاحب المشروع عند اختيار التصميم. SHA-256: Regular `5b5cad33…9622`، Bold `06401391…8613`، ExtraBold `9f8f72f1…9a07` |
+| actions/checkout | v7.0.1 | [صفحة الإصدارات](https://github.com/actions/checkout/releases) |
+| actions/setup-node | v7.0.0 | [صفحة الإصدارات](https://github.com/actions/setup-node/releases) |
+| subosito/flutter-action | v2.23.0 (مع `flutter-version: 3.47.4`) | [صفحة الإصدارات](https://github.com/subosito/flutter-action/releases) |
+| صورة Node للعامل | `node:24-bookworm-slim` | [Docker Hub](https://hub.docker.com/_/node/tags?name=24-bookworm-slim) |
+| ClamAV | `clamav/clamav:1.5.3` (مع قواعد التواقيع) | [وثائق ClamAV Docker](https://docs.clamav.net/manual/Installing/Docker.html) و[Docker Hub](https://hub.docker.com/r/clamav/clamav/tags) |
+| بروتوكول clamd | `zVERSION` و`zINSTREAM` بقطع طولها 4 بايت big-endian تنتهي بقطعة صفرية؛ الرد `stream: OK` أو `stream: <name> FOUND` | [ClamD Protocol](https://docs.clamav.net/manual/Usage/ClamdProtocol.html) |
+| R8 في Flutter | «Code shrinking is always enabled in release builds» — لا يلزم تعديل Gradle | [docs.flutter.dev/deployment/android](https://docs.flutter.dev/deployment/android) |
+
+لا حزم pub أو npm جديدة في هذه الدفعة.

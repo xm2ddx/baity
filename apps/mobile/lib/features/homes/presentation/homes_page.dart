@@ -7,7 +7,7 @@ import '../../../l10n/account_text.dart';
 import 'homes_overview.dart';
 import '../../../l10n/app_text.dart';
 import '../domain/home.dart';
-import 'home_detail_page.dart';
+import 'home_shell_page.dart';
 import 'homes_controller.dart';
 import 'join_home_page.dart';
 
@@ -69,7 +69,7 @@ class _HomesPageState extends State<HomesPage> {
   Future<void> _open(Home home) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => HomeDetailPage(scope: widget.ports.scope(home)),
+        builder: (_) => HomeShellPage(scope: widget.ports.scope(home)),
       ),
     );
     await _controller.refresh();

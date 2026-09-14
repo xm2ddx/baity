@@ -7,17 +7,25 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/app_config.dart';
 import 'app/app_dependencies.dart';
 import 'app/app_theme.dart';
+import 'app/app_version.dart';
 import 'app/bayti_app.dart';
+import 'app/error_report_sink.dart';
 import 'app/push_bootstrap.dart';
 import 'core/logging/app_log.dart';
+import 'core/logging/error_reporter.dart';
 import 'features/auth/data/secure_pkce_storage.dart';
 import 'features/auth/data/secure_session_storage.dart';
 import 'l10n/app_text.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final errorReporter = ErrorReporter(
+    appVersion: appVersion,
+    platform: defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+  );
   FlutterError.onError = (details) {
     AppLog.failure('flutter_error', details.exception);
+    errorReporter.record('flutter_error', details.exception);
     // Outside debug builds Flutter prints the raw exception text to the device
     // log, and that text can carry what the user typed. Full detail stays in
     // debug; release keeps only the allowlisted line above.
@@ -25,6 +33,7 @@ Future<void> main() async {
   };
   PlatformDispatcher.instance.onError = (error, _) {
     AppLog.failure('uncaught_error', error);
+    errorReporter.record('uncaught_error', error);
     return true;
   };
 
@@ -54,6 +63,8 @@ Future<void> main() async {
       detectSessionInUri: false,
     ),
   );
+  // Reports wait in memory and go out only with a signed-in session.
+  errorReporter.attach(supabaseErrorReportSend(Supabase.instance.client));
   final push = await startPush(config);
   AppLog.event('startup_ready');
   runApp(

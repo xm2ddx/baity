@@ -63,7 +63,12 @@ void main() {
         await tester.pumpAndSettle();
         await Scrollable.ensureVisible(tester.element(chip));
         await tester.pumpAndSettle();
-        expect(tester.getSize(chip).height, greaterThan(48));
+        // Large text is honoured (the label renders at twice its size) and the
+        // chip stays a full tap target. With Almarai the doubled label fits
+        // inside the 48-point minimum, so the chip itself need not grow.
+        expect(tester.getSize(chip).height, greaterThanOrEqualTo(48));
+        final label = find.descendant(of: chip, matching: find.text('الصالة'));
+        expect(tester.getSize(label).height, greaterThanOrEqualTo(26));
         await tester.tap(chip);
         await tester.pumpAndSettle();
         expect(controller.roomFilter, 'room');

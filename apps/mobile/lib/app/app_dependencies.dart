@@ -8,6 +8,7 @@ import '../features/alerts/data/supabase_notification_preferences_repository.dar
 import '../features/alerts/domain/push_registration.dart';
 import '../features/invoices/data/mlkit_invoice_services.dart';
 import '../features/invoices/domain/invoice_ports.dart';
+import '../features/timeline/data/supabase_timeline_repository.dart';
 
 import '../features/assets/data/supabase_asset_repository.dart';
 import '../features/expenses/data/supabase_expense_repository.dart';
@@ -104,6 +105,7 @@ class AppDependencies {
               translator: MlKitInvoiceTranslator(),
             )
           : null,
+      timeline: SupabaseTimelineRepository(client),
     );
   }
 }

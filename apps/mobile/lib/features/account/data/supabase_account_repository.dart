@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/failure.dart';
+import '../../../core/supabase_failures.dart';
 import '../domain/account.dart';
 
 class SupabaseAccountRepository implements AccountRepository {
@@ -11,11 +12,7 @@ class SupabaseAccountRepository implements AccountRepository {
     try {
       return await action().timeout(const Duration(seconds: 15));
     } on PostgrestException catch (error) {
-      throw AppFailure(switch (error.code) {
-        '42501' => FailureCode.denied,
-        '22023' => FailureCode.invalidInput,
-        _ => FailureCode.unavailable,
-      });
+      throw AppFailure(failureCodeForPostgrest(error));
     } on FunctionException catch (error) {
       throw AppFailure(switch (error.status) {
         429 => FailureCode.rateLimited,

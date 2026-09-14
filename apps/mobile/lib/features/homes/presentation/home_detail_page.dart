@@ -108,7 +108,9 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
     );
     if (!deleted) return;
     await forgetHomeOnDevice(widget.scope.ports, widget.scope.home.id);
-    if (mounted) Navigator.of(context).pop();
+    // true: the home is gone for this user, so whoever opened this screen
+    // closes too instead of showing a home the server no longer grants.
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   Future<void> _transfer() async {
@@ -131,7 +133,7 @@ class _HomeDetailPageState extends State<HomeDetailPage> {
       target.userId,
       (challenge) => _controller.transfer(target.userId, challenge),
     );
-    if (transferred && mounted) Navigator.of(context).pop();
+    if (transferred && mounted) Navigator.of(context).pop(true);
   }
 
   Future<void> _invite() async {

@@ -11,6 +11,7 @@ import '../features/emergency/domain/emergency_offline.dart';
 import '../features/inspections/domain/inspection.dart';
 import '../features/inspections/domain/inspection_export.dart';
 import '../features/invoices/domain/invoice_ports.dart';
+import '../features/timeline/domain/timeline.dart';
 import '../features/expenses/domain/expense_repository.dart';
 import '../features/health/domain/health_repository.dart';
 import '../features/homes/domain/home.dart';
@@ -47,6 +48,7 @@ class HomePorts {
     this.pushRegistration,
     this.account,
     this.invoiceReading,
+    this.timeline,
   });
 
   final HomeRepository homes;
@@ -81,6 +83,9 @@ class HomePorts {
   /// Optional: without it the expense form offers no invoice reading.
   final InvoiceReadingServices? invoiceReading;
 
+  /// Optional: without it the home has no «السجل» tab.
+  final TimelineRepository? timeline;
+
   HomeScope scope(Home home) => HomeScope(home: home, ports: this);
 }
 
@@ -114,4 +119,5 @@ class HomeScope {
   InspectionPdfRenderer? get inspectionPdf => ports.inspectionPdf;
   PushRegistration? get pushRegistration => ports.pushRegistration;
   InvoiceReadingServices? get invoiceReading => ports.invoiceReading;
+  TimelineRepository? get timeline => ports.timeline;
 }

@@ -29,12 +29,12 @@
 | --- | --- |
 | الملفات المتتبعة في Git | 452 (قبل هذه الدفعة) |
 | أسطر الكود (Dart وSQL وJS/TS وKotlin وYAML) | نحو 42,500 |
-| ترحيلات قاعدة البيانات | 32 |
-| الجداول | 41، كلها بحماية على مستوى الصف (RLS) |
-| دوال الخادم العامة | 112 (91 للتطبيق، 21 للخادم فقط) |
+| ترحيلات قاعدة البيانات | 35 |
+| الجداول | 42، كلها بحماية على مستوى الصف (RLS) |
+| دوال الخادم العامة | 117 (93 للتطبيق، 24 للخادم فقط) |
 | دوال Edge | 3 |
-| الشاشات | 28 |
-| الاختبارات | 455 Flutter + اختبارات الخادم على PostgreSQL حقيقي |
+| الشاشات | 32 |
+| الاختبارات | 479 Flutter + 326 خادم (على PostgreSQL حقيقي) |
 
 **الجاهزية:** الكود مختبر محليًا بشكل واسع، و**لم يُنشر بعد** على Supabase المستضاف، ولم يُجرَّب على جوال حقيقي. أهم ما يفصل المشروع عن الإطلاق: النشر الفعلي، وربط Firebase، واختيار التصميم النهائي، وجدولة العمّال، ومعرّف التطبيق النهائي.
 
@@ -76,7 +76,7 @@ flowchart LR
 ```
 
 **قواعد ثابتة في التصميم:**
-- التطبيق لا يقرأ أي جدول مباشرة. كل قراءة وكتابة عبر دالة خادم (87 نداء RPC في التطبيق).
+- التطبيق لا يقرأ أي جدول مباشرة. كل قراءة وكتابة عبر دالة خادم، ونداءات RPC كلها داخل طبقة data.
 - كل دالة `security definer` مثبتة على `search_path=''`، ولا توجد دالة ينفذها `anon` أو `PUBLIC`.
 - الأوامر تحمل مفتاح تكرار (`key`) لمنع التنفيذ مرتين، ورقم نسخة (`revision`) لمنع الكتابة فوق تعديل أحدث.
 - المال `numeric(19,4)` مع رمز عملة، ولا تُجمع عملتان في رقم واحد.
@@ -109,14 +109,14 @@ flowchart LR
 | # | الفجوة | الأثر | الأولوية |
 | --- | --- | --- | --- |
 | G1 | لم يُنشر شيء على الخادم الحقيقي | لا يوجد تطبيق يعمل للناس | حرجة |
-| G2 | لا عامل مستضاف لفحص الملفات ولا لحذف ملفات المنازل | الرفع مطفأ، وحذف المنزل والحساب لا يكتمل | حرجة |
-| G3 | العمّال تُشغَّل يدويًا ولا جدولة | التذكيرات لا تصل تلقائيًا | عالية |
+| G2 | عامل فحص الملفات (`workers/media/compose.yaml` مع ClamAV) وعامل حذف ملفات المنازل (`npm run storage:purge`) **جاهزان ومختبران**، ويبقى تشغيل حاوية الفحص على خادم | الرفع يبقى مطفأ حتى تعمل الحاوية | حرجة |
+| G3 | الجدولة جاهزة في `.github/workflows/scheduled-jobs.yml` وتبدأ تلقائيًا بعد ضبط أسرار GitHub | لا شيء يعمل قبل ضبط الأسرار | عالية |
 | G4 | Firebase غير مربوط | لا إشعارات | عالية |
-| G5 | التصميم النهائي لم يُختر | الشكل الحالي بسيط، ولا حركة تقريبًا | عالية |
-| G6 | لا CI على GitHub | الاختبارات تعتمد على التشغيل اليدوي | عالية |
-| G7 | معرّف التطبيق مؤقت، وR8 غير مفعّل، ولا مفتاح توقيع | لا يمكن النشر في المتجر | عالية |
+| G5 | ✅ التصميم «دفتر البيت» مطبّق: الهوية، والشاشة الرئيسية، والشريط السفلي، والسجل، والحركة | — | منجز |
+| G6 | ✅ CI في `.github/workflows/ci.yml` على كل push | — | منجز |
+| G7 | معرّف التطبيق مؤقت، ولا مفتاح توقيع بعد (R8 مفعّل تلقائيًا في Flutter) | لا يمكن النشر في المتجر | عالية |
 | G8 | لا iOS | نصف السوق تقريبًا | متوسطة |
-| G9 | لا مراقبة أعطال على الجوال | لا نعرف ما يتعطل عند المستخدمين | متوسطة |
+| G9 | ✅ تقارير أعطال بلا بيانات شخصية (ترحيل 0035 و`ErrorReporter`) | — | منجز |
 | G10 | البريد الافتراضي في Supabase محدود جدًا | رموز الدخول لا تصل عند زيادة المستخدمين | حرجة قبل الإطلاق |
 
 ### 2.6 المخاطر
@@ -131,14 +131,14 @@ flowchart LR
 
 ### 2.7 قائمة جاهزية الإطلاق
 
-- [ ] نشر الترحيلات الـ32 والدوال الثلاث (`docs/DEPLOY_SUPABASE.md`)
+- [ ] نشر الترحيلات الـ35 والدوال الثلاث (`docs/DEPLOY_SUPABASE.md`)
 - [ ] بريد مخصص + CAPTCHA على الدخول
 - [ ] ربط Firebase (`docs/FIREBASE_SETUP.md`)
 - [ ] استضافة عامل الملفات وجدولة العمّال
 - [ ] معرّف التطبيق النهائي + مفتاح توقيع + R8
-- [ ] اختيار التصميم وتطبيقه
+- [x] اختيار التصميم وتطبيقه
 - [ ] سياسة خصوصية منشورة وصفحة حذف حساب على الويب (متطلب Google Play)
-- [ ] CI على GitHub
+- [x] CI على GitHub
 - [ ] اختبار دخان على جوال حقيقي وعلى الخادم
 
 ---
@@ -160,7 +160,12 @@ flowchart TD
   Homes --> Join["JoinHomePage"]
   Homes --> About["AboutAppPage ← AmiriLicensePage"]
   Homes --> DelAcc["AccountDeletionPage"]
-  Homes --> Home["HomeDetailPage — سجل المنزل"]
+  Homes --> Shell["HomeShellPage — الشريط السفلي"]
+  Shell --> Dash["HomeDashboardPage — بيتي"]
+  Shell --> Inv
+  Shell --> Timeline["TimelinePage — السجل"]
+  Shell --> Exp
+  Dash --> Home["HomeDetailPage — كل الأقسام والإدارة"]
   Home --> Rooms["RoomsPage"]
   Home --> Inv["InventoryPage"] --> Asset["AssetDetailPage"]
   Asset --> Warranty["WarrantyPage"] --> WEv["WarrantyEvidencePage"]
@@ -308,7 +313,18 @@ sequenceDiagram
 
 `account_deletion_plan()` يبين المنازل التي ستُحذف والمنازل التي تمنع الحذف (فيها أعضاء) ← تأكيد برمز (`begin_account_reauth` + `home-reauth`) ← `request_account_deletion(challenge)` ← الحساب `deleting` مع مهلة 30 يومًا، ويقدر المستخدم يلغي (`cancel_account_deletion`) ← بعد المهلة `npm run accounts:purge` يستدعي `due_account_deletions` و`prepare_account_purge` ثم يحذف مستخدم Auth.
 
-### 3.11 سير عمل التطوير
+### 3.11 العمّال والجدولة
+
+| المهمة | الأمر | أين تعمل | كل كم |
+| --- | --- | --- | --- |
+| مزامنة التذكيرات وإرسالها | `reminders:sync` ثم `reminders:send` | GitHub Actions | كل 30 دقيقة |
+| تنظيف التخزين: ملفات المستندات المحذوفة، المنازل المحذوفة (`due_home_deletions`)، التصديرات المنتهية، تقارير الأعطال الأقدم من 30 يومًا | `storage:purge` | GitHub Actions | كل 30 دقيقة |
+| حذف الحسابات بعد المهلة | `accounts:purge` | GitHub Actions | يوميًا |
+| فحص الملفات المرفوعة | `workers/media/scan_loop.mjs` مع ClamAV | حاوية معزولة (`workers/media/compose.yaml`) | كل 30 ثانية |
+
+الفحص لا يعمل على GitHub عمدًا: يقرأ محتوى ملفات الناس، فمكانه حاوية يملكها صاحب المشروع.
+
+### 3.12 سير عمل التطوير
 
 ```mermaid
 flowchart LR
@@ -343,14 +359,20 @@ flowchart LR
 - الاقتراح الآلي يُكتب كاقتراح: «اقتراحات تحتاج تأكيدك»، «ترجمة آلية للاطلاع فقط».
 - صحة المنزل «تقييم جزئي» عندما تنقص البيانات، ولا تُسمى «ثقة».
 
-### 4.3 الألوان الحالية (في `lib/app/app_theme.dart`)
+### 4.3 ألوان «دفتر البيت» (في `lib/app/app_theme.dart`، الصنف `BaytiColors`)
 
 | الرمز | القيمة | الاستخدام |
 | --- | --- | --- |
-| `navy` | `#14304F` | اللون الأساسي، ومنه يُشتق نظام ألوان Material 3 |
-| `surface` | `#FFFFFF` | البطاقات والشريط العلوي والحقول |
-| `surfaceMuted` | `#F4F5F7` | خلفية الشاشات |
-| `outlineVariant` | مشتق من navy | حدود البطاقات |
+| `orange` | `#CF4519` | الأزرار والروابط والحالة المتأخرة. تباين 4.6:1 مع الأبيض |
+| `orangeBright` | `#EA5B2A` | زخرفة فقط، لا نص عليه أبدًا |
+| `orangeSoft` | `#FBE7DE` | خلفية وسم «متأخرة» وبطاقة الطوارئ |
+| `ink` | `#141414` | النص، وبطاقة «صوّر فاتورة» الداكنة |
+| `muted` | `#66665F` | النص الثانوي |
+| `surface` | `#FFFFFF` | خلفية الشاشات |
+| `surfaceSoft` | `#F5F5F3` | البطاقات والحقول |
+| `line` | `#E8E8E3` | الفواصل |
+| `teal` / `tealSoft` | `#1A7560` / `#E4F1EC` | الصيانة في السجل والرسم، حالة «جيد» |
+| `blue` / `blueSoft` | `#2F6FDB` / `#E6EDFB` | المعاينات في السجل، بطاقات الأجهزة |
 
 ألوان الحالة هادئة، ولا تكون **وحدها** حاملة المعنى: كل حالة لها نص أو أيقونة.
 
@@ -358,10 +380,10 @@ flowchart LR
 
 | العنصر | القيمة |
 | --- | --- |
-| خط التطبيق | خط النظام العربي (Material) |
+| خط التطبيق | **Almarai** بثلاثة أوزان (400 / 700 / 800)، مضمّن في التطبيق مع ترخيصه |
 | خط PDF | Amiri (مع ترخيصه في `AmiriLicensePage`) |
-| زوايا البطاقات | 14 |
-| الظل | لا ظل (elevation 0) مع حد رفيع |
+| زوايا البطاقات | 18 (الحقول والأزرار 14، الأوراق السفلية 24) |
+| الظل | لا ظل ولا حد: بطاقات بتعبئة رمادية فاتحة |
 | أقصى عرض للمحتوى | 1008 (`pagePadding`) |
 | الأيقونات | Material Icons |
 
@@ -369,9 +391,9 @@ flowchart LR
 
 RTL من لغة التطبيق، ولكل شاشة اختبار بخط 200%، ولكل زر اسم مقروء، ولا لون وحده يحمل المعنى.
 
-### 4.6 التصميم القادم
+### 4.6 التصميم المعتمد: «دفتر البيت»
 
-ثلاث جولات استكشاف منشورة في `docs/design/` (8 + 10 تصاميم، كل واحد بثلاث شاشات). **القرار عند صاحب المشروع.** عند الاختيار تُثبَّت هذه الرموز في `AppTheme`:
+اختاره صاحب المشروع في 2026-09-14 من الجولة الثانية (`docs/design/designs-round-2-eight.html`). المطبّق: الشاشة الرئيسية «بيتي» (بطاقات ملخص، والقادم كأوراق تقويم، والأجهزة كبطاقات، وبطاقة «صوّر فاتورة»)، والشريط السفلي (الرئيسية، الأجهزة، السجل، المصروفات)، وشاشة السجل الزمني، وحلقة المصروفات. المكونات في `lib/app/widgets/ledger.dart`. الرموز المعتمدة:
 
 | الرمز | المقترح |
 | --- | --- |
@@ -394,8 +416,15 @@ RTL من لغة التطبيق، ولكل شاشة اختبار بخط 200%، و
 | `AppEmptyState` | حالة «لا توجد بيانات» مع إجراء |
 | `AppMessage` | رسالة خطأ أو معلومة مع زر إعادة المحاولة |
 | `pagePadding(context)` | هوامش الصفحة بحد أقصى 1008 |
+| `DateBlock` | ورقة تقويم: الشهر على شريط واليوم تحته، وتُقرأ لقارئ الشاشة كتاريخ كامل |
+| `SummaryTile` | بطاقة رقم كبيرة (قوية برتقالية أو هادئة) |
+| `LedgerSectionHeader` / `LedgerRow` | عنوان قسم مع رابط «الكل»، وصف دفتر |
+| `StatusTag` | وسم حالة بالكلمات (متأخرة، بعد 22 يوم) |
+| `AssetTile` | جهاز كبطاقة ملونة مع شارة الغرفة |
+| `DarkActionCard` | الإجراء الداكن «صوّر فاتورة» |
+| `CountUpText` / `DonutChart` / `TimelineEntry` | العداد، والحلقة، ومدخل السجل |
 
-### 5.2 الشاشات (28)
+### 5.2 الشاشات (32)
 
 | الشاشة | الغرض |
 | --- | --- |
@@ -404,7 +433,7 @@ RTL من لغة التطبيق، ولكل شاشة اختبار بخط 200%، و
 | `AccountDeletionPage` | خطة الحذف وتأكيده برمز |
 | `HomesPage` | قائمة المنازل والإنشاء والقائمة الجانبية |
 | `JoinHomePage` | الانضمام برمز دعوة |
-| `AboutAppPage` / `AmiriLicensePage` | عن التطبيق والتراخيص |
+| `AboutAppPage` / `AmiriLicensePage` / `FontLicensePage` | عن التطبيق وتراخيص الخطين |
 | `HomeDetailPage` | سجل المنزل: الأعضاء، الدعوات، الحذف، النقل، والوصول لكل الميزات |
 | `RoomsPage` | الغرف |
 | `InventoryPage` | الأجهزة |
@@ -421,10 +450,13 @@ RTL من لغة التطبيق، ولكل شاشة اختبار بخط 200%، و
 | `EmergencyPage` | معلومات الطوارئ وجهات الاتصال والنسخة بدون إنترنت |
 | `InspectionsPage` / `InspectionReportPage` / `InspectionExportPage` | المعاينات والتقرير والتصدير |
 | `NotificationSettingsPage` | تفضيلات التنبيهات والأجهزة |
+| `HomeShellPage` | المنزل بالشريط السفلي؛ كل تبويب يُبنى أول مرة يُفتح |
+| `HomeDashboardPage` | «بيتي»: الملخص، والطوارئ، والقادم، والأجهزة، وصوّر فاتورة |
+| `TimelinePage` | سجل البيت مجمّعًا حسب الشهر مع تحميل الأقدم |
 
 ### 5.3 المنافذ (`HomePorts`)
 
-13 منفذًا أساسيًا: `homes`، `assets`، `warranties`، `documents`، `evidence`، `maintenance`، `health`، `expenses`، `attention`، `notificationPreferences`، `emergency`، `inspections`، `documentPicker`. و8 اختيارية: `documentContent`، `emergencyOffline`، `inspectionExports`، `exportSaver`، `inspectionPdf`، `pushRegistration`، `account`، `invoiceReading`. الاختبارات والنسخة التجريبية (`apps/mobile/demo/main_demo.dart`) تستبدلها بمنافذ في الذاكرة.
+13 منفذًا أساسيًا: `homes`، `assets`، `warranties`، `documents`، `evidence`، `maintenance`، `health`، `expenses`، `attention`، `notificationPreferences`، `emergency`، `inspections`، `documentPicker`. و9 اختيارية: `documentContent`، `emergencyOffline`، `inspectionExports`، `exportSaver`، `inspectionPdf`، `pushRegistration`، `account`، `invoiceReading`، `timeline`. الاختبارات والنسخة التجريبية (`apps/mobile/demo/main_demo.dart`) تستبدلها بمنافذ في الذاكرة.
 
 ### 5.4 مكونات الخادم
 
@@ -559,14 +591,14 @@ flowchart LR
 | `denied` | SQL `42501`، HTTP 401/403 | لا تملك صلاحية لهذا الإجراء، أو انتهت جلستك. سجّل الدخول من جديد إن تكرر ذلك. |
 | `conflict` | SQL `40001` | تغيرت البيانات. حدّث القائمة ثم أعد المحاولة. |
 | `rateLimited` | HTTP 429 | طلبات كثيرة. انتظر قليلًا قبل المحاولة مجددًا. |
-| `reauthRequired` | معرّف لكن لا تنتجه أي طبقة data اليوم: `reauth_required` من SQL يصل كـ`42501` فيظهر `denied`. اقتراح P11 | يلزم تأكيد هويتك برمز جديد. |
+| `reauthRequired` | SQL `reauth_required`، عبر `failureCodeForPostgrest` في طبقتي المنازل والحساب | يلزم تأكيد هويتك برمز جديد. |
 | `unavailable` | أي شيء آخر، ومهلة 15 ثانية | تعذر الاتصال بالخدمة. تحقق من الإنترنت ثم حاول مجددًا. |
 
-### 7.3 أخطاء قاعدة البيانات (77 رمزًا، مولدة من الدوال)
+### 7.3 أخطاء قاعدة البيانات (78 رمزًا، مولدة من الدوال)
 
 | errcode | المعنى | الرسائل |
 | --- | --- | --- |
-| `22023` | مدخل غير صالح أو حد تجاوز | `amount_precision` `asset_limit` `asset_not_active` `compared_not_finalized` `contact_limit` `correction_needs_finalized` `device_limit` `document_in_inspection` `document_quota` `draft_limit` `evidence_limit` `evidence_required` `expense_limit` `export_quota` `export_requires_finalized` `home_limit` `idempotency_conflict` `identifier_limit` `inspection_empty` `inspection_finalized` `invalid_amount` `invalid_device` `invalid_input` `invalid_limit` `invalid_metadata_key` `invalid_operation` `invalid_page_size` `invalid_phone` `invalid_preferences` `invalid_reading` `invalid_replacement` `invalid_result` `invalid_scan` `invalid_selection` `invalid_step` `invite_limit` `item_exists` `item_limit` `media_count_mismatch` `media_exists` `media_limit` `media_not_usable` `media_pending` `media_rejected` `metadata_too_large` `not_scheduled` `occurred_in_future` `owned_homes_with_members` `performed_in_future` `plan_inactive` `plan_limit` `purchase_date_in_future` `reauth_limit` `room_limit` `skip_reason_required` `task_limit` `task_not_open` `unknown_category` `unknown_currency` `warranty_limit` |
+| `22023` | مدخل غير صالح أو حد تجاوز | `amount_precision` `asset_limit` `asset_not_active` `compared_not_finalized` `contact_limit` `correction_needs_finalized` `device_limit` `document_in_inspection` `document_quota` `draft_limit` `evidence_limit` `evidence_required` `expense_limit` `export_quota` `export_requires_finalized` `home_limit` `idempotency_conflict` `identifier_limit` `inspection_empty` `inspection_finalized` `invalid_amount` `invalid_device` `invalid_input` `invalid_limit` `invalid_metadata_key` `invalid_operation` `invalid_page_size` `invalid_phone` `invalid_preferences` `invalid_reading` `invalid_replacement` `invalid_result` `invalid_scan` `invalid_selection` `invalid_step` `invite_limit` `item_exists` `item_limit` `media_count_mismatch` `media_exists` `media_limit` `media_not_usable` `media_pending` `media_rejected` `metadata_too_large` `not_scheduled` `occurred_in_future` `owned_homes_with_members` `performed_in_future` `plan_inactive` `plan_limit` `purchase_date_in_future` `reauth_limit` `report_limit` `room_limit` `skip_reason_required` `task_limit` `task_not_open` `unknown_category` `unknown_currency` `warranty_limit` |
 | `23503` | مرتبط بشيء آخر | `asset_referenced` `room_not_empty` |
 | `40001` | تعارض نسخة | `revision_conflict` |
 | `42501` | لا صلاحية أو غير موجود (لا نكشف الوجود) | `acceptance_required` `access_denied` `device_conflict` `device_requires_new_session` `export_unavailable` `invalid_challenge` `invalid_invitation` `invalid_target` `media_unavailable` `not_found` `reauth_required` `stale_job` `unauthenticated` |
@@ -633,9 +665,9 @@ final id = await client.rpc('create_home', params: {
 | `documents-gateway` تنزيل | `GET ?document=<uuid>` بلا `Range` | `200` مع الملف، و`Cache-Control: no-store`، و`Content-Disposition: attachment` |
 | `notification-device` | `POST` بـ`Content-Type: application/json` (12 ك.ب كحد أقصى) وجسم فيه هذه المفاتيح فقط: `{"installation":"<uuid>","platform":"android","token":"<FCM token>"}`. المنصة `android` أو `ios` | `200 {"id":"<uuid>"}` |
 
-### 8.3 دوال التطبيق (91)
+### 8.3 دوال التطبيق (93)
 
-**الحساب والجلسة والتفضيلات (11)**
+**الحساب والجلسة والتفضيلات (12)**
 
 | الدالة | المدخلات | الناتج |
 | --- | --- | --- |
@@ -650,6 +682,7 @@ final id = await client.rpc('create_home', params: {
 | `list_my_notification_devices` | — | jsonb |
 | `revoke_notification_device` | device uuid | boolean |
 | `list_feature_flags` | — | table(key, enabled) |
+| `report_client_errors` | reports jsonb | integer |
 
 **المنازل والأعضاء والصلاحيات (17)**
 
@@ -725,7 +758,7 @@ final id = await client.rpc('create_home', params: {
 | `skip_task` | home uuid, task uuid, reason text, revision bigint, key uuid | uuid |
 | `list_maintenance_events` | home uuid, asset uuid | table(id, task_id, event_kind, performed_on, recorded_at, performed_by_label, notes, skipped_reason) |
 
-**الصحة والمصروفات والتنبيهات (9)**
+**الصحة والمصروفات والتنبيهات والسجل (10)**
 
 | الدالة | المدخلات | الناتج |
 | --- | --- | --- |
@@ -738,6 +771,7 @@ final id = await client.rpc('create_home', params: {
 | `list_home_attention` | home uuid | jsonb |
 | `preview_home_notifications` | home uuid | jsonb |
 | `get_notification_status` | home uuid | jsonb |
+| `list_home_timeline` | home uuid, before date, before_key timestamptz, before_id uuid, limit integer | jsonb |
 
 **الطوارئ (4)**
 
@@ -766,7 +800,7 @@ final id = await client.rpc('create_home', params: {
 | `request_inspection_export` | home uuid, report uuid, revision bigint, items uuid[], notes boolean, media boolean, key uuid | jsonb |
 | `read_inspection_export` | home uuid, export uuid | jsonb |
 
-### 8.4 دوال الخادم فقط (21)
+### 8.4 دوال الخادم فقط (24)
 
 لا ينفذها التطبيق. تستدعيها دوال Edge والعمّال بالمفتاح السري.
 
@@ -793,10 +827,13 @@ final id = await client.rpc('create_home', params: {
 | `purge_expired_exports` | — | integer | مهمة دورية |
 | `due_account_deletions` | limit integer | jsonb | accounts:purge |
 | `prepare_account_purge` | user uuid | text | accounts:purge |
+| `due_home_deletions` | limit integer | jsonb | storage:purge |
+| `purge_client_error_reports` | — | integer | storage:purge |
+| `client_error_summary` | days integer | jsonb | المشغّل من لوحة SQL |
 
 ### 8.5 الجداول
 
-41 جدولًا، RLS مفعّل على كلها. 11 منها في مخطط `private` ولا يصلها أي دور عميل. جداول `public` التي بلا سياسة قراءة (مثل `documents` و`alerts` و`inspection_reports`) مقفلة على القراءة المباشرة، والوصول لها فقط عبر الدوال أعلاه. نموذج البيانات الكامل في `DATABASE.md`.
+42 جدولًا، RLS مفعّل على كلها. 12 منها في مخطط `private` ولا يصلها أي دور عميل. جداول `public` التي بلا سياسة قراءة (مثل `documents` و`alerts` و`inspection_reports`) مقفلة على القراءة المباشرة، والوصول لها فقط عبر الدوال أعلاه. نموذج البيانات الكامل في `DATABASE.md`.
 
 ---
 
@@ -804,7 +841,7 @@ final id = await client.rpc('create_home', params: {
 
 ### 9.1 الوضع الحالي
 
-الحركة في التطبيق اليوم وظيفية فقط: `CircularProgressIndicator` (3 مواضع)، و`LinearProgressIndicator` (9)، و`RefreshIndicator` (2)، وانتقالات الصفحات الافتراضية في Material. **لا توجد حركات مخصصة بعد.**
+مطبّق مع «دفتر البيت»: رموز الحركة في `lib/app/motion.dart`، وعداد صحة المنزل وعدد المهام (`CountUpText`)، وامتلاء حلقة المصروفات (`DonutChart`)، وسحب للتحديث في الرئيسية والسجل. كلها تصير فورية عند إعداد «إزالة الحركة» في النظام، وعليه اختبار. باقي الكتالوج أدناه (إنجاز مهمة، إضافة جهاز، الورقة السفلية) للمرحلة التالية من التصميم.
 
 ### 9.2 المبادئ
 
@@ -825,7 +862,7 @@ final id = await client.rpc('create_home', params: {
 | `motion.emphasized` | 400ms | `Curves.easeOutCubic` | ورقة سفلية، احتفال إنجاز |
 | `motion.count` | 700ms | `Curves.easeOutQuart` | عداد درجة صحة المنزل |
 
-تُعرَّف في ملف جديد اسمه motion.dart داخل `lib/app` عند تطبيق التصميم، وتُقرأ من مكان واحد.
+مُعرَّفة في `lib/app/motion.dart`، وكل مدة تمر عبر `Motion.of` التي تصفّرها عند تقليل الحركة.
 
 ### 9.4 كتالوج الحركات
 
@@ -878,10 +915,10 @@ final id = await client.rpc('create_home', params: {
 | 1 | **بريد مخصص (SMTP)** مثل Amazon SES أو Postmark أو Resend في Supabase Auth | البريد الافتراضي في Supabase للاختبار فقط وحده منخفض جدًا، وكل دخول يحتاج بريدًا |
 | 2 | **CAPTCHA** (Cloudflare Turnstile أو hCaptcha) على إرسال رمز الدخول | يمنع استنزاف البريد والرسائل المزعجة |
 | 3 | خطة Supabase مدفوعة مع **النسخ الاحتياطي اليومي** وPITR عند الحاجة | لا يُطلق منتج بيانات بلا نسخ |
-| 4 | **Supabase Cron** (أو خادم صغير) لتشغيل `reminders:sync` كل 15 دقيقة و`reminders:send` كل دقيقة و`accounts:purge` يوميًا و`purge_expired_exports` يوميًا | التذكيرات والحذف لا يعملان بلا جدولة |
-| 5 | استضافة **عامل الملفات** في حاوية معزولة بلا شبكة إلا للتخزين وقاعدة البيانات | الرفع مطفأ بدونه |
-| 6 | **مراقبة أعطال الجوال** بإعدادات تحترم الخصوصية (بلا بيانات شخصية) | معرفة ما يتعطل |
-| 7 | **CI على GitHub** يشغّل كل الاختبارات على كل تغيير | منع الانكسار |
+| 4 | ✅ جدولة جاهزة على GitHub Actions (القسم 3.11)؛ تنتقل إلى Supabase Cron أو خادم صغير عند تجاوز دقائق GitHub | التذكيرات والحذف لا يعملان بلا جدولة |
+| 5 | الحاوية جاهزة (`workers/media/compose.yaml`: عامل + ClamAV، بلا صلاحيات، ملفات للقراءة فقط)؛ **يبقى تشغيلها على خادم** | الرفع مطفأ بدونه |
+| 6 | ✅ تقارير أعطال بلا بيانات شخصية: رموز فقط، 60 تقريرًا/ساعة لكل شخص، حذف بعد 30 يومًا | معرفة ما يتعطل |
+| 7 | ✅ CI على GitHub | منع الانكسار |
 | 8 | ✅ فهارس المفاتيح الأجنبية | **منجز** في ترحيل 0032 |
 | 9 | ✅ حد محاولات رمز التأكيد | **منجز** في ترحيل 0031 |
 
@@ -933,7 +970,7 @@ final id = await client.rpc('create_home', params: {
 
 | # | الاقتراح | الفائدة | الجهد |
 | --- | --- | --- | --- |
-| P1 | **GitHub Actions**: `npm test` و`flutter analyze` و`flutter test` والفاحص على كل push | لا يدخل كود مكسور، وتوفير ساعة يوميًا من التشغيل اليدوي | يوم |
+| P1 | **GitHub Actions**: `npm test` و`flutter analyze` و`flutter test` والفاحص على كل push | لا يدخل كود مكسور، وتوفير ساعة يوميًا من التشغيل اليدوي | منجز |
 | P2 | أمر واحد `npm run check` يشغّل كل الفحوص بالترتيب | تقليل الأخطاء البشرية | ساعة |
 | P3 | **توليد أنواع Dart من كتالوج الـAPI** (`tools/api-catalogue.mjs`) | لا اختلاف أسماء معاملات بين التطبيق والخادم | 2–3 أيام |
 | P4 | بيئة **staging** على Supabase منفصلة عن الإنتاج | تجربة الترحيلات بلا خطر | نصف يوم |
@@ -943,7 +980,7 @@ final id = await client.rpc('create_home', params: {
 | P8 | **golden tests** للشاشات الرئيسية بخط 100% و200% | اكتشاف كسر التصميم تلقائيًا | يومان |
 | P9 | النسخة التجريبية بلا خادم (موجودة الآن) لعرض التطبيق على المستثمرين والمختبرين | عرض فوري بلا حساب | منجز |
 | P10 | تثبيت Deno محليًا لفحص دوال Edge | اكتشاف أخطاء الأنواع قبل النشر | ساعة |
-| P11 | ربط رسالة `reauth_required` من الخادم بـ`FailureCode.reauthRequired` في طبقة data، ليطلب التطبيق رمزًا جديدًا بدل رسالة «لا تملك صلاحية» | رسالة أوضح عند انتهاء التحدي | ساعتان |
+| P11 | ربط رسالة `reauth_required` من الخادم بـ`FailureCode.reauthRequired` في طبقة data، ليطلب التطبيق رمزًا جديدًا بدل رسالة «لا تملك صلاحية» | رسالة أوضح عند انتهاء التحدي | منجز |
 | P12 | `npm run check:docs` = `node tools/blueprint-check.mjs` داخل CI | هذا الملف لا ينحرف عن الكود | منجز محليًا، يُضاف لـCI |
 
 ### 11.2 التطبيق

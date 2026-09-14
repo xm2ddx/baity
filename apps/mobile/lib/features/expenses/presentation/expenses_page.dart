@@ -12,6 +12,7 @@ import '../../invoices/domain/invoice_reading.dart';
 import '../../invoices/presentation/invoice_reading_page.dart';
 import '../domain/expense.dart';
 import 'expense_controller.dart';
+import 'expense_donut.dart';
 import 'expense_labels.dart';
 
 /// The household ledger. Totals are shown per currency and a refund keeps its
@@ -130,6 +131,8 @@ class _ExpensesPageState extends State<ExpensesPage> {
               const SizedBox(height: 16),
             ],
             if (_controller.totals.isNotEmpty) ...[
+              SpendingDonut(totals: _controller.totals),
+              const SizedBox(height: 16),
               Text(
                 ExpenseText.totals,
                 style: Theme.of(context).textTheme.titleMedium,

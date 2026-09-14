@@ -118,3 +118,40 @@ npm run accounts:purge
 ```
 
 يطبع أعدادًا فقط: `deleted` حُذف نهائيًا، `waiting_for_homes` منازل الحساب قيد الحذف (أعد التشغيل لاحقًا)، `blocked` منزل اكتسب أعضاء خلال المهلة ويحتاج نقل ملكية، `failed` تعذر. **حذف المنزل نفسه يحتاج إكمال مهام حذف المنازل** (`finish_empty_home_deletion` بعد إزالة ملفاته من التخزين)؛ لا يوجد عامل مستضاف لذلك بعد.
+
+## تشغيل العمّال تلقائيًا (2026-09-14)
+
+بعد رفع الترحيلات حتى `202609140035`:
+
+**1. المهام الدورية على GitHub** (التذكيرات، تنظيف التخزين وإكمال حذف المنازل، حذف الحسابات). في المستودع على GitHub: **Settings ← Secrets and variables ← Actions ← New repository secret**، وأضف:
+
+| الاسم | القيمة |
+| --- | --- |
+| `SUPABASE_URL` | `https://nmrlhmpfnxxumyjebngc.supabase.co` |
+| `SUPABASE_SECRET_KEY` | المفتاح السري من لوحة Supabase |
+| `DEVICE_TOKEN_KEY_ID` | `v1` |
+| `DEVICE_TOKEN_ENCRYPTION_KEY` | نفس مفتاح الخطوة 4 |
+| `FCM_SERVICE_ACCOUNT_JSON` | محتوى ملف حساب خدمة Firebase كاملًا |
+
+الملف `.github/workflows/scheduled-jobs.yml` يعمل كل 30 دقيقة، ولا يفعل شيئًا قبل ضبط أول سرّين. تقدر تشغّله يدويًا من **Actions ← scheduled jobs ← Run workflow**. يطبع أعدادًا فقط.
+
+**2. فحص الملفات المرفوعة** يحتاج خادمًا صغيرًا عليه Docker (لا يعمل على GitHub لأنه يقرأ ملفات الناس). على الخادم:
+
+```bash
+git clone https://github.com/xm2ddx/baity.git && cd baity
+printf 'SUPABASE_URL=https://nmrlhmpfnxxumyjebngc.supabase.co\nSUPABASE_SECRET_KEY=%s\n' "<المفتاح السري>" > workers/media/scanner.env
+chmod 600 workers/media/scanner.env
+docker compose -f workers/media/compose.yaml up -d --build
+```
+
+بعد أن تطبع الحاوية أعدادًا (`docker compose -f workers/media/compose.yaml logs scanner`)، فعّل الرفع:
+
+```sql
+update public.feature_flags set enabled = true where key = 'private_document_upload';
+```
+
+**3. قراءة تقارير الأعطال** (أعداد فقط، بلا هوية أحد) من **SQL Editor**:
+
+```sql
+select public.client_error_summary(7);
+```

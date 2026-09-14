@@ -1,0 +1,50 @@
+# Every push and pull request: server tests on real PostgreSQL (PGlite), the
+# foundation and blueprint checks, then the app's format, analyzer and tests.
+# Action versions verified on their GitHub release pages, 2026-09-14
+# (docs/SOURCES.md): checkout v7.0.1, setup-node v7.0.0, flutter-action v2.23.0.
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node tools/validate-foundation.mjs
+      - run: node tools/blueprint-check.mjs
+
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version: "3.47.4"
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test demo
+      - run: flutter analyze
+      - run: flutter test

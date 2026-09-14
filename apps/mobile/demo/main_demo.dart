@@ -9,6 +9,8 @@
 import 'package:bayti/app/app_dependencies.dart';
 import 'package:bayti/app/bayti_app.dart';
 import 'package:bayti/app/home_scope.dart';
+import 'package:bayti/features/alerts/domain/attention.dart';
+import 'package:bayti/features/timeline/domain/timeline.dart';
 import 'package:bayti/features/assets/domain/asset.dart';
 import 'package:bayti/features/emergency/domain/emergency.dart';
 import 'package:bayti/features/expenses/domain/expense.dart';
@@ -29,6 +31,7 @@ import '../test/support/health_fake.dart';
 import '../test/support/inspection_fake.dart' show FakeInspectionRepository;
 import '../test/support/maintenance_fake.dart';
 import '../test/support/notification_preferences_fake.dart';
+import '../test/support/timeline_fake.dart';
 import '../test/support/warranty_fake.dart';
 
 void main() {
@@ -170,7 +173,58 @@ void main() {
     maintenance: maintenance,
     health: FakeHealthRepository()..report = fakeReport(),
     expenses: expenses,
-    attention: FakeAttentionRepository(),
+    attention: FakeAttentionRepository()
+      ..items = [
+        HomeAttention(
+          kind: AttentionKind.maintenance,
+          sourceId: 'task-1',
+          assetId: 'asset-1',
+          assetName: 'مكيف الصالة',
+          title: 'تنظيف فلتر مكيف الصالة',
+          dueOn: DateTime.now().subtract(const Duration(days: 3)),
+          daysRemaining: -3,
+          priority: AttentionPriority.urgent,
+        ),
+        HomeAttention(
+          kind: AttentionKind.maintenance,
+          sourceId: 'task-2',
+          assetId: 'asset-4',
+          assetName: 'مكيف غرفة النوم',
+          title: 'فحص غاز المكيف',
+          dueOn: DateTime.now().add(const Duration(days: 22)),
+          daysRemaining: 22,
+          priority: AttentionPriority.soon,
+        ),
+      ],
+    timeline: FakeTimelineRepository()
+      ..rows.addAll([
+        fakeTimelineEvent(
+          'expense-1',
+          on: DateTime(2026, 9, 1),
+          assetName: 'مكيف الصالة',
+        ),
+        fakeTimelineEvent(
+          'expense-2',
+          subkind: 'purchase',
+          amount: '1250.0000',
+          on: DateTime(2026, 9, 1),
+          assetName: 'ثلاجة',
+        ),
+        fakeTimelineEvent(
+          'event-1',
+          kind: TimelineKind.maintenance,
+          subkind: 'completed',
+          on: DateTime(2026, 9, 1),
+          title: 'صيانة المكيف',
+          assetName: 'مكيف الصالة',
+        ),
+        fakeTimelineEvent(
+          'report-1',
+          kind: TimelineKind.inspection,
+          subkind: 'move_in',
+          on: DateTime(2026, 8, 3),
+        ),
+      ]),
     notificationPreferences: FakeNotificationPreferencesRepository(),
     emergency: emergency,
     inspections: FakeInspectionRepository(),

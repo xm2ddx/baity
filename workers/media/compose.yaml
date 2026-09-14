@@ -1,0 +1,29 @@
+# Scanner + ClamAV on one private network. Secrets come from an env file that
+# stays on the host (never committed):  workers/media/scanner.env  with
+#   SUPABASE_URL=https://<project>.supabase.co
+#   SUPABASE_SECRET_KEY=<secret key>
+# clamav/clamav:1.5.3 ships with signature databases and updates them itself
+# (docs.clamav.net/manual/Installing/Docker.html); verified 2026-09-14.
+services:
+  clamd:
+    image: clamav/clamav:1.5.3
+    restart: unless-stopped
+    networks: [scan]
+
+  scanner:
+    build:
+      context: ../..
+      dockerfile: workers/media/Dockerfile
+    restart: unless-stopped
+    env_file: scanner.env
+    environment:
+      CLAMD_HOST: clamd
+      CLAMD_PORT: "3310"
+    depends_on: [clamd]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [scan]
+
+networks:
+  scan: {}

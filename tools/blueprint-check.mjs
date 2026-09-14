@@ -54,7 +54,7 @@ try {
   // 8.3 / 8.4: every documented function exists with the same argument names
   // in the same order, in the right audience, and none is left undocumented.
   const documented = new Map();
-  for (const [title, audience] of [['8.3 دوال التطبيق (91)', 'app'], ['8.4 دوال الخادم فقط (21)', 'server']]) {
+  for (const [title, audience] of [['8.3 دوال التطبيق (93)', 'app'], ['8.4 دوال الخادم فقط (24)', 'server']]) {
     for (const line of section(title).split('\n')) {
       const m = line.match(/^\| `([a-z_]+)` \| ([^|]*) \|/);
       if (!m) continue;
@@ -70,13 +70,13 @@ try {
   for (const fn of functions) check(documented.has(fn.name), `undocumented function: ${fn.name}`);
   const appCount = functions.filter((f) => f.app).length;
   const serverCount = functions.filter((f) => !f.app && f.service).length;
-  check(appCount === 91 && serverCount === 21 && functions.length === 112, `function counts changed: ${functions.length} total, ${appCount} app, ${serverCount} server`);
-  check(tables === 41 && rls === 41 && private_tables === 11, `table counts changed: ${tables} tables, ${rls} with RLS, ${private_tables} private`);
+  check(appCount === 93 && serverCount === 24 && functions.length === 117, `function counts changed: ${functions.length} total, ${appCount} app, ${serverCount} server`);
+  check(tables === 42 && rls === 42 && private_tables === 12, `table counts changed: ${tables} tables, ${rls} with RLS, ${private_tables} private`);
 
   // 7.3: every documented error exists under that errcode, and all are listed.
   const errorKeys = new Set(errors.map((e) => `${e.code}:${e.message}`));
   const listed = new Set();
-  for (const line of section('7.3 أخطاء قاعدة البيانات (77 رمزًا، مولدة من الدوال)').split('\n')) {
+  for (const line of section('7.3 أخطاء قاعدة البيانات (78 رمزًا، مولدة من الدوال)').split('\n')) {
     const m = line.match(/^\| `(\d{5}|[0-9A-Z]{5})` \|[^|]*\| (.*) \|$/);
     if (!m) continue;
     for (const [, message] of m[2].matchAll(/`([a-z_]+)`/g)) {
@@ -85,7 +85,7 @@ try {
     }
   }
   for (const key of errorKeys) check(listed.has(key), `undocumented SQL error: ${key}`);
-  check(errorKeys.size === 77, `SQL error count changed: ${errorKeys.size}`);
+  check(errorKeys.size === 78, `SQL error count changed: ${errorKeys.size}`);
 } finally {
   await close();
 }
@@ -104,7 +104,7 @@ for (const [, name] of doc.matchAll(/\b([A-Z][A-Za-z]+Page)\b/g)) {
   check(new RegExp(`class ${name}\\b`).test(dart), `screen not found: ${name}`);
 }
 const pages = new Set([...dart.matchAll(/class ([A-Z][A-Za-z]+Page)\b/g)].map((m) => m[1]));
-check(pages.size === 28, `screen count changed: ${pages.size}`);
+check(pages.size === 32, `screen count changed: ${pages.size}`);
 for (const name of ['SectionIntro', 'AppBusy', 'AppEmptyState', 'AppMessage', 'pagePadding', 'HomePorts', 'OfflineLeaseState', 'PushPermission', 'AttentionPriority', 'HealthStatus', 'WarrantyTerm']) {
   check(dart.includes(name), `component or type not found: ${name}`);
 }
@@ -115,7 +115,7 @@ const scopeFile = readFileSync('apps/mobile/lib/app/home_scope.dart', 'utf8');
 const ports = scopeFile.slice(scopeFile.indexOf('class HomePorts'), scopeFile.indexOf('class HomeScope'));
 const required = (ports.match(/required this\.\w+/g) || []).length;
 const optional = (ports.match(/^\s+this\.\w+,$/gm) || []).length;
-check(required === 13 && optional === 8, `HomePorts changed: ${required} required, ${optional} optional`);
+check(required === 13 && optional === 9, `HomePorts changed: ${required} required, ${optional} optional`);
 
 // Paths written in backticks exist.
 for (const [, path] of doc.matchAll(/`((?:apps|docs|lib|supabase|tools|workers|\.vscode)\/[A-Za-z0-9_./-]+|[A-Z_]+\.md)`/g)) {
@@ -123,7 +123,7 @@ for (const [, path] of doc.matchAll(/`((?:apps|docs|lib|supabase|tools|workers|\
   check(candidates.some((p) => existsSync(p)), `path not found: ${path}`);
 }
 const migrations = readdirSync('supabase/migrations').filter((f) => f.endsWith('.sql')).length;
-check(migrations === 32, `migration count changed: ${migrations}`);
+check(migrations === 35, `migration count changed: ${migrations}`);
 
 // Internal anchors in the table of contents resolve to headings.
 const headings = new Set([...doc.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim().toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, '-')));

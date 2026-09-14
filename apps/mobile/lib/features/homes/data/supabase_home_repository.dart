@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/failure.dart';
+import '../../../core/supabase_failures.dart';
 import '../domain/home.dart';
 import '../domain/home_repository.dart';
 
@@ -18,12 +19,7 @@ class SupabaseHomeRepository implements HomeRepository {
     try {
       return await action().timeout(_timeout);
     } on PostgrestException catch (error) {
-      throw AppFailure(switch (error.code) {
-        '42501' => FailureCode.denied,
-        '40001' => FailureCode.conflict,
-        '22023' || '23514' || '23502' || '23505' => FailureCode.invalidInput,
-        _ => FailureCode.unavailable,
-      });
+      throw AppFailure(failureCodeForPostgrest(error));
     } on FunctionException catch (error) {
       throw AppFailure(switch (error.status) {
         400 || 422 => FailureCode.invalidInput,

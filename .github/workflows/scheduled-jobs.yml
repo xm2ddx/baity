@@ -1,0 +1,72 @@
+# The server's recurring work, run on GitHub's schedule until a dedicated host
+# exists (docs/BLUEPRINT.md §10). Every job is a bounded batch that prints counts
+# only. Nothing runs until these repository secrets are set
+# (Settings → Secrets and variables → Actions):
+#   SUPABASE_URL, SUPABASE_SECRET_KEY                   required
+#   DEVICE_TOKEN_KEY_ID, DEVICE_TOKEN_ENCRYPTION_KEY    for reminders
+#   FCM_SERVICE_ACCOUNT_JSON                            for sending reminders
+# Document scanning reads file contents, so it does not run here: it runs in the
+# isolated container in workers/media.
+name: scheduled jobs
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-jobs
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      DEVICE_TOKEN_KEY_ID: ${{ secrets.DEVICE_TOKEN_KEY_ID }}
+      DEVICE_TOKEN_ENCRYPTION_KEY: ${{ secrets.DEVICE_TOKEN_ENCRYPTION_KEY }}
+      FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - name: Check server secrets
+        id: gate
+        run: |
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_SECRET_KEY" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Server secrets are not set yet; nothing to do."
+          fi
+
+      - uses: actions/checkout@v7.0.1
+        if: steps.gate.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v7.0.0
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          node-version: "24"
+
+      - name: Reminders
+        if: steps.gate.outputs.ready == 'true' && env.DEVICE_TOKEN_ENCRYPTION_KEY != ''
+        run: |
+          npm run reminders:sync
+          if [ -n "$FCM_SERVICE_ACCOUNT_JSON" ]; then
+            umask 077
+            printf '%s' "$FCM_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/fcm.json"
+            FCM_SERVICE_ACCOUNT_FILE="$RUNNER_TEMP/fcm.json" npm run reminders:send || status=$?
+            rm -f "$RUNNER_TEMP/fcm.json"
+            exit "${status:-0}"
+          fi
+
+      - name: Storage clean-up and home deletions
+        if: steps.gate.outputs.ready == 'true'
+        run: npm run storage:purge
+
+      - name: Accounts past their grace period (daily)
+        if: steps.gate.outputs.ready == 'true' && (github.event.schedule == '17 3 * * *' || github.event_name == 'workflow_dispatch')
+        run: npm run accounts:purge

@@ -4,6 +4,7 @@ import 'package:bayti/features/alerts/domain/push_registration.dart';
 import 'package:bayti/features/emergency/domain/emergency_offline.dart';
 import 'package:bayti/features/homes/domain/home.dart';
 import 'package:bayti/features/invoices/domain/invoice_ports.dart';
+import 'package:bayti/features/timeline/domain/timeline.dart';
 
 import 'document_fake.dart';
 import 'document_picker_fake.dart';
@@ -39,6 +40,7 @@ HomeScope testScope({
   PushRegistration? pushRegistration,
   AccountRepository? account,
   InvoiceReadingServices? invoiceReading,
+  TimelineRepository? timeline,
 }) {
   // One adapter serves the document port and the evidence port, exactly as the
   // Supabase adapter does in the app.
@@ -62,6 +64,7 @@ HomeScope testScope({
     pushRegistration: pushRegistration,
     account: account,
     invoiceReading: invoiceReading,
+    timeline: timeline,
   ).scope(
     home ?? Home(id: 'home-1', name: 'فيلا الرياض', role: role, revision: 1),
   );

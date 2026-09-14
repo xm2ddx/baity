@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_text.dart';
+import '../l10n/ledger_text.dart';
 
 /// Public, local information: accessible before sign-in and without a backend.
 class AboutAppPage extends StatelessWidget {
@@ -35,6 +36,25 @@ class AboutAppPage extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: 8),
+        Card(
+          child: ListTile(
+            key: const Key('app-almarai-license'),
+            leading: const Icon(Icons.font_download_outlined),
+            title: const Text(LedgerText.almaraiLicense),
+            subtitle: const Text(LedgerText.almaraiLicenseHint),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const FontLicensePage(
+                  title: LedgerText.almaraiLicense,
+                  asset: 'assets/fonts/almarai/OFL.txt',
+                  textKey: Key('almarai-license-text'),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
         Card(
           child: ListTile(
             key: const Key('app-amiri-license'),
@@ -51,18 +71,39 @@ class AboutAppPage extends StatelessWidget {
   );
 }
 
-class AmiriLicensePage extends StatefulWidget {
+class AmiriLicensePage extends StatelessWidget {
   const AmiriLicensePage({super.key});
+
   @override
-  State<AmiriLicensePage> createState() => _AmiriLicensePageState();
+  Widget build(BuildContext context) => const FontLicensePage(
+    title: AppText.amiriLicense,
+    asset: 'assets/fonts/amiri/OFL.txt',
+    textKey: Key('amiri-license-text'),
+  );
 }
 
-class _AmiriLicensePageState extends State<AmiriLicensePage> {
+/// A bundled font licence, shown verbatim.
+class FontLicensePage extends StatefulWidget {
+  const FontLicensePage({
+    required this.title,
+    required this.asset,
+    required this.textKey,
+    super.key,
+  });
+
+  final String title;
+  final String asset;
+  final Key textKey;
+
+  @override
+  State<FontLicensePage> createState() => _FontLicensePageState();
+}
+
+class _FontLicensePageState extends State<FontLicensePage> {
   Future<String>? _license;
 
   Future<String> _read() =>
-      DefaultAssetBundle.of(context)
-          .loadString('assets/fonts/amiri/OFL.txt', cache: false);
+      DefaultAssetBundle.of(context).loadString(widget.asset, cache: false);
 
   @override
   void didChangeDependencies() {
@@ -72,7 +113,7 @@ class _AmiriLicensePageState extends State<AmiriLicensePage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text(AppText.amiriLicense)),
+    appBar: AppBar(title: Text(widget.title)),
     body: FutureBuilder<String>(
       future: _license,
       builder: (context, snapshot) {
@@ -113,7 +154,7 @@ class _AmiriLicensePageState extends State<AmiriLicensePage> {
               textDirection: TextDirection.ltr,
               child: SelectableText(
                 snapshot.data!,
-                key: const Key('amiri-license-text'),
+                key: widget.textKey,
                 textDirection: TextDirection.ltr,
                 textAlign: TextAlign.left,
               ),
