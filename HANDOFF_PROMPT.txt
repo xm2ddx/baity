@@ -1,3 +1,12 @@
+تحديث أحدث — «دفتر البيت» + مرحلة التطوير + التجربة + iPhone — 2026-09-14
+===================================================================
+اقرأ HANDOFF.md ثم docs/DESIGN_LEDGER_REVIEW.md وdocs/REMAINING.md.
+قرار المالك: تصميم «دفتر البيت» (الجولة 2). مطبّق: Almarai، BaytiColors (برتقالي نص #CF4519)، motion.dart، widgets/ledger.dart، HomeShellPage (شريط سفلي)، HomeDashboardPage، TimelinePage (list_home_timeline، 0034)، حلقة المصروفات.
+المرحلة 3 منجزة: storage:purge + due_home_deletions (0033)، فحص ملفات بـClamAV في workers/media/compose.yaml، CI وجدولة GitHub Actions (تنتظر الأسرار)، تقارير أعطال بلا PII (0035، ErrorReporter)، reauth_required → reauthRequired.
+المرحلة 4: npm audit 0؛ الخادم المستضاف بلا ترحيلات ودوال (404)؛ أول بناء release فشل بسبب R8 وتواقيع ML Kit الاختيارية → android/app/proguard-rules.pro.
+iOS: مشروع ios موجود سابقًا؛ الحد الأدنى 15.5، Podfile، قناة الساعة في AppDelegate.swift، ios.yml يدوي، docs/IOS.md. لا بناء iOS على Windows.
+أدوات: npm run storage:purge، documents:scan-once، check:docs. ترحيلات حتى 0035. 479 Flutter، 326 Node. بناء release غير موقّع نجح (157.3MB؛ استخدم appbundle للنشر).
+
 تحديث أحدث — مراجعة الأمن والبيانات + المخطط الكامل — 2026-09-14
 ===================================================================
 اقرأ HANDOFF.md أولًا، ثم docs/BLUEPRINT.md (سير العمل، البراند، المكونات، الحالات، الأخطاء، الـAPI، الأنميشن، التحليل، خطة 1000+ مستخدم) وdocs/SECURITY_REVIEW_2026-09-14.md.
