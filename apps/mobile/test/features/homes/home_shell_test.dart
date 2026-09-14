@@ -40,6 +40,33 @@ void main() {
     expect(expenses.saveKeys.length, listCallsBefore);
   });
 
+  testWidgets('a tab has no back arrow that would close the home', (
+    tester,
+  ) async {
+    final navigator = GlobalKey<NavigatorState>();
+    await pumpScreen(
+      tester,
+      Navigator(
+        key: navigator,
+        onGenerateRoute: (_) => MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('list')),
+        ),
+      ),
+    );
+    navigator.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            HomeShellPage(scope: testScope(timeline: FakeTimelineRepository())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final tab in ['tab-assets', 'tab-timeline', 'tab-expenses']) {
+      await tester.tap(find.byKey(Key(tab)));
+      await tester.pumpAndSettle();
+      expect(find.byType(BackButton), findsNothing, reason: tab);
+    }
+  });
+
   testWidgets('a viewer gets only the home and the appliances', (tester) async {
     await pumpScreen(
       tester,

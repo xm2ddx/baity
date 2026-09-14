@@ -12,9 +12,12 @@ import 'rooms_page.dart';
 /// Appliances of one home, optionally filtered to a room. A VIEWER sees the
 /// shared projection with no rooms, no filters and no way into the detail screen.
 class InventoryPage extends StatefulWidget {
-  const InventoryPage({required this.scope, super.key});
+  const InventoryPage({required this.scope, this.embedded = false, super.key});
 
   final HomeScope scope;
+
+  /// Shown as a tab of the home: no back arrow, which would close the home.
+  final bool embedded;
 
   @override
   State<InventoryPage> createState() => _InventoryPageState();
@@ -87,6 +90,7 @@ class _InventoryPageState extends State<InventoryPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
+      automaticallyImplyLeading: !widget.embedded,
       title: const Text(AppText.inventory),
       actions: [
         if (_controller.canEdit)

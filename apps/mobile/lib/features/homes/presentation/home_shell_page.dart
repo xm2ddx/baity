@@ -46,9 +46,9 @@ class _HomeShellPageState extends State<HomeShellPage> {
 
   Widget _page(HomeTab tab) => switch (tab) {
     HomeTab.home => HomeDashboardPage(scope: widget.scope, onOpenTab: _open),
-    HomeTab.assets => InventoryPage(scope: widget.scope),
-    HomeTab.timeline => TimelinePage(scope: widget.scope),
-    HomeTab.expenses => ExpensesPage(scope: widget.scope),
+    HomeTab.assets => InventoryPage(scope: widget.scope, embedded: true),
+    HomeTab.timeline => TimelinePage(scope: widget.scope, embedded: true),
+    HomeTab.expenses => ExpensesPage(scope: widget.scope, embedded: true),
   };
 
   @override

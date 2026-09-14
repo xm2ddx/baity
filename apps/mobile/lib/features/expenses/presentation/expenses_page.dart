@@ -22,12 +22,16 @@ class ExpensesPage extends StatefulWidget {
     required this.scope,
     this.assetId,
     this.assetName,
+    this.embedded = false,
     super.key,
   });
 
   final HomeScope scope;
   final String? assetId;
   final String? assetName;
+
+  /// Shown as a tab of the home: no back arrow, which would close the home.
+  final bool embedded;
 
   @override
   State<ExpensesPage> createState() => _ExpensesPageState();
@@ -95,6 +99,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
+      automaticallyImplyLeading: !widget.embedded,
       title: Text(
         widget.assetId == null ? ExpenseText.title : ExpenseText.assetExpenses,
       ),

@@ -14,9 +14,12 @@ import 'timeline_controller.dart';
 
 /// «سجل البيت»: what happened, newest first, grouped by month.
 class TimelinePage extends StatefulWidget {
-  const TimelinePage({required this.scope, super.key});
+  const TimelinePage({required this.scope, this.embedded = false, super.key});
 
   final HomeScope scope;
+
+  /// Shown as a tab of the home: no back arrow, which would close the home.
+  final bool embedded;
 
   @override
   State<TimelinePage> createState() => _TimelinePageState();
@@ -42,7 +45,10 @@ class _TimelinePageState extends State<TimelinePage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text(LedgerText.timelineTitle)),
+    appBar: AppBar(
+      automaticallyImplyLeading: !widget.embedded,
+      title: const Text(LedgerText.timelineTitle),
+    ),
     body: ListenableBuilder(
       listenable: _controller,
       builder: (context, _) {
